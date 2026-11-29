@@ -63,13 +63,13 @@ fun CodeBreakerBoard(
     val colors = LocalCodeBreakerColors.current
     val pegSize =
         when {
-            board.pegs > 5 -> 38.dp
-            board.pegs > 4 -> 42.dp
-            else -> 46.dp
+            board.pegs > 5 -> 32.dp
+            board.pegs > 4 -> 36.dp
+            else -> 40.dp
         }
     Column(
         modifier.background(colors.board, RoundedCornerShape(12.dp)).padding(10.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
         for (row in 0 until MAX_GUESSES) {
             val guess = board.guesses.getOrNull(row)
@@ -82,7 +82,7 @@ fun CodeBreakerBoard(
                         } else {
                             Modifier
                         },
-                    ).padding(4.dp)
+                    ).padding(horizontal = 6.dp, vertical = 3.dp)
                     .testTag(guessTag(row))
                     .semantics {
                         if (guess != null) {
@@ -159,10 +159,9 @@ fun Palette(
     onColourClick: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    FlowRow(
+    Row(
         modifier.semantics { contentDescription = "Colours" },
-        horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+        horizontalArrangement = Arrangement.spacedBy(5.dp, Alignment.CenterHorizontally),
     ) {
         for (colour in 0 until colours) {
             Peg(
@@ -172,7 +171,12 @@ fun Palette(
                     .clip(CircleShape)
                     .clickable(enabled = enabled) { onColourClick(colour) }
                     .testTag(colourTag(colour)),
-                size = 48.dp,
+                size =
+                    if (colours > 7) {
+                        36.dp
+                    } else {
+                        40.dp
+                    },
             )
         }
     }

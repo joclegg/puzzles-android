@@ -29,6 +29,7 @@ fun Peg(
         modifier
             .size(size)
             .background(colour?.let { colors.pegs[it] } ?: colors.slot, CircleShape)
+            .border(1.dp, Color.Black.copy(alpha = 0.18f), CircleShape)
             .then(
                 if (highlighted) {
                     Modifier.border(2.dp, colors.hint, CircleShape)
