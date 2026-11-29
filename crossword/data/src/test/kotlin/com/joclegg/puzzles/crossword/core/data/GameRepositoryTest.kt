@@ -4,8 +4,13 @@ import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.joclegg.puzzles.crossword.engine.Change
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.job
+import kotlinx.coroutines.joinAll
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -22,10 +27,18 @@ class GameRepositoryTest {
             .build()
     private val bank =
         PuzzleBank { path -> javaClass.classLoader!!.getResource(path)!!.readText() }
-    private val repository = GameRepository(database.gameDao(), Dispatchers.Unconfined) { 1_000L }
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
+    private val repository = GameRepository(database.gameDao(), Dispatchers.Unconfined, scope) { 1_000L }
 
     @After
-    fun close() = database.close()
+    fun close() {
+        runBlocking {
+            scope.coroutineContext.job.children
+                .toList()
+                .joinAll()
+        }
+        database.close()
+    }
 
     private suspend fun solveIn(
         elapsedMs: Long,
