@@ -7,7 +7,13 @@ import com.joclegg.puzzles.sudoku.engine.CellChange
 import com.joclegg.puzzles.sudoku.engine.Difficulty
 import com.joclegg.puzzles.sudoku.engine.MistakeCheck
 import com.joclegg.puzzles.sudoku.engine.Puzzle
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.job
+import kotlinx.coroutines.joinAll
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -22,11 +28,15 @@ class GameRepositoryTest {
             .allowMainThreadQueries()
             .build()
     private var now = 1_000L
-    private val repository = GameRepository(database.gameDao()) { now }
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
+    private val repository = GameRepository(database.gameDao(), scope = scope) { now }
     private val puzzle = Puzzle(List(81) { it % 9 + 1 }, List(81) { it % 9 + 1 })
 
     @After
-    fun close() = database.close()
+    fun close() {
+        runBlocking { scope.coroutineContext.job.children.toList().joinAll() }
+        database.close()
+    }
 
     private fun ref(
         id: String,

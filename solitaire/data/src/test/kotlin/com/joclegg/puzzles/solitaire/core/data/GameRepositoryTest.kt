@@ -7,8 +7,13 @@ import com.joclegg.puzzles.solitaire.engine.BuildOrder
 import com.joclegg.puzzles.solitaire.engine.DrawMode
 import com.joclegg.puzzles.solitaire.engine.Move
 import com.joclegg.puzzles.solitaire.engine.Pile
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.job
+import kotlinx.coroutines.joinAll
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -23,10 +28,14 @@ class GameRepositoryTest {
             .inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext(), GameDatabase::class.java)
             .allowMainThreadQueries()
             .build()
-    private val repository = GameRepository(database.gameDao(), Dispatchers.Unconfined) { 1_000L }
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
+    private val repository = GameRepository(database.gameDao(), Dispatchers.Unconfined, scope) { 1_000L }
 
     @After
-    fun close() = database.close()
+    fun close() {
+        runBlocking { scope.coroutineContext.job.children.toList().joinAll() }
+        database.close()
+    }
 
     private suspend fun winIn(
         elapsedMs: Long,
