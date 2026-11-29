@@ -4,6 +4,7 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -24,6 +25,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
@@ -106,8 +108,14 @@ fun MinesBoard(
             if (zoomed) {
                 Modifier
                     .heightIn(max = maxHeight)
-                    .verticalScroll(vertical)
-                    .horizontalScroll(horizontal)
+                    .pointerInput(Unit) {
+                        detectDragGestures { change, drag ->
+                            change.consume()
+                            horizontal.dispatchRawDelta(-drag.x)
+                            vertical.dispatchRawDelta(-drag.y)
+                        }
+                    }.verticalScroll(vertical, enabled = false)
+                    .horizontalScroll(horizontal, enabled = false)
             } else {
                 Modifier
             }

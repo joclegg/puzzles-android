@@ -62,10 +62,10 @@ fun CodeBreakerBoard(
 ) {
     val colors = LocalCodeBreakerColors.current
     val pegSize =
-        if (board.pegs > 5) {
-            30.dp
-        } else {
-            34.dp
+        when {
+            board.pegs > 5 -> 38.dp
+            board.pegs > 4 -> 42.dp
+            else -> 46.dp
         }
     Column(
         modifier.background(colors.board, RoundedCornerShape(12.dp)).padding(10.dp),
@@ -134,7 +134,7 @@ private fun Score(
             2
         }
     FlowRow(
-        modifier.width((columns * 14).dp),
+        modifier.width((columns * 16).dp),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
         maxItemsInEachRow = columns,
@@ -146,7 +146,7 @@ private fun Score(
                     index < score.exact + score.partial -> Modifier.border(2.dp, colors.partial, CircleShape)
                     else -> Modifier.background(colors.slot, CircleShape)
                 }
-            Box(Modifier.size(10.dp).then(mark))
+            Box(Modifier.size(12.dp).then(mark))
         }
     }
 }
@@ -161,8 +161,8 @@ fun Palette(
 ) {
     FlowRow(
         modifier.semantics { contentDescription = "Colours" },
-        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         for (colour in 0 until colours) {
             Peg(
@@ -172,7 +172,7 @@ fun Palette(
                     .clip(CircleShape)
                     .clickable(enabled = enabled) { onColourClick(colour) }
                     .testTag(colourTag(colour)),
-                size = 40.dp,
+                size = 48.dp,
             )
         }
     }
