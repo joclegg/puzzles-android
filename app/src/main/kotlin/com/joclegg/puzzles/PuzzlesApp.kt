@@ -36,7 +36,19 @@ import kotlinx.coroutines.flow.map
 import java.time.LocalDate
 import java.time.ZoneId
 
-enum class PuzzleGame { SUDOKU, SOLITAIRE, TWO_TONE, SIGHTLINES, FIVE_LETTERS, KAKURO, SLIDE_OUT, WORD_WHEEL, CROSSWORD }
+enum class PuzzleGame {
+    SUDOKU,
+    SOLITAIRE,
+    TWO_TONE,
+    SIGHTLINES,
+    FIVE_LETTERS,
+    KAKURO,
+    SLIDE_OUT,
+    WORD_WHEEL,
+    CROSSWORD,
+    CODE_BREAKER,
+    MINES,
+}
 
 data class OpenGame(
     val game: PuzzleGame,
@@ -185,6 +197,8 @@ fun PuzzlesApp(
                         onSlideOutClick = { openHome(PuzzleGame.SLIDE_OUT) },
                         onWordWheelClick = { openHome(PuzzleGame.WORD_WHEEL) },
                         onCrosswordClick = { openHome(PuzzleGame.CROSSWORD) },
+                        onCodeBreakerClick = { openHome(PuzzleGame.CODE_BREAKER) },
+                        onMinesClick = { openHome(PuzzleGame.MINES) },
                     )
                 }
                 app.games.forEach { it.registerGraph(this, navController, darkTheme) }

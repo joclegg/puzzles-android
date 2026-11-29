@@ -64,6 +64,10 @@
     <string name="system">System</string>
     <string name="that_code_didn_t_work_check_it_or_send">That code didn\'t work. Check it, or send a new one.</string>
     <string name="two_tone">Two Tone</string>
+    <string name="code_breaker">Code Breaker</string>
+    <string name="code_breaker_detail">Crack the hidden colour code in ten guesses</string>
+    <string name="mines">Mines</string>
+    <string name="mines_detail">Clear the board, no guessing needed</string>
     <string name="use_a_different_email">Use a different email</string>
     <string name="we_couldn_t_send_the_email_try_again">We couldn\'t send the email. Try again in a minute.</string>
     <string name="quick_british_crosswords">Quick British crosswords, typed on your keyboard</string>

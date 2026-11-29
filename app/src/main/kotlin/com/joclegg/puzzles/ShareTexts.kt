@@ -28,6 +28,10 @@ import kotlinx.coroutines.flow.first
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
+import com.joclegg.puzzles.codebreaker.core.data.GameStatus as CodeBreakerStatus
+import com.joclegg.puzzles.codebreaker.core.data.PuzzleRef as CodeBreakerRef
+import com.joclegg.puzzles.codebreaker.engine.Level as CodeBreakerLevel
+import com.joclegg.puzzles.codebreaker.ui.label as codeBreakerLabel
 import com.joclegg.puzzles.crossword.core.data.GameStatus as CrosswordStatus
 import com.joclegg.puzzles.crossword.core.data.PuzzleRef as CrosswordRef
 import com.joclegg.puzzles.crossword.engine.SIZES as CROSSWORD_SIZES
@@ -37,6 +41,10 @@ import com.joclegg.puzzles.kakuro.core.data.GameStatus as KakuroStatus
 import com.joclegg.puzzles.kakuro.core.data.PuzzleRef as KakuroRef
 import com.joclegg.puzzles.kakuro.engine.SIZES as KAKURO_SIZES
 import com.joclegg.puzzles.kakuro.ui.sizeLabel as kakuroSizeLabel
+import com.joclegg.puzzles.mines.core.data.GameStatus as MinesStatus
+import com.joclegg.puzzles.mines.core.data.PuzzleRef as MinesRef
+import com.joclegg.puzzles.mines.engine.Level as MinesLevel
+import com.joclegg.puzzles.mines.ui.label as minesLabel
 import com.joclegg.puzzles.sightlines.core.data.GameStatus as SightlinesStatus
 import com.joclegg.puzzles.sightlines.core.data.PuzzleRef as SightlinesRef
 import com.joclegg.puzzles.sightlines.engine.SIZES as SIGHTLINES_SIZES
@@ -241,6 +249,30 @@ private suspend fun played(
                     .first()
                     .filter { it.status == KakuroStatus.SOLVED }
                     .map { Solved(it.ref.id, "${it.ref.size}", it.elapsedMs) },
+            )
+        }
+
+        SettingsTab.CODE_BREAKER -> {
+            Played(
+                CodeBreakerLevel.entries.map { level ->
+                    Slot(level.codeBreakerLabel(), level.name) { CodeBreakerRef.dailyId(it, level) }
+                },
+                app.codeBreaker.games.history
+                    .first()
+                    .filter { it.status == CodeBreakerStatus.SOLVED }
+                    .map { Solved(it.ref.id, it.ref.level.name, it.elapsedMs) },
+            )
+        }
+
+        SettingsTab.MINES -> {
+            Played(
+                MinesLevel.entries.map { level ->
+                    Slot(level.minesLabel(), level.name) { MinesRef.dailyId(it, level) }
+                },
+                app.mines.games.history
+                    .first()
+                    .filter { it.status == MinesStatus.SOLVED }
+                    .map { Solved(it.ref.id, it.ref.level.name, it.elapsedMs) },
             )
         }
 

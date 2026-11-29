@@ -1,0 +1,28 @@
+<resources>
+    <string name="cancel">Cancel</string>
+    <string name="check">Check</string>
+    <string name="code_breaker">Code Breaker</string>
+    <string name="crack_the_hidden_colour_code">Crack the hidden colour code in ten guesses</string>
+    <string name="cracked_it">Cracked it!</string>
+    <string name="guesses">Guesses</string>
+    <string name="hints">Hints</string>
+    <string name="home">Home</string>
+    <string name="how_to_play">How to play</string>
+    <string name="more">More</string>
+    <string name="new_code">New code</string>
+    <string name="number_the_colours">Number the colours</string>
+    <string name="offer_show_the_code_in_the_game_menu">Offer Show the code in the game menu.</string>
+    <string name="out_of_guesses">Out of guesses</string>
+    <string name="restart_this_code">Restart this code</string>
+    <string name="settings">Settings</string>
+    <string name="show_a_hint">Show a hint</string>
+    <string name="show_a_number_on_each_peg">Show a number on each peg, so colours are easy to tell apart.</string>
+    <string name="show_the_button_with_the_rules_and_a">Show the ? button with the rules and a walkthrough.</string>
+    <string name="show_the_code">Show the code</string>
+    <string name="show_the_code_question">Show the code?</string>
+    <string name="show_the_hint_button">Show the hint button.</string>
+    <string name="show_the_timer">Show the timer</string>
+    <string name="the_code">The code</string>
+    <string name="this_ends_the_game_it_won_t_count">This ends the game. It won\'t count towards best times.</string>
+    <string name="time">Time</string>
+</resources>

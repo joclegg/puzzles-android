@@ -24,6 +24,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.joclegg.puzzles.codebreaker.ui.CodeBreakerGameIcon
+import com.joclegg.puzzles.codebreaker.ui.CodeBreakerTheme
+import com.joclegg.puzzles.codebreaker.ui.LocalCodeBreakerColors
 import com.joclegg.puzzles.core.sync.SignInProvider
 import com.joclegg.puzzles.core.ui.GameCard
 import com.joclegg.puzzles.core.ui.Medal
@@ -38,6 +41,9 @@ import com.joclegg.puzzles.fiveletters.ui.LocalFiveLettersColors
 import com.joclegg.puzzles.kakuro.ui.KakuroGameIcon
 import com.joclegg.puzzles.kakuro.ui.KakuroTheme
 import com.joclegg.puzzles.kakuro.ui.LocalKakuroColors
+import com.joclegg.puzzles.mines.ui.LocalMinesColors
+import com.joclegg.puzzles.mines.ui.MinesGameIcon
+import com.joclegg.puzzles.mines.ui.MinesTheme
 import com.joclegg.puzzles.sightlines.ui.LocalSightlinesColors
 import com.joclegg.puzzles.sightlines.ui.SightlinesGameIcon
 import com.joclegg.puzzles.sightlines.ui.SightlinesTheme
@@ -77,6 +83,8 @@ fun LauncherScreen(
     onSlideOutClick: () -> Unit,
     onWordWheelClick: () -> Unit,
     onCrosswordClick: () -> Unit,
+    onCodeBreakerClick: () -> Unit,
+    onMinesClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var choosingSignIn by remember { mutableStateOf(false) }
@@ -229,6 +237,30 @@ fun LauncherScreen(
                 medals[PuzzleGame.CROSSWORD] ?: Medal.NONE,
             ) {
                 CrosswordGameIcon()
+            }
+        }
+        CodeBreakerTheme(darkTheme) {
+            GameCard(
+                stringResource(R.string.code_breaker),
+                stringResource(R.string.code_breaker_detail),
+                LocalCodeBreakerColors.current.accent,
+                onCodeBreakerClick,
+                Modifier.testTag("game_code_breaker"),
+                medals[PuzzleGame.CODE_BREAKER] ?: Medal.NONE,
+            ) {
+                CodeBreakerGameIcon()
+            }
+        }
+        MinesTheme(darkTheme) {
+            GameCard(
+                stringResource(R.string.mines),
+                stringResource(R.string.mines_detail),
+                LocalMinesColors.current.accent,
+                onMinesClick,
+                Modifier.testTag("game_mines"),
+                medals[PuzzleGame.MINES] ?: Medal.NONE,
+            ) {
+                MinesGameIcon()
             }
         }
     }

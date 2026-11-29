@@ -4,6 +4,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavHostController
+import com.joclegg.puzzles.codebreaker.CodeBreakerRoutes
+import com.joclegg.puzzles.codebreaker.CodeBreakerRoutes.openCodeBreakerGame
 import com.joclegg.puzzles.core.ui.DailyChoice
 import com.joclegg.puzzles.core.ui.DailyLeft
 import com.joclegg.puzzles.core.ui.DailyResult
@@ -15,6 +17,8 @@ import com.joclegg.puzzles.fiveletters.FiveLettersRoutes.openFiveLettersGame
 import com.joclegg.puzzles.fiveletters.core.data.WordRef
 import com.joclegg.puzzles.kakuro.KakuroRoutes
 import com.joclegg.puzzles.kakuro.KakuroRoutes.openKakuroGame
+import com.joclegg.puzzles.mines.MinesRoutes
+import com.joclegg.puzzles.mines.MinesRoutes.openMinesGame
 import com.joclegg.puzzles.sightlines.SightlinesRoutes
 import com.joclegg.puzzles.sightlines.SightlinesRoutes.openSightlinesGame
 import com.joclegg.puzzles.slideout.SlideOutRoutes
@@ -38,6 +42,10 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import java.time.LocalDate
+import com.joclegg.puzzles.codebreaker.core.data.GameStatus as CodeBreakerStatus
+import com.joclegg.puzzles.codebreaker.core.data.PuzzleRef as CodeBreakerRef
+import com.joclegg.puzzles.codebreaker.engine.Level as CodeBreakerLevel
+import com.joclegg.puzzles.codebreaker.ui.label as codeBreakerLabel
 import com.joclegg.puzzles.crossword.core.data.GameStatus as CrosswordStatus
 import com.joclegg.puzzles.crossword.core.data.PuzzleRef as CrosswordRef
 import com.joclegg.puzzles.crossword.engine.SIZES as CROSSWORD_SIZES
@@ -47,6 +55,10 @@ import com.joclegg.puzzles.kakuro.core.data.GameStatus as KakuroStatus
 import com.joclegg.puzzles.kakuro.core.data.PuzzleRef as KakuroRef
 import com.joclegg.puzzles.kakuro.engine.SIZES as KAKURO_SIZES
 import com.joclegg.puzzles.kakuro.ui.sizeLabel as kakuroSizeLabel
+import com.joclegg.puzzles.mines.core.data.GameStatus as MinesStatus
+import com.joclegg.puzzles.mines.core.data.PuzzleRef as MinesRef
+import com.joclegg.puzzles.mines.engine.Level as MinesLevel
+import com.joclegg.puzzles.mines.ui.label as minesLabel
 import com.joclegg.puzzles.sightlines.core.data.GameStatus as SightlinesStatus
 import com.joclegg.puzzles.sightlines.core.data.PuzzleRef as SightlinesRef
 import com.joclegg.puzzles.sightlines.engine.SIZES as SIGHTLINES_SIZES
@@ -140,6 +152,8 @@ fun calendarRules(tab: SettingsTab): CalendarRules =
         SettingsTab.SLIDE_OUT -> CalendarRules(SlideOutLevel.entries.size)
         SettingsTab.WORD_WHEEL -> CalendarRules(WordWheelLevel.entries.size)
         SettingsTab.CROSSWORD -> CalendarRules(CROSSWORD_SIZES.size)
+        SettingsTab.CODE_BREAKER -> CalendarRules(CodeBreakerLevel.entries.size)
+        SettingsTab.MINES -> CalendarRules(MinesLevel.entries.size)
     }
 
 fun dailyResults(
@@ -202,6 +216,18 @@ fun dailyResults(
                 games.filter { it.status == CrosswordStatus.SOLVED.name }.mapNotNull { result(it.puzzleId, it.finishedAt) }
             }
         }
+
+        SettingsTab.CODE_BREAKER -> {
+            app.codeBreaker.games.dailies.map { games ->
+                games.filter { it.status == CodeBreakerStatus.SOLVED.name }.mapNotNull { result(it.puzzleId, it.finishedAt) }
+            }
+        }
+
+        SettingsTab.MINES -> {
+            app.mines.games.dailies.map { games ->
+                games.filter { it.status == MinesStatus.SOLVED.name }.mapNotNull { result(it.puzzleId, it.finishedAt) }
+            }
+        }
     }
 
 private val DAILY_ID = Regex("^(?:daily2?|${WordRef.LEGACY_DAILY2_PREFIX.removeSuffix("_")})_(\\d{4}-\\d{2}-\\d{2})(?:_.*)?$")
@@ -229,6 +255,8 @@ suspend fun dailiesOn(
         SettingsTab.SLIDE_OUT -> slideOut(app, date)
         SettingsTab.WORD_WHEEL -> wordWheel(app, date)
         SettingsTab.CROSSWORD -> crossword(app, date)
+        SettingsTab.CODE_BREAKER -> codeBreaker(app, date)
+        SettingsTab.MINES -> mines(app, date)
     }
 
 private suspend fun sudoku(
@@ -524,5 +552,61 @@ private suspend fun crossword(
                     .id
             },
         ) { openCrosswordGame(it) }
+    }
+}
+
+private suspend fun codeBreaker(
+    app: PuzzlesApplication,
+    date: LocalDate,
+): List<GameDaily> {
+    val history =
+        app.codeBreaker.games.dailies
+            .first()
+    return CodeBreakerLevel.entries.map { item ->
+        val id = CodeBreakerRef.dailyId(date, item)
+        val solved = history.any { it.puzzleId == id && it.status == CodeBreakerStatus.SOLVED.name }
+        GameDaily(
+            "CODE_BREAKER",
+            item.codeBreakerLabel(),
+            "daily_play_code_breaker_${item.id}",
+            solved,
+            !solved,
+            CodeBreakerRoutes.HOME,
+            open = {
+                app.codeBreaker.games
+                    .find(id)
+                    ?.id ?: app.codeBreaker.games
+                    .start { CodeBreakerRef.daily(date, item) }
+                    .id
+            },
+        ) { openCodeBreakerGame(it) }
+    }
+}
+
+private suspend fun mines(
+    app: PuzzlesApplication,
+    date: LocalDate,
+): List<GameDaily> {
+    val history =
+        app.mines.games.dailies
+            .first()
+    return MinesLevel.entries.map { item ->
+        val id = MinesRef.dailyId(date, item)
+        val solved = history.any { it.puzzleId == id && it.status == MinesStatus.SOLVED.name }
+        GameDaily(
+            "MINES",
+            item.minesLabel(),
+            "daily_play_mines_${item.id}",
+            solved,
+            !solved,
+            MinesRoutes.HOME,
+            open = {
+                app.mines.games
+                    .find(id)
+                    ?.id ?: app.mines.games
+                    .start { MinesRef.daily(date, item) }
+                    .id
+            },
+        ) { openMinesGame(it) }
     }
 }
