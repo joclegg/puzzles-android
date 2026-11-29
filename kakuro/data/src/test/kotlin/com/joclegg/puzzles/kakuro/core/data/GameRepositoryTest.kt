@@ -36,7 +36,11 @@ class GameRepositoryTest {
 
     @After
     fun close() {
-        runBlocking { scope.coroutineContext.job.children.toList().joinAll() }
+        runBlocking {
+            scope.coroutineContext.job.children
+                .toList()
+                .joinAll()
+        }
         database.close()
     }
 
