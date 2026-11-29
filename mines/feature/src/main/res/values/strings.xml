@@ -1,0 +1,29 @@
+<resources>
+    <string name="boom">Boom! That was a mine.</string>
+    <string name="cancel">Cancel</string>
+    <string name="clear_the_board_no_guessing">Clear the board without touching a mine, no guessing needed</string>
+    <string name="cleared">Cleared!</string>
+    <string name="flag_mode">Flag mode</string>
+    <string name="hints">Hints</string>
+    <string name="home">Home</string>
+    <string name="how_to_play">How to play</string>
+    <string name="mines">Mines</string>
+    <string name="more">More</string>
+    <string name="new_board">New board</string>
+    <string name="offer_show_the_mines_in_the_game_menu">Offer Show the mines in the game menu.</string>
+    <string name="open_around_a_number">Open around a number</string>
+    <string name="restart_this_board">Restart this board</string>
+    <string name="settings">Settings</string>
+    <string name="show_a_hint">Show a hint</string>
+    <string name="show_the_button_with_the_rules_and_a">Show the ? button with the rules and a walkthrough.</string>
+    <string name="show_the_hint_button">Show the hint button.</string>
+    <string name="show_the_mines">Show the mines</string>
+    <string name="show_the_mines_question">Show the mines?</string>
+    <string name="show_the_timer">Show the timer</string>
+    <string name="tap_a_number_whose_mines_are_all_flagged">Tap a number whose mines are all flagged to open the cells around it.</string>
+    <string name="this_ends_the_game_it_won_t_count">This ends the game. It won\'t count towards best times.</string>
+    <string name="time">Time</string>
+    <string name="undo_the_last_move">Undo the last move</string>
+    <string name="zoom_in">Zoom in</string>
+    <string name="zoom_out">Zoom out</string>
+</resources>

@@ -1,3 +1,6 @@
+code_breaker_clear_peg 8
+code_breaker_smoke 14
+code_breaker_solve 20
 crossword_hint 24
 crossword_menu_settings 15
 crossword_resume 21
@@ -18,6 +21,10 @@ kakuro_reveal 14
 kakuro_smoke 13
 kakuro_solve 16
 launcher_history 10
+mines_flag 9
+mines_lose 5
+mines_solve 5
+mines_zoom 17
 sightlines_hint_and_undo 13
 sightlines_pick_colour 14
 sightlines_resume 21

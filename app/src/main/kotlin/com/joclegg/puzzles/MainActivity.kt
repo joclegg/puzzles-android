@@ -16,10 +16,12 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import com.joclegg.puzzles.codebreaker.CodeBreakerFixtures
 import com.joclegg.puzzles.core.sync.SignInProvider
 import com.joclegg.puzzles.crossword.CrosswordFixtures
 import com.joclegg.puzzles.fiveletters.FiveLettersFixtures
 import com.joclegg.puzzles.kakuro.KakuroFixtures
+import com.joclegg.puzzles.mines.MinesFixtures
 import com.joclegg.puzzles.sightlines.SightlinesFixtures
 import com.joclegg.puzzles.slideout.SlideOutFixtures
 import com.joclegg.puzzles.solitaire.SolitaireFixtures
@@ -152,6 +154,8 @@ class MainActivity : ComponentActivity() {
         val slideOut = SlideOutFixtures.puzzle(name)
         val wordWheel = WordWheelFixtures.puzzle(name)
         val crossword = CrosswordFixtures.puzzle(name)
+        val codeBreaker = CodeBreakerFixtures.puzzle(name)
+        val mines = MinesFixtures.puzzle(name)
         runBlocking { HelperFixtures.apply(app, intent.getStringExtra(HelperFixtures.EXTRA)) }
         lifecycleScope.launch {
             if (draft != null) {
@@ -231,6 +235,24 @@ class MainActivity : ComponentActivity() {
                         PuzzleGame.WORD_WHEEL,
                         app.wordWheel.games
                             .start { wordWheel }
+                            .id,
+                    )
+            }
+            if (codeBreaker != null) {
+                openGame.value =
+                    OpenGame(
+                        PuzzleGame.CODE_BREAKER,
+                        app.codeBreaker.games
+                            .start { codeBreaker }
+                            .id,
+                    )
+            }
+            if (mines != null) {
+                openGame.value =
+                    OpenGame(
+                        PuzzleGame.MINES,
+                        app.mines.games
+                            .start { mines }
                             .id,
                     )
             }

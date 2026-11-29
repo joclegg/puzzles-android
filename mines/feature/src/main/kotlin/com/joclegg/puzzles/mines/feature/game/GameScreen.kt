@@ -1,0 +1,322 @@
+package com.joclegg.puzzles.mines.feature.game
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedCard
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.joclegg.puzzles.core.ui.BackButton
+import com.joclegg.puzzles.core.ui.HelpersHint
+import com.joclegg.puzzles.core.ui.WinDialog
+import com.joclegg.puzzles.core.ui.WinStat
+import com.joclegg.puzzles.core.ui.formatDuration
+import com.joclegg.puzzles.mines.feature.R
+import com.joclegg.puzzles.mines.ui.HowToPlayButton
+import com.joclegg.puzzles.mines.ui.LocalMinesColors
+import com.joclegg.puzzles.mines.ui.MinesBoard
+import com.joclegg.puzzles.mines.ui.MinesIcons
+import com.joclegg.puzzles.mines.ui.ToolButton
+import com.joclegg.puzzles.mines.ui.TourStep
+import com.joclegg.puzzles.mines.ui.dialogTestTags
+import com.joclegg.puzzles.mines.ui.rememberTourState
+import com.joclegg.puzzles.mines.ui.tourTarget
+import kotlinx.coroutines.launch
+
+@Composable
+fun GameRoute(
+    viewModel: GameViewModel,
+    onOpenGame: (Long) -> Unit,
+    onSettings: () -> Unit,
+    onHome: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val scope = rememberCoroutineScope()
+    LifecycleResumeEffect(viewModel) {
+        viewModel.onVisible()
+        onPauseOrDispose { viewModel.onHidden() }
+    }
+    state?.let {
+        GameScreen(
+            state = it,
+            onCellClick = viewModel::onCellClick,
+            onCellLongClick = viewModel::onCellLongClick,
+            onUndo = viewModel::onUndo,
+            onFlagModeToggle = viewModel::onFlagModeToggle,
+            onZoomToggle = viewModel::onZoomToggle,
+            onHint = viewModel::onHint,
+            onRestart = viewModel::onRestart,
+            onRevealSolution = viewModel::onRevealSolution,
+            onNewPuzzle = { scope.launch { onOpenGame(viewModel.newPuzzle()) } },
+            onSettings = onSettings,
+            onHome = onHome,
+            modifier = modifier,
+        )
+    }
+}
+
+@Composable
+fun GameScreen(
+    state: GameUiState,
+    onCellClick: (Int) -> Unit,
+    onCellLongClick: (Int) -> Unit,
+    onUndo: () -> Unit,
+    onFlagModeToggle: () -> Unit,
+    onZoomToggle: () -> Unit,
+    onHint: () -> Unit,
+    onRestart: () -> Unit,
+    onRevealSolution: () -> Unit,
+    onNewPuzzle: () -> Unit,
+    onSettings: () -> Unit,
+    onHome: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    var menuOpen by remember { mutableStateOf(false) }
+    var revealing by remember { mutableStateOf(false) }
+    val tour = rememberTourState()
+    val colors = LocalMinesColors.current
+    Column(modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            BackButton(onHome)
+            Column(Modifier.weight(1f)) {
+                Text(state.title, style = MaterialTheme.typography.titleMedium, maxLines = 1, modifier = Modifier.testTag("game_title"))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(MinesIcons.Flag, null, tint = colors.flag, modifier = Modifier.size(14.dp))
+                    Text(
+                        "${state.flagsLeft}",
+                        modifier =
+                            Modifier.padding(start = 2.dp).testTag("flags_left").semantics {
+                                contentDescription =
+                                    if (state.flagsLeft == 1) {
+                                        "1 mine left"
+                                    } else {
+                                        "${state.flagsLeft} mines left"
+                                    }
+                            },
+                    )
+                    if (state.showTimer) {
+                        Spacer(Modifier.width(12.dp))
+                        Text(formatDuration(state.elapsedMs), modifier = Modifier.testTag("timer"))
+                    }
+                }
+            }
+            ToolButton(MinesIcons.Undo, stringResource(R.string.undo_the_last_move), onUndo, tag = "undo", enabled = state.canUndo)
+            ToolButton(
+                MinesIcons.Flag,
+                stringResource(R.string.flag_mode),
+                onFlagModeToggle,
+                tag = "flag_mode",
+                modifier = Modifier.tourTarget(tour, "flag_mode"),
+                colors =
+                    if (state.flagMode) {
+                        IconButtonDefaults.filledTonalIconButtonColors()
+                    } else {
+                        IconButtonDefaults.iconButtonColors()
+                    },
+            )
+            if (state.canZoom) {
+                ToolButton(
+                    if (state.zoomed) {
+                        MinesIcons.ZoomOut
+                    } else {
+                        MinesIcons.ZoomIn
+                    },
+                    if (state.zoomed) {
+                        stringResource(R.string.zoom_out)
+                    } else {
+                        stringResource(R.string.zoom_in)
+                    },
+                    onZoomToggle,
+                    tag = "zoom",
+                )
+            }
+            if (state.showHints) {
+                ToolButton(MinesIcons.Hint, stringResource(R.string.show_a_hint), onHint, tag = "hint", enabled = !state.over)
+            }
+            if (state.showTutorial) {
+                HowToPlayButton(RULES, TUTORIAL, tour)
+            }
+            Column {
+                IconButton(onClick = { menuOpen = true }, modifier = Modifier.testTag("game_menu").tourTarget(tour, "menu")) {
+                    Icon(MinesIcons.More, contentDescription = stringResource(R.string.more))
+                }
+                DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }, modifier = Modifier.dialogTestTags()) {
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.restart_this_board)) },
+                        enabled = !state.over,
+                        onClick = {
+                            menuOpen = false
+                            onRestart()
+                        },
+                        modifier = Modifier.testTag("restart"),
+                    )
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.new_board)) },
+                        onClick = {
+                            menuOpen = false
+                            onNewPuzzle()
+                        },
+                        modifier = Modifier.testTag("new_puzzle"),
+                    )
+                    if (state.allowReveal && !state.over) {
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.show_the_mines)) },
+                            onClick = {
+                                menuOpen = false
+                                revealing = true
+                            },
+                            modifier = Modifier.testTag("menu_solution"),
+                        )
+                    }
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.settings)) },
+                        onClick = {
+                            menuOpen = false
+                            onSettings()
+                        },
+                        modifier = Modifier.testTag("menu_settings"),
+                    )
+                }
+            }
+        }
+        HelpersHint(onSettings)
+        Spacer(Modifier.height(8.dp))
+        state.hintMessage?.let {
+            Text(it, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(horizontal = 24.dp).testTag("hint_message"))
+            Spacer(Modifier.height(8.dp))
+        }
+        if (state.lost) {
+            Lost(onNewPuzzle, onHome)
+        }
+        MinesBoard(
+            state.board,
+            state.zoomed,
+            state.focusCell,
+            onCellClick,
+            onCellLongClick,
+            Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp)
+                .tourTarget(tour, "board"),
+        )
+        Spacer(Modifier.height(12.dp))
+    }
+    if (revealing) {
+        AlertDialog(
+            onDismissRequest = { revealing = false },
+            modifier = Modifier.dialogTestTags(),
+            title = { Text(stringResource(R.string.show_the_mines_question)) },
+            text = { Text(stringResource(R.string.this_ends_the_game_it_won_t_count)) },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        revealing = false
+                        onRevealSolution()
+                    },
+                    modifier = Modifier.testTag("confirm_reveal"),
+                ) { Text(stringResource(R.string.show_the_mines)) }
+            },
+            dismissButton = { TextButton(onClick = { revealing = false }) { Text(stringResource(R.string.cancel)) } },
+        )
+    }
+    if (state.solved && state.resultSaved) {
+        SolvedDialog(state, onNewPuzzle, onHome)
+    }
+}
+
+@Composable
+private fun Lost(
+    onNewPuzzle: () -> Unit,
+    onHome: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    OutlinedCard(modifier.padding(horizontal = 16.dp, vertical = 8.dp).testTag("lost")) {
+        Row(
+            Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text(stringResource(R.string.boom), style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+            Button(onClick = onNewPuzzle, modifier = Modifier.testTag("lost_new_board")) { Text(stringResource(R.string.new_board)) }
+            TextButton(onClick = onHome, modifier = Modifier.testTag("lost_home")) { Text(stringResource(R.string.home)) }
+        }
+    }
+}
+
+@Composable
+private fun SolvedDialog(
+    state: GameUiState,
+    onNewPuzzle: () -> Unit,
+    onHome: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    WinDialog(
+        dailyDate = state.dailyDate,
+        title = stringResource(R.string.cleared),
+        accent = LocalMinesColors.current.accent,
+        dailyGroup = "MINES",
+        newLabel = state.levelLabel,
+        newTag = "solved_new_puzzle",
+        onNew = onNewPuzzle,
+        newBest = state.newBest,
+        stats =
+            buildList {
+                add(WinStat(stringResource(R.string.time), formatDuration(state.elapsedMs), "solved_time"))
+                if (state.hints > 0) {
+                    add(WinStat(stringResource(R.string.hints), "${state.hints}"))
+                }
+            },
+        modifier = modifier.dialogTestTags().testTag("solved_dialog"),
+    ) {
+        TextButton(onClick = onHome, modifier = Modifier.testTag("solved_home")) { Text(stringResource(R.string.home)) }
+    }
+}
+
+private val RULES =
+    listOf(
+        "Open every cell that is not a mine.",
+        "A number tells you how many of the eight cells around it hide a mine. Flag the cells you know are mines.",
+        "Every board can be cleared by reasoning alone, starting from the open area. You never have to guess.",
+    )
+
+private val TUTORIAL =
+    listOf(
+        TourStep(
+            "board",
+            "Tap a cell to open it. Each number counts the mines in the eight cells around it. Long press to flag a mine.",
+        ),
+        TourStep("flag_mode", "Or turn on flag mode, and taps place flags instead."),
+        TourStep("menu", "Restart, a new board and settings live in this menu."),
+    )

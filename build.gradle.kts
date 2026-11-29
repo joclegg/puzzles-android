@@ -76,6 +76,16 @@ spotless {
         suppressLintsFor {
             step = "ktlint"
             shortCode = "compose:compositionlocal-allowlist"
+            path = "codebreaker/ui/src/main/kotlin/com/joclegg/puzzles/codebreaker/ui/Theme.kt"
+        }
+        suppressLintsFor {
+            step = "ktlint"
+            shortCode = "compose:compositionlocal-allowlist"
+            path = "mines/ui/src/main/kotlin/com/joclegg/puzzles/mines/ui/Theme.kt"
+        }
+        suppressLintsFor {
+            step = "ktlint"
+            shortCode = "compose:compositionlocal-allowlist"
             path = "wordwheel/ui/src/main/kotlin/com/joclegg/puzzles/wordwheel/ui/Theme.kt"
         }
         suppressLintsFor {
