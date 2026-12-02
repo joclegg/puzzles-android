@@ -50,6 +50,7 @@ data class GameUiState(
     val revealed: Boolean = false,
     val repeats: Boolean,
     val pegs: Int,
+    val selectedColour: Int? = null,
 ) {
     val over: Boolean get() = solved || lost || revealed
 }
@@ -63,6 +64,8 @@ class GameViewModel(
 ) : ViewModel() {
     private var saved: SavedGame? = null
     private var game: GameState? = null
+    private var selectedSlot: Int? = null
+    private var selectedColour: Int? = null
     private var hints = 0
     private val session =
         GameSession(
@@ -89,15 +92,49 @@ class GameViewModel(
             revealed = loaded.status == GameStatus.REVEALED
             session.restore(loaded.elapsedMs)
             settings.settings.collect {
+                if (display.colourFirst != it.colourFirst) {
+                    selectedColour = null
+                }
                 display = it
                 publish()
             }
         }
     }
 
-    fun onColourClick(colour: Int) = move { it.placePeg(colour) }
+    fun onColourClick(colour: Int) {
+        if (display.colourFirst && selectedSlot == null) {
+            selectedColour =
+                if (selectedColour == colour) {
+                    null
+                } else {
+                    colour
+                }
+            publish()
+            return
+        }
+        val slot = selectedSlot
+        selectedSlot = null
+        move { it.placePeg(colour, target = slot) }
+    }
 
-    fun onSlotClick(slot: Int) = move { it.clearPeg(slot) }
+    fun onSlotClick(slot: Int) {
+        val current = game ?: return
+        if (current.isOver || revealed || slot in current.revealed) {
+            return
+        }
+        if (current.draft[slot] == null) {
+            val colour = selectedColour
+            if (colour == null) {
+                selectedSlot = slot
+                publish()
+            } else {
+                move { it.placePeg(colour, target = slot) }
+            }
+        } else {
+            selectedSlot = null
+            move { it.clearPeg(slot) }
+        }
+    }
 
     fun onCheck() = move { it.submit() }
 
@@ -110,6 +147,7 @@ class GameViewModel(
         if (next == current) {
             return
         }
+        selectedSlot = null
         game = next
         hints++
         session.saveSoon()
@@ -133,6 +171,8 @@ class GameViewModel(
         if (current.isOver || revealed) {
             return
         }
+        selectedSlot = null
+        selectedColour = null
         game = current.restart()
         session.restart()
         hints = 0
@@ -220,7 +260,7 @@ class GameViewModel(
                 revealed = revealed,
                 title = ref.title(),
                 levelLabel = ref.level.label(),
-                board = current.toBoardUi(over),
+                board = current.toBoardUi(over, selectedSlot),
                 code = ref.puzzle.code,
                 colours = ref.puzzle.colours,
                 guessesLeft = guessesLeftLabel(current.guessesLeft),
@@ -229,7 +269,7 @@ class GameViewModel(
                 hints = hints,
                 showTimer = display.showTimer,
                 showNumbers = display.showColourNumbers,
-                canPlace = null in current.draft,
+                canPlace = display.colourFirst || null in current.draft,
                 canCheck = null !in current.draft,
                 solved = current.isSolved,
                 lost = current.isLost,
@@ -237,6 +277,7 @@ class GameViewModel(
                 resultSaved = resultSaved,
                 repeats = ref.puzzle.repeats,
                 pegs = ref.puzzle.pegs,
+                selectedColour = selectedColour,
             )
         }
     }

@@ -51,9 +51,12 @@ data class GameState(
 
     val guessesLeft: Int get() = MAX_GUESSES - guesses.size
 
-    fun placePeg(colour: Int): GameState {
-        val slot = draft.indexOf(null)
-        if (isOver || slot < 0) {
+    fun placePeg(
+        colour: Int,
+        target: Int? = null,
+    ): GameState {
+        val slot = target ?: draft.indexOf(null)
+        if (isOver || slot !in draft.indices || draft[slot] != null) {
             return this
         }
         return copy(draft = draft.toMutableList().also { it[slot] = colour })
