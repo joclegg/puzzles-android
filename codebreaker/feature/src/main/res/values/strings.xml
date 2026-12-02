@@ -4,9 +4,12 @@
     <string name="choose_a_peg_slot">Tap an empty slot to choose where the next colour goes. Tap a filled peg to remove it.</string>
     <string name="code_breaker">Code Breaker</string>
     <string name="colour_first">Colour first</string>
-    <string name="colour_first_detail">Choose a colour, then tap the slot where it goes.</string>
+    <string name="colour_first_detail">Choose a colour, then tap each empty slot where it goes.</string>
     <string name="crack_the_hidden_colour_code">Crack the hidden colour code in ten guesses</string>
     <string name="cracked_it">Cracked it!</string>
+    <string name="entering_colours">Entering colours</string>
+    <string name="fill_from_left">Fill from left</string>
+    <string name="fill_from_left_detail">Choose a colour to fill the next empty slot, or tap an empty slot first.</string>
     <string name="guesses">Guesses</string>
     <string name="hints">Hints</string>
     <string name="home">Home</string>

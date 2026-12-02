@@ -10,6 +10,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -61,12 +64,35 @@ fun SettingsScreen(
                     stringResource(R.string.number_the_colours),
                     detail = stringResource(R.string.show_a_number_on_each_peg),
                 )
-                ToggleRow(
-                    settings,
-                    Toggle.COLOUR_FIRST,
-                    onToggle,
-                    stringResource(R.string.colour_first),
-                    detail = stringResource(R.string.colour_first_detail),
+                Text(stringResource(R.string.entering_colours), style = MaterialTheme.typography.titleMedium)
+                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+                    SegmentedButton(
+                        selected = !settings.colourFirst,
+                        onClick = { onToggle(Toggle.COLOUR_FIRST, false) },
+                        shape = SegmentedButtonDefaults.itemShape(0, 2),
+                        modifier = Modifier.testTag("setting_fill_from_left"),
+                        icon = {},
+                    ) {
+                        Text(stringResource(R.string.fill_from_left))
+                    }
+                    SegmentedButton(
+                        selected = settings.colourFirst,
+                        onClick = { onToggle(Toggle.COLOUR_FIRST, true) },
+                        shape = SegmentedButtonDefaults.itemShape(1, 2),
+                        modifier = Modifier.testTag("setting_colour_first"),
+                        icon = {},
+                    ) {
+                        Text(stringResource(R.string.colour_first))
+                    }
+                }
+                Text(
+                    if (settings.colourFirst) {
+                        stringResource(R.string.colour_first_detail)
+                    } else {
+                        stringResource(R.string.fill_from_left_detail)
+                    },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 ToggleRow(settings, Toggle.SHOW_TIMER, onToggle, stringResource(R.string.show_the_timer))
                 ToggleRow(

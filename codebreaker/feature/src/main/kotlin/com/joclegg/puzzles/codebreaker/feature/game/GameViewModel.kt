@@ -128,7 +128,6 @@ class GameViewModel(
                 selectedSlot = slot
                 publish()
             } else {
-                selectedColour = null
                 move { it.placePeg(colour, target = slot) }
             }
         } else {
@@ -137,10 +136,7 @@ class GameViewModel(
         }
     }
 
-    fun onCheck() {
-        selectedColour = null
-        move { it.submit() }
-    }
+    fun onCheck() = move { it.submit() }
 
     fun onHint() {
         val current = game ?: return
@@ -152,7 +148,6 @@ class GameViewModel(
             return
         }
         selectedSlot = null
-        selectedColour = null
         game = next
         hints++
         session.saveSoon()
@@ -274,7 +269,7 @@ class GameViewModel(
                 hints = hints,
                 showTimer = display.showTimer,
                 showNumbers = display.showColourNumbers,
-                canPlace = null in current.draft,
+                canPlace = display.colourFirst || null in current.draft,
                 canCheck = null !in current.draft,
                 solved = current.isSolved,
                 lost = current.isLost,
