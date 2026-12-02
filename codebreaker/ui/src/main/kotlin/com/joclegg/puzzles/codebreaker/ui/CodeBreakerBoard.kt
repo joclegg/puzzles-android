@@ -46,15 +46,17 @@ data class BoardUi(
     val selectedSlot: Int? = null,
 )
 
-fun GameState.toBoardUi(over: Boolean, selectedSlot: Int? = null) =
-    BoardUi(
-        pegs = puzzle.pegs,
-        guesses = guesses.map { GuessUi(it, feedback(puzzle.code, it)) },
-        draft = draft,
-        revealed = revealed.toSet(),
-        over = over,
-        selectedSlot = selectedSlot,
-    )
+fun GameState.toBoardUi(
+    over: Boolean,
+    selectedSlot: Int? = null,
+) = BoardUi(
+    pegs = puzzle.pegs,
+    guesses = guesses.map { GuessUi(it, feedback(puzzle.code, it)) },
+    draft = draft,
+    revealed = revealed.toSet(),
+    over = over,
+    selectedSlot = selectedSlot,
+)
 
 @Composable
 fun CodeBreakerBoard(
