@@ -61,6 +61,13 @@ fun SettingsScreen(
                     stringResource(R.string.number_the_colours),
                     detail = stringResource(R.string.show_a_number_on_each_peg),
                 )
+                ToggleRow(
+                    settings,
+                    Toggle.COLOUR_FIRST,
+                    onToggle,
+                    stringResource(R.string.colour_first),
+                    detail = stringResource(R.string.colour_first_detail),
+                )
                 ToggleRow(settings, Toggle.SHOW_TIMER, onToggle, stringResource(R.string.show_the_timer))
                 ToggleRow(
                     settings,

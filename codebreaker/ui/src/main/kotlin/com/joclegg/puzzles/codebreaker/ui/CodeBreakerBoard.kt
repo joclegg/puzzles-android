@@ -22,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.joclegg.puzzles.codebreaker.engine.Feedback
@@ -42,15 +43,17 @@ data class BoardUi(
     val draft: List<Int?>,
     val revealed: Set<Int>,
     val over: Boolean,
+    val selectedSlot: Int? = null,
 )
 
-fun GameState.toBoardUi(over: Boolean) =
+fun GameState.toBoardUi(over: Boolean, selectedSlot: Int? = null) =
     BoardUi(
         pegs = puzzle.pegs,
         guesses = guesses.map { GuessUi(it, feedback(puzzle.code, it)) },
         draft = draft,
         revealed = revealed.toSet(),
         over = over,
+        selectedSlot = selectedSlot,
     )
 
 @Composable
@@ -103,7 +106,17 @@ fun CodeBreakerBoard(
                             Peg(
                                 board.draft[slot],
                                 showNumbers,
-                                Modifier.clip(CircleShape).clickable { onSlotClick(slot) }.testTag(slotTag(slot)),
+                                Modifier
+                                    .clip(CircleShape)
+                                    .clickable(enabled = slot !in board.revealed) { onSlotClick(slot) }
+                                    .then(
+                                        if (slot == board.selectedSlot) {
+                                            Modifier.border(2.dp, colors.accent, CircleShape)
+                                        } else {
+                                            Modifier
+                                        },
+                                    ).semantics { selected = slot == board.selectedSlot }
+                                    .testTag(slotTag(slot)),
                                 size = pegSize,
                                 highlighted = slot in board.revealed,
                             )
@@ -158,7 +171,9 @@ fun Palette(
     enabled: Boolean,
     onColourClick: (Int) -> Unit,
     modifier: Modifier = Modifier,
+    selectedColour: Int? = null,
 ) {
+    val colors = LocalCodeBreakerColors.current
     Row(
         modifier.semantics { contentDescription = "Colours" },
         horizontalArrangement = Arrangement.spacedBy(5.dp, Alignment.CenterHorizontally),
@@ -170,6 +185,13 @@ fun Palette(
                 Modifier
                     .clip(CircleShape)
                     .clickable(enabled = enabled) { onColourClick(colour) }
+                    .then(
+                        if (colour == selectedColour) {
+                            Modifier.border(2.dp, colors.accent, CircleShape)
+                        } else {
+                            Modifier
+                        },
+                    ).semantics { selected = colour == selectedColour }
                     .testTag(colourTag(colour)),
                 size =
                     if (colours > 7) {

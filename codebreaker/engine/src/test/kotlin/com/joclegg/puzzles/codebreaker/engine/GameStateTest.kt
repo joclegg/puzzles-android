@@ -26,6 +26,17 @@ class GameStateTest {
     }
 
     @Test
+    fun `given an empty guess when the third slot is chosen then only that slot fills`() {
+        // Act
+        val state = GameState(puzzle).placePeg(2, target = 2)
+
+        // Assert
+        assertEquals(listOf(null, null, 2, null), state.draft)
+        assertEquals(state, state.placePeg(3, target = 2))
+        assertEquals(listOf(3, null, 2, null), state.placePeg(3).draft)
+    }
+
+    @Test
     fun `given two pegs placed when one is cleared then only that slot empties`() {
         // Arrange
         val state = GameState(puzzle).placePeg(4).placePeg(5)

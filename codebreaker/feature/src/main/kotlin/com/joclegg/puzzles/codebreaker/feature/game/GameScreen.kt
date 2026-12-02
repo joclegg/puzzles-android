@@ -186,6 +186,7 @@ fun GameScreen(
                 state.canPlace,
                 onColourClick,
                 Modifier.padding(horizontal = 16.dp).tourTarget(tour, "palette"),
+                selectedColour = state.selectedColour,
             )
             Spacer(Modifier.height(12.dp))
             Button(onClick = onCheck, enabled = state.canCheck, modifier = Modifier.testTag("check")) {
@@ -297,9 +298,10 @@ private fun rules(
         },
     )
 
+@Composable
 private fun tutorial(): List<TourStep> =
     listOf(
-        TourStep("palette", "Tap colours to fill your guess from the left. Tap a peg in your guess to take it out."),
+        TourStep("palette", stringResource(R.string.choose_a_peg_slot)),
         TourStep(
             "board",
             "After each guess, a solid dot means a peg is the right colour in the right place, " +
