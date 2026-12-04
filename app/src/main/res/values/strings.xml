@@ -75,4 +75,5 @@
     <string name="won">Won</string>
     <string name="word_wheel">Word Wheel</string>
     <string name="your_synced_scores_history_and">Your synced scores, history and settings are permanently deleted from the server, and you are signed out. Games and settings on this phone stay.</string>
+    <string name="alternative_names">Alternative names</string>
 </resources>

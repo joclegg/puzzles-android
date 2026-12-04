@@ -26,6 +26,7 @@ import com.joclegg.puzzles.core.ui.MenuSection
 import com.joclegg.puzzles.core.ui.MenuTile
 import com.joclegg.puzzles.core.ui.TileGrid
 import com.joclegg.puzzles.core.ui.formatDuration
+import com.joclegg.puzzles.core.ui.gameName
 import com.joclegg.puzzles.core.ui.home.GameHomeScaffold
 import com.joclegg.puzzles.core.ui.todayLabel
 import com.joclegg.puzzles.sudoku.core.data.GameMode
@@ -103,7 +104,7 @@ fun HomeScreen(
     var resumeChoice by remember { mutableStateOf<Pair<Difficulty, SavedGame>?>(null) }
     val accent = LocalSudokuColors.current.accent
     GameHomeScaffold(
-        title = stringResource(R.string.sudoku),
+        title = gameName(stringResource(R.string.sudoku)),
         calendarGame = "SUDOKU",
         tagline = stringResource(R.string.classic_and_killer_from_6x6_to_evil),
         accent = accent,

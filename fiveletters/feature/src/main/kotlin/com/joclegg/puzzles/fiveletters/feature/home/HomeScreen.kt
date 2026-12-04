@@ -20,6 +20,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.joclegg.puzzles.core.ui.MenuIcons
 import com.joclegg.puzzles.core.ui.MenuSection
 import com.joclegg.puzzles.core.ui.MenuTile
+import com.joclegg.puzzles.core.ui.gameName
 import com.joclegg.puzzles.core.ui.home.GameHomeScaffold
 import com.joclegg.puzzles.core.ui.todayLabel
 import com.joclegg.puzzles.fiveletters.core.data.GameStatus
@@ -96,7 +97,7 @@ fun HomeScreen(
 ) {
     val accent = LocalFiveLettersColors.current.accent
     GameHomeScaffold(
-        title = stringResource(R.string.five_letters),
+        title = gameName(stringResource(R.string.five_letters)),
         calendarGame = "FIVE_LETTERS",
         tagline = stringResource(R.string.guess_the_word_in_six_tries_a_new_one),
         accent = accent,

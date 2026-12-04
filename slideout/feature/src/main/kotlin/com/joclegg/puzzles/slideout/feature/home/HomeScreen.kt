@@ -5,6 +5,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.joclegg.puzzles.core.ui.gameName
 import com.joclegg.puzzles.core.ui.home.GameHomeScaffold
 import com.joclegg.puzzles.core.ui.home.HomeOptions
 import com.joclegg.puzzles.core.ui.home.StandardHomeSections
@@ -70,7 +71,7 @@ fun HomeScreen(
 ) {
     val accent = LocalSlideOutColors.current.accent
     GameHomeScaffold(
-        title = stringResource(R.string.slide_out),
+        title = gameName(stringResource(R.string.slide_out)),
         calendarGame = "SLIDE_OUT",
         tagline = stringResource(R.string.slide_the_blocks_to_free_the_red_one),
         accent = accent,

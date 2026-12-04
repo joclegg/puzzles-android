@@ -46,6 +46,7 @@ data class ModeSettings(
 data class Settings(
     val inputMode: InputMode = InputMode.CELL_FIRST,
     val theme: ThemeMode = ThemeMode.SYSTEM,
+    val alternativeNames: Boolean = false,
     val classic: ModeSettings = ModeSettings(),
     val killer: ModeSettings = ModeSettings(greyGivenCells = Toggle.GREY_GIVEN_CELLS.defaultFor(GameMode.KILLER)),
 ) {
@@ -96,12 +97,17 @@ class SettingsRepository(
             Settings(
                 inputMode = prefs[INPUT_MODE]?.let { runCatching { InputMode.valueOf(it) }.getOrNull() } ?: InputMode.CELL_FIRST,
                 theme = prefs[THEME]?.let { saved -> ThemeMode.entries.find { it.name == saved } } ?: ThemeMode.SYSTEM,
+                alternativeNames = prefs[ALTERNATIVE_NAMES] ?: false,
                 classic = prefs.modeSettings(GameMode.CLASSIC),
                 killer = prefs.modeSettings(GameMode.KILLER),
             )
         }
 
     val customDraft: Flow<String?> = store.data.map { it[CUSTOM_DRAFT] }
+
+    suspend fun setAlternativeNames(enabled: Boolean) {
+        store.edit { it[ALTERNATIVE_NAMES] = enabled }
+    }
 
     suspend fun setTheme(theme: ThemeMode) {
         store.edit { it[THEME] = theme.name }
@@ -207,6 +213,7 @@ class SettingsRepository(
                 Toggle.ALLOW_REVEAL,
             )
         val INPUT_MODE = stringPreferencesKey("input_mode")
+        private val ALTERNATIVE_NAMES = booleanPreferencesKey("alternativeNames")
         val THEME = stringPreferencesKey("theme")
         val CUSTOM_DRAFT = stringPreferencesKey("custom_draft")
     }

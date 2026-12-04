@@ -29,8 +29,10 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.joclegg.puzzles.core.ui.AlternativeNames
 import com.joclegg.puzzles.core.ui.BackButton
 import com.joclegg.puzzles.core.ui.HelpersHint
+import com.joclegg.puzzles.core.ui.LocalAlternativeNames
 import com.joclegg.puzzles.core.ui.WinDialog
 import com.joclegg.puzzles.fiveletters.feature.R
 import com.joclegg.puzzles.fiveletters.ui.FiveLettersIcons
@@ -57,6 +59,7 @@ fun GameRoute(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
+    val alternativeNames = LocalAlternativeNames.current
     state?.let {
         GameScreen(
             state = it,
@@ -69,7 +72,7 @@ fun GameRoute(
                 val send =
                     Intent(Intent.ACTION_SEND)
                         .setType("text/plain")
-                        .putExtra(Intent.EXTRA_TEXT, it.shareText)
+                        .putExtra(Intent.EXTRA_TEXT, AlternativeNames.fiveLettersText(context, it.shareText, alternativeNames))
                 context.startActivity(Intent.createChooser(send, null))
             },
             onNewPractice = { scope.launch { onOpenGame(viewModel.newPractice()) } },
@@ -94,6 +97,7 @@ fun GameScreen(
     onHome: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val title = AlternativeNames.fiveLettersText(LocalContext.current, state.title, LocalAlternativeNames.current)
     var revealing by remember { mutableStateOf(false) }
     val tour = rememberTourState()
     var menuOpen by remember { mutableStateOf(false) }
@@ -102,7 +106,7 @@ fun GameScreen(
         Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             BackButton(onHome)
             Column(Modifier.weight(1f)) {
-                Text(state.title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.testTag("game_title"))
+                Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.testTag("game_title"))
                 if (state.hardMode) {
                     Text(stringResource(R.string.hard_mode), style = MaterialTheme.typography.labelMedium)
                 }
