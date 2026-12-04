@@ -14,7 +14,7 @@ class GameStateTest {
     fun `given a solved code when shared then the score and feedback are included`() {
         val state = GameState(puzzle).guess(0, 2, 4, 5).guess(0, 1, 2, 3)
 
-        assertEquals("Easy 2/10\n🟩🟨⬛⬛\n🟩🟩🟩🟩", state.shareText("Easy"))
+        assertEquals("Easy 2/10 · 0:42\n🟩🟨⬛⬛\n🟩🟩🟩🟩", state.shareText("Easy", "0:42"))
     }
 
     @ParameterizedTest

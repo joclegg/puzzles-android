@@ -51,14 +51,17 @@ data class GameState(
 
     val guessesLeft: Int get() = MAX_GUESSES - guesses.size
 
-    fun shareText(title: String): String {
+    fun shareText(
+        title: String,
+        duration: String,
+    ): String {
         val score = if (isSolved) {
             guesses.size.toString()
         } else {
             "X"
         }
         return buildString {
-            append("$title $score/$MAX_GUESSES")
+            append("$title $score/$MAX_GUESSES · $duration")
             guesses.forEach { guess ->
                 val marks = feedback(puzzle.code, guess)
                 append('\n')

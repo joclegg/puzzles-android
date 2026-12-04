@@ -7,6 +7,7 @@ import com.joclegg.puzzles.core.ui.currentStreak
 import com.joclegg.puzzles.core.ui.dailiesShareText
 import com.joclegg.puzzles.core.ui.dailyDays
 import com.joclegg.puzzles.core.ui.dailyLine
+import com.joclegg.puzzles.core.ui.formatDuration
 import com.joclegg.puzzles.core.ui.guessChart
 import com.joclegg.puzzles.core.ui.lastSevenDays
 import com.joclegg.puzzles.core.ui.longestStreak
@@ -190,7 +191,9 @@ private suspend fun dailyBody(
             CodeBreakerLevel.entries.map { level ->
                 val saved = finished.find { it.ref.id == CodeBreakerRef.dailyId(date, level) }
                 val label = level.codeBreakerLabel()
-                saved?.let { CodeBreakerState.replay(it.ref.puzzle, it.progress).shareText(label) }
+                saved?.let {
+                    CodeBreakerState.replay(it.ref.puzzle, it.progress).shareText(label, formatDuration(it.elapsedMs))
+                }
                     ?: dailyLine(ShareDaily(label, null))
             }
         }
