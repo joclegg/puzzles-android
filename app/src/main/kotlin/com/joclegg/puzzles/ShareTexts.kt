@@ -7,6 +7,7 @@ import com.joclegg.puzzles.core.ui.currentStreak
 import com.joclegg.puzzles.core.ui.dailiesShareText
 import com.joclegg.puzzles.core.ui.dailyDays
 import com.joclegg.puzzles.core.ui.dailyLine
+import com.joclegg.puzzles.core.ui.formatDuration
 import com.joclegg.puzzles.core.ui.guessChart
 import com.joclegg.puzzles.core.ui.lastSevenDays
 import com.joclegg.puzzles.core.ui.longestStreak
@@ -30,6 +31,7 @@ import java.time.LocalDate
 import java.time.ZoneId
 import com.joclegg.puzzles.codebreaker.core.data.GameStatus as CodeBreakerStatus
 import com.joclegg.puzzles.codebreaker.core.data.PuzzleRef as CodeBreakerRef
+import com.joclegg.puzzles.codebreaker.engine.GameState as CodeBreakerState
 import com.joclegg.puzzles.codebreaker.engine.Level as CodeBreakerLevel
 import com.joclegg.puzzles.codebreaker.ui.label as codeBreakerLabel
 import com.joclegg.puzzles.crossword.core.data.GameStatus as CrosswordStatus
@@ -180,6 +182,21 @@ private suspend fun dailyBody(
                     ?: dailyLine(ShareDaily("Puzzles daily", null)),
                 daily2?.let { "\n" + GameState(it.ref.answer, it.guesses, hardMode = it.hardMode).shareText(it.ref.title()) },
             )
+        }
+
+        SettingsTab.CODE_BREAKER -> {
+            val finished =
+                app.codeBreaker.games.history.first().filter {
+                    it.status == CodeBreakerStatus.SOLVED || it.status == CodeBreakerStatus.LOST
+                }
+            CodeBreakerLevel.entries.map { level ->
+                val saved = finished.find { it.ref.id == CodeBreakerRef.dailyId(date, level) }
+                val label = level.codeBreakerLabel()
+                saved?.let {
+                    CodeBreakerState.replay(it.ref.puzzle, it.progress).shareText(label, formatDuration(it.elapsedMs))
+                }
+                    ?: dailyLine(ShareDaily(label, null))
+            }
         }
 
         else -> {

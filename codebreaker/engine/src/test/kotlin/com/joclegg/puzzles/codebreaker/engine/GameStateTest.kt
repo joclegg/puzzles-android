@@ -10,6 +10,13 @@ class GameStateTest {
 
     private fun GameState.guess(vararg colours: Int) = colours.fold(this) { state, colour -> state.placePeg(colour) }.submit()
 
+    @Test
+    fun `given a solved code when shared then the score and feedback are included`() {
+        val state = GameState(puzzle).guess(0, 2, 4, 5).guess(0, 1, 2, 3)
+
+        assertEquals("Easy 2/10 · 0:42\n🟩🟨⬛⬛\n🟩🟩🟩🟩", state.shareText("Easy", "0:42"))
+    }
+
     @ParameterizedTest
     @CsvSource("0123,0123,4,0", "0123,3210,0,4", "0011,0105,1,2", "0123,4444,0,0", "1122,1111,2,0")
     fun `given a code and a guess when scored then the pegs count right places and wrong places`(
