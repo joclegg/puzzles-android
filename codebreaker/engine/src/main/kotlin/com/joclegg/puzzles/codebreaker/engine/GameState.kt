@@ -51,6 +51,24 @@ data class GameState(
 
     val guessesLeft: Int get() = MAX_GUESSES - guesses.size
 
+    fun shareText(title: String): String {
+        val score = if (isSolved) {
+            guesses.size.toString()
+        } else {
+            "X"
+        }
+        return buildString {
+            append("$title $score/$MAX_GUESSES")
+            guesses.forEach { guess ->
+                val marks = feedback(puzzle.code, guess)
+                append('\n')
+                append("🟩".repeat(marks.exact))
+                append("🟨".repeat(marks.partial))
+                append("⬛".repeat(puzzle.pegs - marks.exact - marks.partial))
+            }
+        }
+    }
+
     fun placePeg(
         colour: Int,
         target: Int? = null,
