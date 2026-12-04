@@ -13,6 +13,7 @@ import com.joclegg.puzzles.codebreaker.ui.CodeBreakerIcons
 import com.joclegg.puzzles.codebreaker.ui.LocalCodeBreakerColors
 import com.joclegg.puzzles.codebreaker.ui.label
 import com.joclegg.puzzles.codebreaker.ui.title
+import com.joclegg.puzzles.core.ui.gameName
 import com.joclegg.puzzles.core.ui.home.GameHomeScaffold
 import com.joclegg.puzzles.core.ui.home.HomeOptions
 import com.joclegg.puzzles.core.ui.home.StandardHomeSections
@@ -70,7 +71,7 @@ fun HomeScreen(
 ) {
     val accent = LocalCodeBreakerColors.current.accent
     GameHomeScaffold(
-        title = stringResource(R.string.code_breaker),
+        title = gameName(stringResource(R.string.code_breaker)),
         calendarGame = "CODE_BREAKER",
         tagline = stringResource(R.string.crack_the_hidden_colour_code),
         accent = accent,

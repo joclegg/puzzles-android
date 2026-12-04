@@ -19,6 +19,7 @@ import androidx.compose.material3.PrimaryScrollableTabRow
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRowDefaults
 import androidx.compose.material3.Text
@@ -35,6 +36,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
@@ -42,6 +45,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import com.joclegg.puzzles.core.ui.BackButton
 import com.joclegg.puzzles.core.ui.HELPERS_NOTE
+import com.joclegg.puzzles.core.ui.gameName
 import com.joclegg.puzzles.sudoku.core.data.SettingsRepository
 import com.joclegg.puzzles.sudoku.core.data.ThemeMode
 import com.joclegg.puzzles.sudoku.ui.dialogTestTags
@@ -87,6 +91,7 @@ data class AppSettingsUiState(
     val theme: ThemeMode = ThemeMode.SYSTEM,
     val signedIn: Boolean = false,
     val deleteAccount: DeleteAccountStatus = DeleteAccountStatus.IDLE,
+    val alternativeNames: Boolean = false,
 )
 
 class AppSettingsViewModel(
@@ -98,8 +103,12 @@ class AppSettingsViewModel(
 
     val uiState: StateFlow<AppSettingsUiState> =
         combine(settings.settings, account, deleteStatus) { current, email, status ->
-            AppSettingsUiState(current.theme, signedIn = email != null, deleteAccount = status)
+            AppSettingsUiState(current.theme, signedIn = email != null, deleteAccount = status, alternativeNames = current.alternativeNames)
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), AppSettingsUiState())
+
+    fun onAlternativeNamesChange(enabled: Boolean) {
+        viewModelScope.launch { settings.setAlternativeNames(enabled) }
+    }
 
     fun onThemeChange(theme: ThemeMode) {
         viewModelScope.launch { settings.setTheme(theme) }
@@ -135,7 +144,17 @@ fun SettingsHubRoute(
     modifier: Modifier = Modifier,
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    SettingsHubScreen(state, initialTab, viewModel::onThemeChange, viewModel::onDeleteAccount, onBack, accentOf, tabContent, modifier)
+    SettingsHubScreen(
+        state,
+        initialTab,
+        viewModel::onThemeChange,
+        viewModel::onDeleteAccount,
+        onBack,
+        accentOf,
+        tabContent,
+        modifier,
+        onAlternativeNamesChange = viewModel::onAlternativeNamesChange,
+    )
 }
 
 @Composable
@@ -148,6 +167,7 @@ fun SettingsHubScreen(
     accentOf: @Composable (SettingsTab) -> Color,
     tabContent: @Composable (SettingsTab) -> Unit,
     modifier: Modifier = Modifier,
+    onAlternativeNamesChange: (Boolean) -> Unit = {},
 ) {
     var tab by rememberSaveable { mutableStateOf(initialTab) }
     val accent = accentOf(tab)
@@ -171,7 +191,7 @@ fun SettingsHubScreen(
                 Tab(
                     selected = tab == option,
                     onClick = { tab = option },
-                    text = { Text(option.label) },
+                    text = { Text(gameName(option.label)) },
                     selectedContentColor = accentOf(option),
                     unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.testTag("settings_tab_${option.name.lowercase()}"),
@@ -193,7 +213,7 @@ fun SettingsHubScreen(
                     .background(Brush.verticalGradient(listOf(accent.copy(alpha = 0.1f), Color.Transparent))),
             ) {
                 if (tab == SettingsTab.GENERAL) {
-                    GeneralSettings(state, onThemeChange, onDeleteAccount)
+                    GeneralSettings(state, onThemeChange, onDeleteAccount, onAlternativeNamesChange)
                 } else {
                     tabContent(tab)
                 }
@@ -207,9 +227,11 @@ private fun GeneralSettings(
     state: AppSettingsUiState,
     onThemeChange: (ThemeMode) -> Unit,
     onDeleteAccount: () -> Unit,
+    onAlternativeNamesChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val theme = state.theme
+    val alternativeNamesLabel = stringResource(R.string.alternative_names)
     Column(
         modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -242,6 +264,17 @@ private fun GeneralSettings(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
+        }
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(R.string.alternative_names), modifier = Modifier.weight(1f))
+            Switch(
+                checked = state.alternativeNames,
+                onCheckedChange = onAlternativeNamesChange,
+                modifier =
+                    Modifier.testTag("setting_alternative_names").semantics {
+                        contentDescription = alternativeNamesLabel
+                    },
+            )
         }
         if (state.signedIn) {
             AccountSettings(state.deleteAccount, onDeleteAccount)

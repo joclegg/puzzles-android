@@ -21,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.joclegg.puzzles.core.ui.gameName
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
@@ -121,7 +122,7 @@ fun CombinedHistoryScreen(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Column(Modifier.weight(1f)) {
-                        Text(item.game, style = MaterialTheme.typography.titleMedium)
+                        Text(gameName(item.game), style = MaterialTheme.typography.titleMedium)
                         Text(
                             Instant.ofEpochMilli(item.finishedAt).atZone(ZoneId.systemDefault()).format(DATE),
                             style = MaterialTheme.typography.bodySmall,

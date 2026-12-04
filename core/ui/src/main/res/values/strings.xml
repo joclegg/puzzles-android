@@ -24,4 +24,17 @@
     <string name="stats">Stats</string>
     <string name="today">Today</string>
     <string name="you_ve_finished_every_daily_in_every">You\'ve finished every daily in every game today.</string>
+    <string name="alternative_blocks">Blocks</string>
+    <string name="alternative_squares">Squares</string>
+    <string name="alternative_number_blocks">Number Blocks</string>
+    <string name="alternative_number_squares">Number Squares</string>
+    <string name="alternative_words_1">Words 1</string>
+    <string name="alternative_words_2">Words 2</string>
+    <string name="alternative_words_3">Words 3</string>
+    <string name="alternative_shortsightedlines">Shortsightedlines</string>
+    <string name="alternative_oopsquares">Oopsquares</string>
+    <string name="alternative_colour_words">Colour Words</string>
+    <string name="alternative_rectangles">Rectangles</string>
+    <string name="alternative_card_stacks">Card Stacks</string>
+    <string name="alternative_game_title">%1$s · %2$s</string>
 </resources>

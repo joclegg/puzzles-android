@@ -1,5 +1,6 @@
 package com.joclegg.puzzles
 
+import com.joclegg.puzzles.core.ui.AlternativeNames
 import com.joclegg.puzzles.core.ui.Medal
 import com.joclegg.puzzles.core.ui.ShareDaily
 import com.joclegg.puzzles.core.ui.ShareRecord
@@ -96,16 +97,26 @@ suspend fun dailiesShare(
     tab: SettingsTab,
     date: LocalDate,
 ): String {
+    val enabled =
+        app.sudoku.settings.settings
+            .first()
+            .alternativeNames
+    val name = AlternativeNames.name(app, tab.label, enabled)
     val rules = calendarRules(tab)
     val days = dailyDays(dailyResults(app, tab).first(), rules.total, rules.firstMedal, ZoneId.systemDefault())
     val medalOn = { day: LocalDate -> days[day]?.medal ?: Medal.NONE }
-    return dailiesShareText(tab.label, date, medalOn(date), dailyBody(app, tab, date), lastSevenDays(date, medalOn))
+    return dailiesShareText(name, date, medalOn(date), dailyBody(app, tab, date, enabled), lastSevenDays(date, medalOn))
 }
 
 suspend fun recordsShare(
     app: PuzzlesApplication,
     tab: SettingsTab,
 ): String {
+    val enabled =
+        app.sudoku.settings.settings
+            .first()
+            .alternativeNames
+    val name = AlternativeNames.name(app, tab.label, enabled)
     val days =
         dailyResults(app, tab)
             .first()
@@ -119,7 +130,7 @@ suspend fun recordsShare(
                 app.solitaire.games.stats
                     .first()
             recordsShareText(
-                tab.label,
+                name,
                 solitaireRecordLines(stats.mapNotNull { it.bestMs }.minOrNull(), stats.mapNotNull { it.fewestMoves }.minOrNull()),
                 solitaireSummary(stats.sumOf { it.won }, stats.sumOf { it.played }, streak, longest),
             )
@@ -130,7 +141,7 @@ suspend fun recordsShare(
                 app.fiveLetters.games.stats
                     .first()
             recordsShareText(
-                tab.label,
+                name,
                 guessChart(stats.guessCounts),
                 wordSummary(stats.won, stats.played, stats.currentStreak, stats.maxStreak),
             )
@@ -147,7 +158,7 @@ suspend fun recordsShare(
                         onSize.mapNotNull { it.moves }.minOrNull().takeIf { played.withMoves },
                     )
                 }
-            recordsShareText(tab.label, recordLines(records), solvedSummary(played.solved.size, streak, longest))
+            recordsShareText(name, recordLines(records), solvedSummary(played.solved.size, streak, longest))
         }
     }
 }
@@ -156,6 +167,7 @@ private suspend fun dailyBody(
     app: PuzzlesApplication,
     tab: SettingsTab,
     date: LocalDate,
+    alternativeNames: Boolean,
 ): List<String> =
     when (tab) {
         SettingsTab.SOLITAIRE -> {
@@ -178,9 +190,16 @@ private suspend fun dailyBody(
                         game.finishedAt?.let { Instant.ofEpochMilli(it).atZone(ZoneId.systemDefault()).toLocalDate() } == date
                 }
             listOfNotNull(
-                daily?.let { GameState(it.ref.answer, it.guesses, hardMode = it.hardMode).shareText(it.ref.title()) }
+                daily?.let {
+                    GameState(it.ref.answer, it.guesses, hardMode = it.hardMode)
+                        .shareText(AlternativeNames.fiveLettersText(app, it.ref.title(), alternativeNames))
+                }
                     ?: dailyLine(ShareDaily("Puzzles daily", null)),
-                daily2?.let { "\n" + GameState(it.ref.answer, it.guesses, hardMode = it.hardMode).shareText(it.ref.title()) },
+                daily2?.let {
+                    "\n" +
+                        GameState(it.ref.answer, it.guesses, hardMode = it.hardMode)
+                            .shareText(AlternativeNames.fiveLettersText(app, it.ref.title(), alternativeNames))
+                },
             )
         }
 

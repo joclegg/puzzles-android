@@ -26,6 +26,11 @@ spotless {
         suppressLintsFor {
             step = "ktlint"
             shortCode = "compose:compositionlocal-allowlist"
+            path = "core/ui/src/main/kotlin/com/joclegg/puzzles/core/ui/AlternativeNames.kt"
+        }
+        suppressLintsFor {
+            step = "ktlint"
+            shortCode = "compose:compositionlocal-allowlist"
             path = "core/ui/src/main/kotlin/com/joclegg/puzzles/core/ui/DailyCalendar.kt"
         }
         suppressLintsFor {

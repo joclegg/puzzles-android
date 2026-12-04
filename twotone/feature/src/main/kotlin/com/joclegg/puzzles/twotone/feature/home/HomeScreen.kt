@@ -5,6 +5,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.joclegg.puzzles.core.ui.gameName
 import com.joclegg.puzzles.core.ui.home.GameHomeScaffold
 import com.joclegg.puzzles.core.ui.home.HomeOptions
 import com.joclegg.puzzles.core.ui.home.StandardHomeSections
@@ -70,7 +71,7 @@ fun HomeScreen(
 ) {
     val accent = LocalTwoToneColors.current.accent
     GameHomeScaffold(
-        title = stringResource(R.string.two_tone),
+        title = gameName(stringResource(R.string.two_tone)),
         calendarGame = "TWO_TONE",
         tagline = stringResource(R.string.fill_the_grid_red_and_blue_three),
         accent = accent,

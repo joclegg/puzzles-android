@@ -5,6 +5,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.joclegg.puzzles.core.ui.gameName
 import com.joclegg.puzzles.core.ui.home.GameHomeScaffold
 import com.joclegg.puzzles.core.ui.home.HomeOptions
 import com.joclegg.puzzles.core.ui.home.StandardHomeSections
@@ -70,7 +71,7 @@ fun HomeScreen(
 ) {
     val accent = LocalSightlinesColors.current.accent
     GameHomeScaffold(
-        title = stringResource(R.string.sightlines),
+        title = gameName(stringResource(R.string.sightlines)),
         calendarGame = "SIGHTLINES",
         tagline = stringResource(R.string.blue_dots_count_what_they_can_see),
         accent = accent,

@@ -9,6 +9,7 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -18,6 +19,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.joclegg.puzzles.codebreaker.CodeBreakerFixtures
 import com.joclegg.puzzles.core.sync.SignInProvider
+import com.joclegg.puzzles.core.ui.LocalAlternativeNames
 import com.joclegg.puzzles.crossword.CrosswordFixtures
 import com.joclegg.puzzles.fiveletters.FiveLettersFixtures
 import com.joclegg.puzzles.kakuro.KakuroFixtures
@@ -72,18 +74,20 @@ class MainActivity : ComponentActivity() {
                 onDispose {}
             }
             val account by app.auth.email.collectAsStateWithLifecycle(initialValue = null)
-            SudokuTheme(darkTheme = darkTheme) {
-                PuzzlesApp(
-                    app,
-                    darkTheme,
-                    openGame = openGame.value,
-                    onConsumeOpenGame = { openGame.value = null },
-                    account = account,
-                    onSignInClick = ::signIn,
-                    onSendEmailLink = app.auth::sendEmailLink,
-                    onVerifyEmailCode = ::verifyEmailCode,
-                    onSignOutClick = { app.background.launch { app.auth.signOut() } },
-                )
+            CompositionLocalProvider(LocalAlternativeNames provides (settings?.alternativeNames ?: false)) {
+                SudokuTheme(darkTheme = darkTheme) {
+                    PuzzlesApp(
+                        app,
+                        darkTheme,
+                        openGame = openGame.value,
+                        onConsumeOpenGame = { openGame.value = null },
+                        account = account,
+                        onSignInClick = ::signIn,
+                        onSendEmailLink = app.auth::sendEmailLink,
+                        onVerifyEmailCode = ::verifyEmailCode,
+                        onSignOutClick = { app.background.launch { app.auth.signOut() } },
+                    )
+                }
             }
         }
     }

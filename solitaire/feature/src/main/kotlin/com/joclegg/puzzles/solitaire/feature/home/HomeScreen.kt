@@ -19,6 +19,7 @@ import com.joclegg.puzzles.core.ui.MenuIcons
 import com.joclegg.puzzles.core.ui.MenuSection
 import com.joclegg.puzzles.core.ui.MenuTile
 import com.joclegg.puzzles.core.ui.formatDuration
+import com.joclegg.puzzles.core.ui.gameName
 import com.joclegg.puzzles.core.ui.home.GameHomeScaffold
 import com.joclegg.puzzles.core.ui.todayLabel
 import com.joclegg.puzzles.solitaire.core.data.SavedGame
@@ -90,7 +91,7 @@ fun HomeScreen(
     var resumeChoice by remember { mutableStateOf<SavedGame?>(null) }
     val accent = LocalSolitaireColors.current.accent
     GameHomeScaffold(
-        title = stringResource(R.string.solitaire),
+        title = gameName(stringResource(R.string.solitaire)),
         calendarGame = "SOLITAIRE",
         tagline = stringResource(R.string.klondike_draw_1_or_3_or_reverse),
         accent = accent,

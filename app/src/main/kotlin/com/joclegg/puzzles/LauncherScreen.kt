@@ -31,6 +31,7 @@ import com.joclegg.puzzles.core.sync.SignInProvider
 import com.joclegg.puzzles.core.ui.GameCard
 import com.joclegg.puzzles.core.ui.Medal
 import com.joclegg.puzzles.core.ui.MenuIcons
+import com.joclegg.puzzles.core.ui.gameName
 import com.joclegg.puzzles.core.ui.medalColour
 import com.joclegg.puzzles.crossword.ui.CrosswordGameIcon
 import com.joclegg.puzzles.crossword.ui.CrosswordTheme
@@ -134,7 +135,7 @@ fun LauncherScreen(
             }
         }
         GameCard(
-            stringResource(R.string.sudoku),
+            gameName(stringResource(R.string.sudoku)),
             stringResource(R.string.classic_and_killer_from_6x6_to_evil),
             LocalSudokuColors.current.accent,
             onSudokuClick,
@@ -145,7 +146,7 @@ fun LauncherScreen(
         }
         SolitaireTheme(darkTheme) {
             GameCard(
-                stringResource(R.string.solitaire),
+                gameName(stringResource(R.string.solitaire)),
                 stringResource(R.string.klondike_draw_1_or_3_or_reverse),
                 LocalSolitaireColors.current.accent,
                 onSolitaireClick,
@@ -157,7 +158,7 @@ fun LauncherScreen(
         }
         TwoToneTheme(darkTheme) {
             GameCard(
-                stringResource(R.string.two_tone),
+                gameName(stringResource(R.string.two_tone)),
                 stringResource(R.string.fill_the_grid_red_and_blue_three),
                 LocalTwoToneColors.current.accent,
                 onTwoToneClick,
@@ -169,7 +170,7 @@ fun LauncherScreen(
         }
         SightlinesTheme(darkTheme) {
             GameCard(
-                stringResource(R.string.sightlines),
+                gameName(stringResource(R.string.sightlines)),
                 stringResource(R.string.blue_dots_count_what_they_can_see),
                 LocalSightlinesColors.current.accent,
                 onSightlinesClick,
@@ -181,7 +182,7 @@ fun LauncherScreen(
         }
         FiveLettersTheme(darkTheme) {
             GameCard(
-                stringResource(R.string.five_letters),
+                gameName(stringResource(R.string.five_letters)),
                 stringResource(R.string.guess_the_word_in_six_tries_a_new_one),
                 LocalFiveLettersColors.current.accent,
                 onFiveLettersClick,
@@ -193,7 +194,7 @@ fun LauncherScreen(
         }
         KakuroTheme(darkTheme) {
             GameCard(
-                stringResource(R.string.kakuro),
+                gameName(stringResource(R.string.kakuro)),
                 stringResource(R.string.cross_sums_runs_of_different_digits),
                 LocalKakuroColors.current.accent,
                 onKakuroClick,
@@ -205,7 +206,7 @@ fun LauncherScreen(
         }
         SlideOutTheme(darkTheme) {
             GameCard(
-                stringResource(R.string.slide_out),
+                gameName(stringResource(R.string.slide_out)),
                 stringResource(R.string.slide_the_blocks_to_free_the_red_one),
                 LocalSlideOutColors.current.accent,
                 onSlideOutClick,
@@ -217,7 +218,7 @@ fun LauncherScreen(
         }
         WordWheelTheme(darkTheme) {
             GameCard(
-                stringResource(R.string.word_wheel),
+                gameName(stringResource(R.string.word_wheel)),
                 stringResource(R.string.swipe_the_letters_to_fill_the),
                 LocalWordWheelColors.current.accent,
                 onWordWheelClick,
@@ -229,7 +230,7 @@ fun LauncherScreen(
         }
         CrosswordTheme(darkTheme) {
             GameCard(
-                stringResource(R.string.crossword),
+                gameName(stringResource(R.string.crossword)),
                 stringResource(R.string.quick_british_crosswords),
                 LocalCrosswordColors.current.accent,
                 onCrosswordClick,
@@ -241,7 +242,7 @@ fun LauncherScreen(
         }
         CodeBreakerTheme(darkTheme) {
             GameCard(
-                stringResource(R.string.code_breaker),
+                gameName(stringResource(R.string.code_breaker)),
                 stringResource(R.string.code_breaker_detail),
                 LocalCodeBreakerColors.current.accent,
                 onCodeBreakerClick,
@@ -253,7 +254,7 @@ fun LauncherScreen(
         }
         MinesTheme(darkTheme) {
             GameCard(
-                stringResource(R.string.mines),
+                gameName(stringResource(R.string.mines)),
                 stringResource(R.string.mines_detail),
                 LocalMinesColors.current.accent,
                 onMinesClick,

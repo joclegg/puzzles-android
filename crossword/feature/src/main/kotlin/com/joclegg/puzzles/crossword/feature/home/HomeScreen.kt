@@ -5,6 +5,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.joclegg.puzzles.core.ui.gameName
 import com.joclegg.puzzles.core.ui.home.GameHomeScaffold
 import com.joclegg.puzzles.core.ui.home.HomeOptions
 import com.joclegg.puzzles.core.ui.home.StandardHomeSections
@@ -70,7 +71,7 @@ fun HomeScreen(
 ) {
     val accent = LocalCrosswordColors.current.accent
     GameHomeScaffold(
-        title = stringResource(R.string.crossword),
+        title = gameName(stringResource(R.string.crossword)),
         calendarGame = "CROSSWORD",
         tagline = stringResource(R.string.quick_british_crosswords),
         accent = accent,
