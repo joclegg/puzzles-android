@@ -185,9 +185,10 @@ private suspend fun dailyBody(
         }
 
         SettingsTab.CODE_BREAKER -> {
-            val finished = app.codeBreaker.games.history.first().filter {
-                it.status == CodeBreakerStatus.SOLVED || it.status == CodeBreakerStatus.LOST
-            }
+            val finished =
+                app.codeBreaker.games.history.first().filter {
+                    it.status == CodeBreakerStatus.SOLVED || it.status == CodeBreakerStatus.LOST
+                }
             CodeBreakerLevel.entries.map { level ->
                 val saved = finished.find { it.ref.id == CodeBreakerRef.dailyId(date, level) }
                 val label = level.codeBreakerLabel()

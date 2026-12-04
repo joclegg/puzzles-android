@@ -55,11 +55,12 @@ data class GameState(
         title: String,
         duration: String,
     ): String {
-        val score = if (isSolved) {
-            guesses.size.toString()
-        } else {
-            "X"
-        }
+        val score =
+            if (isSolved) {
+                guesses.size.toString()
+            } else {
+                "X"
+            }
         return buildString {
             append("$title $score/$MAX_GUESSES · $duration")
             guesses.forEach { guess ->
