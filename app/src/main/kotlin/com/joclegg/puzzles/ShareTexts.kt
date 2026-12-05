@@ -323,7 +323,11 @@ private suspend fun played(
                         .firstOrNull { it.ref.id == id && it.status == MinesStatus.LOST }
                         ?.let { MinesState.replay(it.ref.puzzle, it.moves) }
                         ?.takeIf { it.isLost }
-                        ?.let { app.getString(R.string.mines_lost_share, label, it.opened.count { opened -> opened }) }
+                        ?.let { game ->
+                            val opened = game.opened.count { it }
+                            val safe = game.board.mines.count { !it }
+                            app.getString(R.string.mines_lost_share, label, opened, safe)
+                        }
                 },
             )
         }
