@@ -226,11 +226,12 @@ private suspend fun dailyBody(
                 val best = played.bestFor(slot.size)
                 val id = slot.dailyId(date)
                 val game = played.solved.find { it.id == id }
-                val failed = if (game == null) {
-                    played.failedLine(id, slot.label)
-                } else {
-                    null
-                }
+                val failed =
+                    if (game == null) {
+                        played.failedLine(id, slot.label)
+                    } else {
+                        null
+                    }
                 failed ?: dailyLine(ShareDaily(slot.label, game?.elapsedMs, game != null && game.elapsedMs == best, game?.moves))
             }
         }
@@ -309,14 +310,17 @@ private suspend fun played(
         }
 
         SettingsTab.MINES -> {
-            val history = app.mines.games.history.first()
+            val history =
+                app.mines.games.history
+                    .first()
             Played(
                 MinesLevel.entries.map { level ->
                     Slot(level.minesLabel(), level.name) { MinesRef.dailyId(it, level) }
                 },
                 history.filter { it.status == MinesStatus.SOLVED }.map { Solved(it.ref.id, it.ref.level.name, it.elapsedMs) },
                 failedLine = { id, label ->
-                    history.firstOrNull { it.ref.id == id && it.status == MinesStatus.LOST }
+                    history
+                        .firstOrNull { it.ref.id == id && it.status == MinesStatus.LOST }
                         ?.let { MinesState.replay(it.ref.puzzle, it.moves) }
                         ?.takeIf { it.isLost }
                         ?.let { app.getString(R.string.mines_lost_share, label, it.opened.count { opened -> opened }) }
