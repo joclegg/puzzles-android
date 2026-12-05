@@ -46,6 +46,7 @@ import com.joclegg.puzzles.kakuro.engine.SIZES as KAKURO_SIZES
 import com.joclegg.puzzles.kakuro.ui.sizeLabel as kakuroSizeLabel
 import com.joclegg.puzzles.mines.core.data.GameStatus as MinesStatus
 import com.joclegg.puzzles.mines.core.data.PuzzleRef as MinesRef
+import com.joclegg.puzzles.mines.engine.GameState as MinesState
 import com.joclegg.puzzles.mines.engine.Level as MinesLevel
 import com.joclegg.puzzles.mines.ui.label as minesLabel
 import com.joclegg.puzzles.sightlines.core.data.GameStatus as SightlinesStatus
@@ -86,6 +87,7 @@ private class Played(
     val solved: List<Solved>,
     val withMoves: Boolean = false,
     val pastBests: Map<String, Long> = emptyMap(),
+    val failedLine: (String, String) -> String? = { _, _ -> null },
 ) {
     fun bestFor(size: String): Long? = (solved.filter { it.size == size }.map { it.elapsedMs } + listOfNotNull(pastBests[size])).minOrNull()
 }
@@ -222,8 +224,14 @@ private suspend fun dailyBody(
             val played = played(app, tab)
             played.slots.map { slot ->
                 val best = played.bestFor(slot.size)
-                val game = played.solved.find { it.id == slot.dailyId(date) }
-                dailyLine(ShareDaily(slot.label, game?.elapsedMs, game != null && game.elapsedMs == best, game?.moves))
+                val id = slot.dailyId(date)
+                val game = played.solved.find { it.id == id }
+                val failed = if (game == null) {
+                    played.failedLine(id, slot.label)
+                } else {
+                    null
+                }
+                failed ?: dailyLine(ShareDaily(slot.label, game?.elapsedMs, game != null && game.elapsedMs == best, game?.moves))
             }
         }
     }
@@ -301,14 +309,18 @@ private suspend fun played(
         }
 
         SettingsTab.MINES -> {
+            val history = app.mines.games.history.first()
             Played(
                 MinesLevel.entries.map { level ->
                     Slot(level.minesLabel(), level.name) { MinesRef.dailyId(it, level) }
                 },
-                app.mines.games.history
-                    .first()
-                    .filter { it.status == MinesStatus.SOLVED }
-                    .map { Solved(it.ref.id, it.ref.level.name, it.elapsedMs) },
+                history.filter { it.status == MinesStatus.SOLVED }.map { Solved(it.ref.id, it.ref.level.name, it.elapsedMs) },
+                failedLine = { id, label ->
+                    history.firstOrNull { it.ref.id == id && it.status == MinesStatus.LOST }
+                        ?.let { MinesState.replay(it.ref.puzzle, it.moves) }
+                        ?.takeIf { it.isLost }
+                        ?.let { app.getString(R.string.mines_lost_share, label, it.opened.count { opened -> opened }) }
+                },
             )
         }
 
