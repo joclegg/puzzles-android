@@ -76,5 +76,5 @@
     <string name="word_wheel">Word Wheel</string>
     <string name="your_synced_scores_history_and">Your synced scores, history and settings are permanently deleted from the server, and you are signed out. Games and settings on this phone stay.</string>
     <string name="alternative_names">Alternative names</string>
-    <string name="mines_lost_share">%1$s · Lost · %2$d/%3$d safe squares opened</string>
+    <string name="mines_lost_share">%1$s %2$d/%3$d</string>
 </resources>
