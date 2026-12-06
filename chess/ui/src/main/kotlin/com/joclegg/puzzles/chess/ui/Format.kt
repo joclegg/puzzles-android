@@ -1,9 +1,9 @@
 package com.joclegg.puzzles.chess.ui
 
-import com.joclegg.puzzles.chess.engine.GameState
-import com.joclegg.puzzles.chess.engine.Side
 import com.joclegg.puzzles.chess.core.data.PuzzleRef
+import com.joclegg.puzzles.chess.engine.GameState
 import com.joclegg.puzzles.chess.engine.Level
+import com.joclegg.puzzles.chess.engine.Side
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 

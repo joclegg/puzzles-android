@@ -5,19 +5,19 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.joclegg.puzzles.chess.core.data.SavedGame
+import com.joclegg.puzzles.chess.engine.Level
+import com.joclegg.puzzles.chess.feature.R
+import com.joclegg.puzzles.chess.ui.ChessGameIcon
+import com.joclegg.puzzles.chess.ui.ChessIcons
+import com.joclegg.puzzles.chess.ui.LocalChessColors
+import com.joclegg.puzzles.chess.ui.label
+import com.joclegg.puzzles.chess.ui.title
 import com.joclegg.puzzles.core.ui.gameName
 import com.joclegg.puzzles.core.ui.home.GameHomeScaffold
 import com.joclegg.puzzles.core.ui.home.HomeOptions
 import com.joclegg.puzzles.core.ui.home.StandardHomeSections
 import com.joclegg.puzzles.core.ui.home.rememberGameLauncher
-import com.joclegg.puzzles.chess.core.data.SavedGame
-import com.joclegg.puzzles.chess.engine.Level
-import com.joclegg.puzzles.chess.feature.R
-import com.joclegg.puzzles.chess.ui.LocalChessColors
-import com.joclegg.puzzles.chess.ui.ChessGameIcon
-import com.joclegg.puzzles.chess.ui.ChessIcons
-import com.joclegg.puzzles.chess.ui.label
-import com.joclegg.puzzles.chess.ui.title
 
 private val homeOptions =
     HomeOptions<Level, SavedGame>(

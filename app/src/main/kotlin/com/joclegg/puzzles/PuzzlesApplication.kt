@@ -4,6 +4,7 @@ import android.app.Application
 import android.content.Context
 import androidx.core.content.edit
 import androidx.datastore.preferences.preferencesDataStore
+import com.joclegg.puzzles.chess.ChessDefinition
 import com.joclegg.puzzles.codebreaker.CodeBreakerDefinition
 import com.joclegg.puzzles.core.sync.BankStore
 import com.joclegg.puzzles.core.sync.SupabaseAuth
@@ -15,7 +16,6 @@ import com.joclegg.puzzles.fiveletters.FiveLettersDefinition
 import com.joclegg.puzzles.kakuro.KakuroDefinition
 import com.joclegg.puzzles.mines.MinesDefinition
 import com.joclegg.puzzles.sightlines.SightlinesDefinition
-import com.joclegg.puzzles.chess.ChessDefinition
 import com.joclegg.puzzles.slideout.SlideOutDefinition
 import com.joclegg.puzzles.solitaire.SolitaireDefinition
 import com.joclegg.puzzles.sudoku.SudokuDefinition

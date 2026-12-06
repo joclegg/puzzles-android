@@ -30,6 +30,10 @@ import kotlinx.coroutines.flow.first
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
+import com.joclegg.puzzles.chess.core.data.GameStatus as ChessStatus
+import com.joclegg.puzzles.chess.core.data.PuzzleRef as ChessRef
+import com.joclegg.puzzles.chess.engine.Level as ChessLevel
+import com.joclegg.puzzles.chess.ui.label as chessLabel
 import com.joclegg.puzzles.codebreaker.core.data.GameStatus as CodeBreakerStatus
 import com.joclegg.puzzles.codebreaker.core.data.PuzzleRef as CodeBreakerRef
 import com.joclegg.puzzles.codebreaker.engine.GameState as CodeBreakerState
@@ -53,10 +57,6 @@ import com.joclegg.puzzles.sightlines.core.data.GameStatus as SightlinesStatus
 import com.joclegg.puzzles.sightlines.core.data.PuzzleRef as SightlinesRef
 import com.joclegg.puzzles.sightlines.engine.SIZES as SIGHTLINES_SIZES
 import com.joclegg.puzzles.sightlines.ui.sizeLabel as sightlinesSizeLabel
-import com.joclegg.puzzles.chess.core.data.GameStatus as ChessStatus
-import com.joclegg.puzzles.chess.core.data.PuzzleRef as ChessRef
-import com.joclegg.puzzles.chess.engine.Level as ChessLevel
-import com.joclegg.puzzles.chess.ui.label as chessLabel
 import com.joclegg.puzzles.slideout.core.data.GameStatus as SlideOutStatus
 import com.joclegg.puzzles.slideout.core.data.PuzzleRef as SlideOutRef
 import com.joclegg.puzzles.slideout.engine.Level as SlideOutLevel

@@ -24,6 +24,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.joclegg.puzzles.chess.ui.ChessGameIcon
+import com.joclegg.puzzles.chess.ui.ChessTheme
+import com.joclegg.puzzles.chess.ui.LocalChessColors
 import com.joclegg.puzzles.codebreaker.ui.CodeBreakerGameIcon
 import com.joclegg.puzzles.codebreaker.ui.CodeBreakerTheme
 import com.joclegg.puzzles.codebreaker.ui.LocalCodeBreakerColors
@@ -48,9 +51,6 @@ import com.joclegg.puzzles.mines.ui.MinesTheme
 import com.joclegg.puzzles.sightlines.ui.LocalSightlinesColors
 import com.joclegg.puzzles.sightlines.ui.SightlinesGameIcon
 import com.joclegg.puzzles.sightlines.ui.SightlinesTheme
-import com.joclegg.puzzles.chess.ui.ChessGameIcon
-import com.joclegg.puzzles.chess.ui.ChessTheme
-import com.joclegg.puzzles.chess.ui.LocalChessColors
 import com.joclegg.puzzles.slideout.ui.LocalSlideOutColors
 import com.joclegg.puzzles.slideout.ui.SlideOutGameIcon
 import com.joclegg.puzzles.slideout.ui.SlideOutTheme

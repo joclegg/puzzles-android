@@ -28,7 +28,12 @@ data class Puzzle(
 
     val rating: Int get() = fields.getOrNull(3)?.toIntOrNull() ?: 0
 
-    val themes: List<String> get() = fields.getOrNull(4)?.split(' ')?.filter { it.isNotEmpty() }.orEmpty()
+    val themes: List<String> get() =
+        fields
+            .getOrNull(4)
+            ?.split(' ')
+            ?.filter { it.isNotEmpty() }
+            .orEmpty()
 
     val start: Position by lazy { Position.parse(fields[1]).play(Move.parse(setup)) }
 

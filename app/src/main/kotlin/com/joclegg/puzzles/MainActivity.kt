@@ -17,6 +17,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import com.joclegg.puzzles.chess.ChessFixtures
 import com.joclegg.puzzles.codebreaker.CodeBreakerFixtures
 import com.joclegg.puzzles.core.sync.SignInProvider
 import com.joclegg.puzzles.core.ui.LocalAlternativeNames
@@ -25,7 +26,6 @@ import com.joclegg.puzzles.fiveletters.FiveLettersFixtures
 import com.joclegg.puzzles.kakuro.KakuroFixtures
 import com.joclegg.puzzles.mines.MinesFixtures
 import com.joclegg.puzzles.sightlines.SightlinesFixtures
-import com.joclegg.puzzles.chess.ChessFixtures
 import com.joclegg.puzzles.slideout.SlideOutFixtures
 import com.joclegg.puzzles.solitaire.SolitaireFixtures
 import com.joclegg.puzzles.sudoku.SudokuFixtures

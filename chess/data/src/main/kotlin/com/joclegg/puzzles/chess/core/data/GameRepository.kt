@@ -1,9 +1,9 @@
 package com.joclegg.puzzles.chess.core.data
 
-import com.joclegg.puzzles.core.data.DailyRecord
 import com.joclegg.puzzles.chess.engine.Level
-import com.joclegg.puzzles.chess.engine.Puzzle
 import com.joclegg.puzzles.chess.engine.MoveCodec
+import com.joclegg.puzzles.chess.engine.Puzzle
+import com.joclegg.puzzles.core.data.DailyRecord
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers

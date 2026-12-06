@@ -48,4 +48,3 @@ class SettingsRepository(
 }
 
 private val Toggle.key get() = booleanPreferencesKey(name.lowercase())
-

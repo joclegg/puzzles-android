@@ -75,7 +75,12 @@ class PositionTest {
         val position = Position.parse("4k3/1P6/8/8/8/8/8/4K3 w - - 0 1")
 
         // Act
-        val moves = position.legalMoves().filter { it.from == squareOf("b7") }.map { it.uci() }.sorted()
+        val moves =
+            position
+                .legalMoves()
+                .filter { it.from == squareOf("b7") }
+                .map { it.uci() }
+                .sorted()
 
         // Assert
         assertEquals(listOf("b7b8b", "b7b8n", "b7b8q", "b7b8r"), moves)

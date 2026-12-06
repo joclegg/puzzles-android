@@ -13,17 +13,17 @@ import androidx.navigation.navArgument
 import com.joclegg.puzzles.AccentColors
 import com.joclegg.puzzles.SettingsHub
 import com.joclegg.puzzles.SettingsTab
-import com.joclegg.puzzles.core.ui.stats.HistoryRoute
-import com.joclegg.puzzles.core.ui.stats.StatsRoute
-import com.joclegg.puzzles.core.ui.stats.StatsViewModel
 import com.joclegg.puzzles.chess.feature.game.GameRoute
 import com.joclegg.puzzles.chess.feature.game.GameViewModel
 import com.joclegg.puzzles.chess.feature.home.HomeRoute
 import com.joclegg.puzzles.chess.feature.home.HomeViewModel
 import com.joclegg.puzzles.chess.feature.settings.SettingsRoute
 import com.joclegg.puzzles.chess.feature.settings.SettingsViewModel
-import com.joclegg.puzzles.chess.ui.LocalChessColors
 import com.joclegg.puzzles.chess.ui.ChessTheme
+import com.joclegg.puzzles.chess.ui.LocalChessColors
+import com.joclegg.puzzles.core.ui.stats.HistoryRoute
+import com.joclegg.puzzles.core.ui.stats.StatsRoute
+import com.joclegg.puzzles.core.ui.stats.StatsViewModel
 
 object ChessRoutes {
     const val HOME = "chess/home"

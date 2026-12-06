@@ -26,6 +26,7 @@ class AlternativeNamesTest {
         assertTrue(names["Mines"] in setOf(R.string.alternative_shortsightedlines, R.string.alternative_oopsquares))
         assertEquals(R.string.alternative_colour_words, names.getValue("Code Breaker"))
         assertEquals(R.string.alternative_rectangles, names.getValue("Slide Out"))
+        assertEquals(R.string.alternative_horse_squares, names.getValue("Chess"))
         assertEquals(R.string.alternative_card_stacks, names.getValue("Solitaire"))
     }
 }

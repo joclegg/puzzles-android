@@ -1,14 +1,14 @@
 package com.joclegg.puzzles.chess
 
-import com.joclegg.puzzles.core.sync.StampedPreferences
-import com.joclegg.puzzles.core.sync.SyncSource
-import com.joclegg.puzzles.core.sync.toJsonName
 import com.joclegg.puzzles.chess.core.data.GameDao
 import com.joclegg.puzzles.chess.core.data.GameEntity
 import com.joclegg.puzzles.chess.core.data.SettingsRepository
 import com.joclegg.puzzles.chess.core.data.Toggle
 import com.joclegg.puzzles.chess.engine.Level
 import com.joclegg.puzzles.chess.engine.MoveCodec
+import com.joclegg.puzzles.core.sync.StampedPreferences
+import com.joclegg.puzzles.core.sync.SyncSource
+import com.joclegg.puzzles.core.sync.toJsonName
 import com.joclegg.puzzles.sync.EntityAccess
 import com.joclegg.puzzles.sync.EntityMapper
 import com.joclegg.puzzles.sync.EntitySyncSource

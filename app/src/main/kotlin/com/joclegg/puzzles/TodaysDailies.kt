@@ -4,6 +4,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavHostController
+import com.joclegg.puzzles.chess.ChessRoutes
+import com.joclegg.puzzles.chess.ChessRoutes.openChessGame
 import com.joclegg.puzzles.codebreaker.CodeBreakerRoutes
 import com.joclegg.puzzles.codebreaker.CodeBreakerRoutes.openCodeBreakerGame
 import com.joclegg.puzzles.core.ui.DailyChoice
@@ -21,12 +23,6 @@ import com.joclegg.puzzles.mines.MinesRoutes
 import com.joclegg.puzzles.mines.MinesRoutes.openMinesGame
 import com.joclegg.puzzles.sightlines.SightlinesRoutes
 import com.joclegg.puzzles.sightlines.SightlinesRoutes.openSightlinesGame
-import com.joclegg.puzzles.chess.ChessRoutes
-import com.joclegg.puzzles.chess.ChessRoutes.openChessGame
-import com.joclegg.puzzles.chess.core.data.GameStatus as ChessStatus
-import com.joclegg.puzzles.chess.core.data.PuzzleRef as ChessRef
-import com.joclegg.puzzles.chess.engine.Level as ChessLevel
-import com.joclegg.puzzles.chess.ui.label as chessLabel
 import com.joclegg.puzzles.slideout.SlideOutRoutes
 import com.joclegg.puzzles.slideout.SlideOutRoutes.openSlideOutGame
 import com.joclegg.puzzles.solitaire.SolitaireRoutes
@@ -48,6 +44,10 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import java.time.LocalDate
+import com.joclegg.puzzles.chess.core.data.GameStatus as ChessStatus
+import com.joclegg.puzzles.chess.core.data.PuzzleRef as ChessRef
+import com.joclegg.puzzles.chess.engine.Level as ChessLevel
+import com.joclegg.puzzles.chess.ui.label as chessLabel
 import com.joclegg.puzzles.codebreaker.core.data.GameStatus as CodeBreakerStatus
 import com.joclegg.puzzles.codebreaker.core.data.PuzzleRef as CodeBreakerRef
 import com.joclegg.puzzles.codebreaker.engine.Level as CodeBreakerLevel

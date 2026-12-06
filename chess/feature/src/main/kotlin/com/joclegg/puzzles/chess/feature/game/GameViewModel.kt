@@ -2,8 +2,6 @@ package com.joclegg.puzzles.chess.feature.game
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.joclegg.puzzles.core.data.GameSession
-import com.joclegg.puzzles.core.ui.dailyDateOf
 import com.joclegg.puzzles.chess.core.data.GameRepository
 import com.joclegg.puzzles.chess.core.data.PuzzleBank
 import com.joclegg.puzzles.chess.core.data.PuzzleRef
@@ -13,9 +11,11 @@ import com.joclegg.puzzles.chess.core.data.SettingsRepository
 import com.joclegg.puzzles.chess.engine.GameState
 import com.joclegg.puzzles.chess.engine.Move
 import com.joclegg.puzzles.chess.ui.BoardUi
-import com.joclegg.puzzles.chess.ui.statusText
 import com.joclegg.puzzles.chess.ui.label
+import com.joclegg.puzzles.chess.ui.statusText
 import com.joclegg.puzzles.chess.ui.title
+import com.joclegg.puzzles.core.data.GameSession
+import com.joclegg.puzzles.core.ui.dailyDateOf
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
