@@ -10,7 +10,7 @@ class AlternativeNamesTest {
     fun `given all games when names are shuffled then every game gets a distinct alias from its pool`() {
         val names = AlternativeNames.assignments(Random(42))
 
-        assertEquals(11, names.values.toSet().size)
+        assertEquals(12, names.values.toSet().size)
         assertEquals(
             setOf(R.string.alternative_blocks, R.string.alternative_squares),
             setOf(names["Two Tone"], names["Sightlines"]),
