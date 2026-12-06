@@ -77,7 +77,12 @@ fun MinesBoard(
 ) {
     val colors = LocalMinesColors.current
     BoxWithConstraints(modifier) {
-        val fitted = ((maxWidth - Gap * (board.columns + 1)) / board.columns).coerceAtMost(MaxCell)
+        val density = LocalDensity.current
+        val fitted =
+            with(density) {
+                val available = constraints.maxWidth - Gap.roundToPx() * (board.columns + 1)
+                (available / board.columns).coerceIn(0, MaxCell.roundToPx()).toDp()
+            }
         val cell =
             if (zoomed) {
                 ZoomedCell
@@ -90,7 +95,7 @@ fun MinesBoard(
                 .padding(Gap)
         val vertical = rememberScrollState()
         val horizontal = rememberScrollState()
-        val density = LocalDensity.current
+        val fittedVertical = rememberScrollState()
         val viewWidth = maxWidth
         val viewHeight = maxHeight
         LaunchedEffect(zoomed) {
@@ -117,7 +122,7 @@ fun MinesBoard(
                     }.verticalScroll(vertical, enabled = false)
                     .horizontalScroll(horizontal, enabled = false)
             } else {
-                Modifier
+                Modifier.verticalScroll(fittedVertical)
             }
         Box(Modifier.align(Alignment.TopCenter).then(scrolling)) {
             Column(grid.testTag("board"), verticalArrangement = Arrangement.spacedBy(Gap)) {

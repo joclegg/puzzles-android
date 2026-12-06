@@ -109,28 +109,41 @@ fun GameScreen(
     Column(modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             BackButton(onHome)
-            Column(Modifier.weight(1f)) {
-                Text(state.title, style = MaterialTheme.typography.titleMedium, maxLines = 1, modifier = Modifier.testTag("game_title"))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(MinesIcons.Flag, null, tint = colors.flag, modifier = Modifier.size(14.dp))
-                    Text(
-                        "${state.flagsLeft}",
-                        modifier =
-                            Modifier.padding(start = 2.dp).testTag("flags_left").semantics {
-                                contentDescription =
-                                    if (state.flagsLeft == 1) {
-                                        "1 mine left"
-                                    } else {
-                                        "${state.flagsLeft} mines left"
-                                    }
-                            },
-                    )
-                    if (state.showTimer) {
-                        Spacer(Modifier.width(12.dp))
-                        Text(formatDuration(state.elapsedMs), modifier = Modifier.testTag("timer"))
-                    }
-                }
+            Text(
+                state.title,
+                style = MaterialTheme.typography.titleMedium,
+                maxLines = 1,
+                modifier = Modifier.weight(1f).testTag("game_title"),
+            )
+            Icon(MinesIcons.Flag, null, tint = colors.flag, modifier = Modifier.size(14.dp))
+            Text(
+                "${state.flagsLeft}",
+                maxLines = 1,
+                modifier =
+                    Modifier.padding(start = 2.dp).testTag("flags_left").semantics {
+                        contentDescription =
+                            if (state.flagsLeft == 1) {
+                                "1 mine left"
+                            } else {
+                                "${state.flagsLeft} mines left"
+                            }
+                    },
+            )
+            if (state.showTimer) {
+                Spacer(Modifier.width(12.dp))
+                Text(
+                    formatDuration(state.elapsedMs),
+                    maxLines = 1,
+                    softWrap = false,
+                    modifier = Modifier.testTag("timer"),
+                )
             }
+        }
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 4.dp),
+            horizontalArrangement = Arrangement.End,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
             ToolButton(MinesIcons.Undo, stringResource(R.string.undo_the_last_move), onUndo, tag = "undo", enabled = state.canUndo)
             ToolButton(
                 MinesIcons.Flag,
