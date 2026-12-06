@@ -35,7 +35,12 @@ fun ToolButton(
         state = rememberTooltipState(),
         modifier = modifier,
     ) {
-        IconButton(onClick = onClick, enabled = enabled, colors = colors, modifier = Modifier.size(width = 40.dp, height = 48.dp).testTag(tag)) {
+        IconButton(
+            onClick = onClick,
+            enabled = enabled,
+            colors = colors,
+            modifier = Modifier.size(width = 40.dp, height = 48.dp).testTag(tag),
+        ) {
             Icon(icon, contentDescription = description)
         }
     }
