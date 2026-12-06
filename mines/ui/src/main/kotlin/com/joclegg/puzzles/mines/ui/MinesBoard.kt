@@ -4,6 +4,8 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -22,9 +24,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
@@ -70,12 +74,47 @@ private val MaxCell = 44.dp
 fun MinesBoard(
     board: BoardUi,
     zoomed: Boolean,
+    canZoom: Boolean,
+    onZoom: (Boolean) -> Unit,
     focusCell: Int,
     onOpen: (Int) -> Unit,
     onFlag: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val colors = LocalMinesColors.current
+    val setZoom = rememberUpdatedState(onZoom)
+    val pinch =
+        if (canZoom) {
+            Modifier.pointerInput(Unit) {
+                awaitEachGesture {
+                    awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                    var initialDistance: Float? = null
+                    var scale = 1f
+                    do {
+                        val event = awaitPointerEvent(PointerEventPass.Initial)
+                        val touches = event.changes.filter { it.pressed }
+                        if (touches.size == 2) {
+                            val distance = (touches[0].position - touches[1].position).getDistance()
+                            val start = initialDistance
+                            if (start == null) {
+                                initialDistance = distance
+                            } else if (start > 0f) {
+                                scale = distance / start
+                            }
+                        }
+                        if (touches.size > 1 || initialDistance != null) {
+                            event.changes.forEach { it.consume() }
+                        }
+                    } while (event.changes.any { it.pressed })
+                    when {
+                        scale >= 1.15f -> setZoom.value(true)
+                        scale <= 0.85f -> setZoom.value(false)
+                    }
+                }
+            }
+        } else {
+            Modifier
+        }
     BoxWithConstraints(modifier) {
         val fitted = ((maxWidth - Gap * (board.columns + 1)) / board.columns).coerceAtMost(MaxCell)
         val cell =
@@ -119,7 +158,7 @@ fun MinesBoard(
             } else {
                 Modifier
             }
-        Box(Modifier.align(Alignment.TopCenter).then(scrolling)) {
+        Box(Modifier.align(Alignment.TopCenter).then(pinch).then(scrolling)) {
             Column(grid.testTag("board"), verticalArrangement = Arrangement.spacedBy(Gap)) {
                 for (row in 0 until board.rows) {
                     Row(horizontalArrangement = Arrangement.spacedBy(Gap)) {
