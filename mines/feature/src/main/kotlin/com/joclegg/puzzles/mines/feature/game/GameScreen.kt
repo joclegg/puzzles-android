@@ -227,11 +227,12 @@ fun GameScreen(
             focusCell = state.focusCell,
             onOpen = onCellClick,
             onFlag = onCellLongClick,
-            modifier = Modifier
-                .weight(1f)
-                .fillMaxWidth()
-                .padding(horizontal = 12.dp)
-                .tourTarget(tour, "board"),
+            modifier =
+                Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp)
+                    .tourTarget(tour, "board"),
         )
         Spacer(Modifier.height(12.dp))
     }
