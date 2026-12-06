@@ -1,0 +1,29 @@
+<resources>
+    <string name="cancel">Cancel</string>
+    <string name="hints">Hints</string>
+    <string name="home">Home</string>
+    <string name="how_to_play">How to play</string>
+    <string name="more">More</string>
+    <string name="mistakes">Mistakes</string>
+    <string name="none_first_try">None, first try!</string>
+    <string name="promote_to">Promote to</string>
+    <string name="rated">Rated %1$d</string>
+    <string name="new_puzzle">New puzzle</string>
+    <string name="offer_show_solution_in_the_game_menu">Offer Show solution in the game menu.</string>
+    <string name="restart_this_puzzle">Restart this puzzle</string>
+    <string name="settings">Settings</string>
+    <string name="show_a_hint">Show a hint</string>
+    <string name="show_coordinates">Show coordinates</string>
+    <string name="files_and_ranks_along_the_edge">Files and ranks along the edge of the board.</string>
+    <string name="show_solution">Show solution</string>
+    <string name="show_the_button_with_the_rules_and_a">Show the ? button with the rules and a walkthrough.</string>
+    <string name="show_the_hint_button">Show the hint button.</string>
+    <string name="show_the_solution">Show the solution?</string>
+    <string name="show_the_timer">Show the timer</string>
+    <string name="chess">Chess</string>
+    <string name="find_the_winning_moves">Find the winning moves in real games</string>
+    <string name="solved">Solved!</string>
+    <string name="this_ends_the_puzzle_it_won_t_count">This ends the puzzle. It won\'t count towards best times.</string>
+    <string name="time">Time</string>
+    <string name="undo_the_last_move">Undo the last move</string>
+</resources>

@@ -25,6 +25,7 @@ import com.joclegg.puzzles.fiveletters.FiveLettersFixtures
 import com.joclegg.puzzles.kakuro.KakuroFixtures
 import com.joclegg.puzzles.mines.MinesFixtures
 import com.joclegg.puzzles.sightlines.SightlinesFixtures
+import com.joclegg.puzzles.chess.ChessFixtures
 import com.joclegg.puzzles.slideout.SlideOutFixtures
 import com.joclegg.puzzles.solitaire.SolitaireFixtures
 import com.joclegg.puzzles.sudoku.SudokuFixtures
@@ -160,6 +161,7 @@ class MainActivity : ComponentActivity() {
         val crossword = CrosswordFixtures.puzzle(name)
         val codeBreaker = CodeBreakerFixtures.puzzle(name)
         val mines = MinesFixtures.puzzle(name)
+        val chess = ChessFixtures.puzzle(name)
         runBlocking { HelperFixtures.apply(app, intent.getStringExtra(HelperFixtures.EXTRA)) }
         lifecycleScope.launch {
             if (draft != null) {
@@ -257,6 +259,15 @@ class MainActivity : ComponentActivity() {
                         PuzzleGame.MINES,
                         app.mines.games
                             .start { mines }
+                            .id,
+                    )
+            }
+            if (chess != null) {
+                openGame.value =
+                    OpenGame(
+                        PuzzleGame.CHESS,
+                        app.chess.games
+                            .start { chess }
                             .id,
                     )
             }

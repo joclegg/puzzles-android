@@ -76,6 +76,8 @@ fun combinedHistory(app: PuzzlesApplication): Flow<List<HistoryEntry>> =
                 .entries { entry("Code Breaker", it.finishedAt, it.status.name, it.elapsedMs) },
             app.mines.games.history
                 .entries { entry("Mines", it.finishedAt, it.status.name, it.elapsedMs) },
+            app.chess.games.history
+                .entries { entry("Chess", it.finishedAt, it.status.name, it.elapsedMs) },
         ),
     ) { lists -> mergeHistory(lists.toList()) }
 

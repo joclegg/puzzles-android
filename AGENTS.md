@@ -2,7 +2,7 @@
 
 ## Structure
 
-Puzzles is a single-activity Android app with eleven games: Sudoku (`sudoku`), Solitaire (`solitaire`), Two Tone (`twotone`), Sightlines (`sightlines`), Five Letters (`fiveletters`), Kakuro (`kakuro`), Slide Out (`slideout`), Word Wheel (`wordwheel`), Crossword (`crossword`), Code Breaker (`codebreaker`) and Mines (`mines`). Every game has the same four modules and the same files in each:
+Puzzles is a single-activity Android app with twelve games: Sudoku (`sudoku`), Solitaire (`solitaire`), Two Tone (`twotone`), Sightlines (`sightlines`), Five Letters (`fiveletters`), Kakuro (`kakuro`), Slide Out (`slideout`), Word Wheel (`wordwheel`), Crossword (`crossword`), Code Breaker (`codebreaker`), Mines (`mines`) and Chess (`chess`). Every game has the same four modules and the same files in each:
 
 - `<game>/engine/`: pure Kotlin, package `com.joclegg.puzzles.<game>.engine`. Every game rule: the puzzle model, `GameState` (moves, undo, hints), and where the game has them a `Solver`, `Generator` and `generateBank` task. Sudoku also has its `Grader`, Solitaire its `Board`, `Card` and codecs, Five Letters its `Words`, Word Wheel its `WordList` and `Crossword`, Crossword its `Board` (numbering, words and `Clues`).
 - `<game>/data/`: package `com.joclegg.puzzles.<game>.core.data` (kept so the Room schema exports in `<game>/data/schemas/` stay as they are). `GameDatabase` and `GameDao` (Room), `GameRepository` (saved games, history, stats), `SettingsRepository` (DataStore), `Models.kt`, and the game's `PuzzleBank` where it reads a downloaded bank. Sudoku also has `PuzzleSupply` and its top-up stock; Solitaire has `DealRef` and `WinnableDeals`; Five Letters has `Daily2WordSource`.

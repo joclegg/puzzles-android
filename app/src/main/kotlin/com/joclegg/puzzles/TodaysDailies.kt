@@ -21,6 +21,12 @@ import com.joclegg.puzzles.mines.MinesRoutes
 import com.joclegg.puzzles.mines.MinesRoutes.openMinesGame
 import com.joclegg.puzzles.sightlines.SightlinesRoutes
 import com.joclegg.puzzles.sightlines.SightlinesRoutes.openSightlinesGame
+import com.joclegg.puzzles.chess.ChessRoutes
+import com.joclegg.puzzles.chess.ChessRoutes.openChessGame
+import com.joclegg.puzzles.chess.core.data.GameStatus as ChessStatus
+import com.joclegg.puzzles.chess.core.data.PuzzleRef as ChessRef
+import com.joclegg.puzzles.chess.engine.Level as ChessLevel
+import com.joclegg.puzzles.chess.ui.label as chessLabel
 import com.joclegg.puzzles.slideout.SlideOutRoutes
 import com.joclegg.puzzles.slideout.SlideOutRoutes.openSlideOutGame
 import com.joclegg.puzzles.solitaire.SolitaireRoutes
@@ -154,6 +160,7 @@ fun calendarRules(tab: SettingsTab): CalendarRules =
         SettingsTab.CROSSWORD -> CalendarRules(CROSSWORD_SIZES.size)
         SettingsTab.CODE_BREAKER -> CalendarRules(CodeBreakerLevel.entries.size)
         SettingsTab.MINES -> CalendarRules(MinesLevel.entries.size)
+        SettingsTab.CHESS -> CalendarRules(ChessLevel.entries.size)
     }
 
 fun dailyResults(
@@ -228,6 +235,12 @@ fun dailyResults(
                 games.filter { it.status == MinesStatus.SOLVED.name }.mapNotNull { result(it.puzzleId, it.finishedAt) }
             }
         }
+
+        SettingsTab.CHESS -> {
+            app.chess.games.dailies.map { games ->
+                games.filter { it.status == ChessStatus.SOLVED.name }.mapNotNull { result(it.puzzleId, it.finishedAt) }
+            }
+        }
     }
 
 private val DAILY_ID = Regex("^(?:daily2?|${WordRef.LEGACY_DAILY2_PREFIX.removeSuffix("_")})_(\\d{4}-\\d{2}-\\d{2})(?:_.*)?$")
@@ -257,6 +270,7 @@ suspend fun dailiesOn(
         SettingsTab.CROSSWORD -> crossword(app, date)
         SettingsTab.CODE_BREAKER -> codeBreaker(app, date)
         SettingsTab.MINES -> mines(app, date)
+        SettingsTab.CHESS -> chess(app, date)
     }
 
 private suspend fun sudoku(
@@ -494,6 +508,35 @@ private suspend fun slideOut(
                     .id
             },
         ) { openSlideOutGame(it) }
+    }
+}
+
+private suspend fun chess(
+    app: PuzzlesApplication,
+    date: LocalDate,
+): List<GameDaily> {
+    val history =
+        app.chess.games.dailies
+            .first()
+    return ChessLevel.entries.map { item ->
+        val id = ChessRef.dailyId(date, item)
+        val solved = history.any { it.puzzleId == id && it.status == ChessStatus.SOLVED.name }
+        GameDaily(
+            "CHESS",
+            item.chessLabel(),
+            "daily_play_chess_${item.name.lowercase()}",
+            solved,
+            !solved,
+            ChessRoutes.HOME,
+            open = {
+                app.chess.games.inProgress
+                    .first()
+                    .find { it.ref.id == id }
+                    ?.id ?: app.chess.games
+                    .start { ChessRef.daily(app.chess.bank, date, item) }
+                    .id
+            },
+        ) { openChessGame(it) }
     }
 }
 

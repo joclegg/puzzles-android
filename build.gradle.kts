@@ -95,6 +95,11 @@ spotless {
         }
         suppressLintsFor {
             step = "ktlint"
+            shortCode = "compose:compositionlocal-allowlist"
+            path = "chess/ui/src/main/kotlin/com/joclegg/puzzles/chess/ui/Theme.kt"
+        }
+        suppressLintsFor {
+            step = "ktlint"
             shortCode = "compose:modifier-missing-check"
             path = "core/ui/src/main/kotlin/com/joclegg/puzzles/core/ui/home/GameHomeScreen.kt"
         }

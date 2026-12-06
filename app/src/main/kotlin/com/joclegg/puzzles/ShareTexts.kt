@@ -53,6 +53,10 @@ import com.joclegg.puzzles.sightlines.core.data.GameStatus as SightlinesStatus
 import com.joclegg.puzzles.sightlines.core.data.PuzzleRef as SightlinesRef
 import com.joclegg.puzzles.sightlines.engine.SIZES as SIGHTLINES_SIZES
 import com.joclegg.puzzles.sightlines.ui.sizeLabel as sightlinesSizeLabel
+import com.joclegg.puzzles.chess.core.data.GameStatus as ChessStatus
+import com.joclegg.puzzles.chess.core.data.PuzzleRef as ChessRef
+import com.joclegg.puzzles.chess.engine.Level as ChessLevel
+import com.joclegg.puzzles.chess.ui.label as chessLabel
 import com.joclegg.puzzles.slideout.core.data.GameStatus as SlideOutStatus
 import com.joclegg.puzzles.slideout.core.data.PuzzleRef as SlideOutRef
 import com.joclegg.puzzles.slideout.engine.Level as SlideOutLevel
@@ -252,6 +256,18 @@ private suspend fun played(
                     .filter { it.status == SlideOutStatus.SOLVED }
                     .map { Solved(it.ref.id, it.ref.level.name, it.elapsedMs, it.moves.size) },
                 withMoves = true,
+            )
+        }
+
+        SettingsTab.CHESS -> {
+            Played(
+                ChessLevel.entries.map { level ->
+                    Slot(level.chessLabel(), level.name) { ChessRef.dailyId(it, level) }
+                },
+                app.chess.games.history
+                    .first()
+                    .filter { it.status == ChessStatus.SOLVED }
+                    .map { Solved(it.ref.id, it.ref.level.name, it.elapsedMs) },
             )
         }
 

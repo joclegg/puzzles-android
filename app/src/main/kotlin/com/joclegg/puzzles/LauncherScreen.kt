@@ -48,6 +48,9 @@ import com.joclegg.puzzles.mines.ui.MinesTheme
 import com.joclegg.puzzles.sightlines.ui.LocalSightlinesColors
 import com.joclegg.puzzles.sightlines.ui.SightlinesGameIcon
 import com.joclegg.puzzles.sightlines.ui.SightlinesTheme
+import com.joclegg.puzzles.chess.ui.ChessGameIcon
+import com.joclegg.puzzles.chess.ui.ChessTheme
+import com.joclegg.puzzles.chess.ui.LocalChessColors
 import com.joclegg.puzzles.slideout.ui.LocalSlideOutColors
 import com.joclegg.puzzles.slideout.ui.SlideOutGameIcon
 import com.joclegg.puzzles.slideout.ui.SlideOutTheme
@@ -86,6 +89,7 @@ fun LauncherScreen(
     onCrosswordClick: () -> Unit,
     onCodeBreakerClick: () -> Unit,
     onMinesClick: () -> Unit,
+    onChessClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var choosingSignIn by remember { mutableStateOf(false) }
@@ -262,6 +266,18 @@ fun LauncherScreen(
                 medals[PuzzleGame.MINES] ?: Medal.NONE,
             ) {
                 MinesGameIcon()
+            }
+        }
+        ChessTheme(darkTheme) {
+            GameCard(
+                gameName(stringResource(R.string.chess)),
+                stringResource(R.string.chess_detail),
+                LocalChessColors.current.accent,
+                onChessClick,
+                Modifier.testTag("game_chess"),
+                medals[PuzzleGame.CHESS] ?: Medal.NONE,
+            ) {
+                ChessGameIcon()
             }
         }
     }

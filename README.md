@@ -1,6 +1,6 @@
 # Puzzles
 
-Puzzles is an Android app with eleven puzzle games. It plays fully offline, has no ads and needs no account. Signing in with Google, Microsoft or email is optional and syncs saved games and settings with the website and the iOS app.
+Puzzles is an Android app with twelve puzzle games. It plays fully offline, has no ads and needs no account. Signing in with Google, Microsoft or email is optional and syncs saved games and settings with the website and the iOS app.
 
 ## The games
 
@@ -15,6 +15,7 @@ Puzzles is an Android app with eleven puzzle games. It plays fully offline, has 
 - **Crossword**: British quick crosswords, Small, Medium and Large, with a daily puzzle per size.
 - **Code Breaker**: crack the hidden colour code in ten guesses. Easy, Medium and Hard codes of 4, 5 and 6 pegs, with a daily code per level.
 - **Mines**: clear the board without touching a mine. Easy, Medium and Hard boards that never need a guess, with flags, undo, zoom and a daily board per level.
+- **Chess**: find the winning moves in real positions from the Lichess puzzle database. Beginner to Expert, with a two-step hint, undo and a daily puzzle per level.
 
 Every game has a daily puzzle with medals, stats and history.
 

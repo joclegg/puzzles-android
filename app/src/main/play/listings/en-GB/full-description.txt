@@ -1,4 +1,4 @@
-Eleven puzzle games in one app, with a fresh daily puzzle in every game, no ads and no tracking.
+Twelve puzzle games in one app, with a fresh daily puzzle in every game, no ads and no tracking.
 
 THE GAMES
 • Sudoku – classic and killer, from fast 6×6 grids to fiendish 9×9s
@@ -12,6 +12,7 @@ THE GAMES
 • Crossword – British quick crosswords, small, medium and large
 • Code Breaker – crack the hidden colour code in ten guesses
 • Mines – clear the board without touching a mine, no guessing needed
+• Chess – find the winning moves in real positions, from Beginner to Expert
 
 DAILY PUZZLES
 Every game has a daily puzzle, the same for everyone. Play it on the day for a medal: bronze, silver or gold. Keep track in each game's calendar, and aim for gold in every game.
