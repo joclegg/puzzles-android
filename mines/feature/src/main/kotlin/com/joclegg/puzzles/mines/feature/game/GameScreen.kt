@@ -127,7 +127,7 @@ fun GameScreen(
                     )
                     if (state.showTimer) {
                         Spacer(Modifier.width(12.dp))
-                        Text(formatDuration(state.elapsedMs), modifier = Modifier.testTag("timer"))
+                        Text(formatDuration(state.elapsedMs), maxLines = 1, softWrap = false, modifier = Modifier.testTag("timer"))
                     }
                 }
             }

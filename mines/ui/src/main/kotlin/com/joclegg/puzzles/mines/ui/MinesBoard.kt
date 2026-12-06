@@ -129,6 +129,7 @@ fun MinesBoard(
                 .padding(Gap)
         val vertical = rememberScrollState()
         val horizontal = rememberScrollState()
+        val fittedVertical = rememberScrollState()
         val density = LocalDensity.current
         val viewWidth = maxWidth
         val viewHeight = maxHeight
@@ -156,7 +157,7 @@ fun MinesBoard(
                     }.verticalScroll(vertical, enabled = false)
                     .horizontalScroll(horizontal, enabled = false)
             } else {
-                Modifier
+                Modifier.verticalScroll(fittedVertical)
             }
         Box(Modifier.align(Alignment.TopCenter).then(pinch).then(scrolling)) {
             Column(grid.testTag("board"), verticalArrangement = Arrangement.spacedBy(Gap)) {

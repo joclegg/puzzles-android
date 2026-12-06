@@ -1,5 +1,6 @@
 package com.joclegg.puzzles.mines.ui
 
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -15,6 +16,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.dp
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -33,7 +35,7 @@ fun ToolButton(
         state = rememberTooltipState(),
         modifier = modifier,
     ) {
-        IconButton(onClick = onClick, enabled = enabled, colors = colors, modifier = Modifier.testTag(tag)) {
+        IconButton(onClick = onClick, enabled = enabled, colors = colors, modifier = Modifier.size(width = 40.dp, height = 48.dp).testTag(tag)) {
             Icon(icon, contentDescription = description)
         }
     }
