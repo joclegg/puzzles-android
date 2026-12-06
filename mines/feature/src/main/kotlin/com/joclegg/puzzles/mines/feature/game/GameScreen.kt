@@ -74,7 +74,7 @@ fun GameRoute(
             onCellLongClick = viewModel::onCellLongClick,
             onUndo = viewModel::onUndo,
             onFlagModeToggle = viewModel::onFlagModeToggle,
-            onZoomToggle = viewModel::onZoomToggle,
+            onZoom = viewModel::onZoom,
             onHint = viewModel::onHint,
             onRestart = viewModel::onRestart,
             onRevealSolution = viewModel::onRevealSolution,
@@ -93,7 +93,7 @@ fun GameScreen(
     onCellLongClick: (Int) -> Unit,
     onUndo: () -> Unit,
     onFlagModeToggle: () -> Unit,
-    onZoomToggle: () -> Unit,
+    onZoom: (Boolean) -> Unit,
     onHint: () -> Unit,
     onRestart: () -> Unit,
     onRevealSolution: () -> Unit,
@@ -157,7 +157,7 @@ fun GameScreen(
                     } else {
                         stringResource(R.string.zoom_in)
                     },
-                    onZoomToggle,
+                    { onZoom(!state.zoomed) },
                     tag = "zoom",
                 )
             }
@@ -221,11 +221,13 @@ fun GameScreen(
         }
         MinesBoard(
             state.board,
-            state.zoomed,
-            state.focusCell,
-            onCellClick,
-            onCellLongClick,
-            Modifier
+            zoomed = state.zoomed,
+            canZoom = state.canZoom,
+            onZoom = onZoom,
+            focusCell = state.focusCell,
+            onOpen = onCellClick,
+            onFlag = onCellLongClick,
+            modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth()
                 .padding(horizontal = 12.dp)

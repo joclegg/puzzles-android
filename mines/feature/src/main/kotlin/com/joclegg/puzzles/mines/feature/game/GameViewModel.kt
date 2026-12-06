@@ -114,8 +114,8 @@ class GameViewModel(
         publish()
     }
 
-    fun onZoomToggle() {
-        zoomed = !zoomed
+    fun onZoom(zoomed: Boolean) {
+        this.zoomed = zoomed
         publish()
     }
 
