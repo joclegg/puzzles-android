@@ -17,6 +17,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import com.joclegg.puzzles.chess.ChessFixtures
 import com.joclegg.puzzles.codebreaker.CodeBreakerFixtures
 import com.joclegg.puzzles.core.sync.SignInProvider
 import com.joclegg.puzzles.core.ui.LocalAlternativeNames
@@ -160,6 +161,7 @@ class MainActivity : ComponentActivity() {
         val crossword = CrosswordFixtures.puzzle(name)
         val codeBreaker = CodeBreakerFixtures.puzzle(name)
         val mines = MinesFixtures.puzzle(name)
+        val chess = ChessFixtures.puzzle(name)
         runBlocking { HelperFixtures.apply(app, intent.getStringExtra(HelperFixtures.EXTRA)) }
         lifecycleScope.launch {
             if (draft != null) {
@@ -257,6 +259,15 @@ class MainActivity : ComponentActivity() {
                         PuzzleGame.MINES,
                         app.mines.games
                             .start { mines }
+                            .id,
+                    )
+            }
+            if (chess != null) {
+                openGame.value =
+                    OpenGame(
+                        PuzzleGame.CHESS,
+                        app.chess.games
+                            .start { chess }
                             .id,
                     )
             }

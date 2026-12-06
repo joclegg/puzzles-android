@@ -73,6 +73,7 @@ enum class SettingsTab(
     CROSSWORD("Crossword"),
     CODE_BREAKER("Code Breaker"),
     MINES("Mines"),
+    CHESS("Chess"),
 }
 
 object SettingsHub {

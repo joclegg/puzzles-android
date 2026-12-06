@@ -30,6 +30,10 @@ import kotlinx.coroutines.flow.first
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
+import com.joclegg.puzzles.chess.core.data.GameStatus as ChessStatus
+import com.joclegg.puzzles.chess.core.data.PuzzleRef as ChessRef
+import com.joclegg.puzzles.chess.engine.Level as ChessLevel
+import com.joclegg.puzzles.chess.ui.label as chessLabel
 import com.joclegg.puzzles.codebreaker.core.data.GameStatus as CodeBreakerStatus
 import com.joclegg.puzzles.codebreaker.core.data.PuzzleRef as CodeBreakerRef
 import com.joclegg.puzzles.codebreaker.engine.GameState as CodeBreakerState
@@ -252,6 +256,18 @@ private suspend fun played(
                     .filter { it.status == SlideOutStatus.SOLVED }
                     .map { Solved(it.ref.id, it.ref.level.name, it.elapsedMs, it.moves.size) },
                 withMoves = true,
+            )
+        }
+
+        SettingsTab.CHESS -> {
+            Played(
+                ChessLevel.entries.map { level ->
+                    Slot(level.chessLabel(), level.name) { ChessRef.dailyId(it, level) }
+                },
+                app.chess.games.history
+                    .first()
+                    .filter { it.status == ChessStatus.SOLVED }
+                    .map { Solved(it.ref.id, it.ref.level.name, it.elapsedMs) },
             )
         }
 

@@ -69,4 +69,8 @@ include(
     ":wordwheel:data",
     ":wordwheel:ui",
     ":wordwheel:feature",
+    ":chess:engine",
+    ":chess:data",
+    ":chess:ui",
+    ":chess:feature",
 )

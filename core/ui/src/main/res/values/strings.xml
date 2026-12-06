@@ -35,6 +35,7 @@
     <string name="alternative_oopsquares">Oopsquares</string>
     <string name="alternative_colour_words">Colour Words</string>
     <string name="alternative_rectangles">Rectangles</string>
+    <string name="alternative_horse_squares">Horse Squares</string>
     <string name="alternative_card_stacks">Card Stacks</string>
     <string name="alternative_game_title">%1$s · %2$s</string>
 </resources>

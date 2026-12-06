@@ -4,6 +4,7 @@ import android.app.Application
 import android.content.Context
 import androidx.core.content.edit
 import androidx.datastore.preferences.preferencesDataStore
+import com.joclegg.puzzles.chess.ChessDefinition
 import com.joclegg.puzzles.codebreaker.CodeBreakerDefinition
 import com.joclegg.puzzles.core.sync.BankStore
 import com.joclegg.puzzles.core.sync.SupabaseAuth
@@ -49,8 +50,9 @@ class PuzzlesApplication : Application() {
     val crossword by lazy { CrosswordDefinition(this) }
     val codeBreaker by lazy { CodeBreakerDefinition(this) }
     val mines by lazy { MinesDefinition(this) }
+    val chess by lazy { ChessDefinition(this) }
     val games: List<GameDefinition> by lazy {
-        listOf(sudoku, solitaire, twoTone, sightlines, fiveLetters, kakuro, slideOut, wordWheel, crossword, codeBreaker, mines)
+        listOf(sudoku, solitaire, twoTone, sightlines, fiveLetters, kakuro, slideOut, wordWheel, crossword, codeBreaker, mines, chess)
     }
 
     fun definition(game: PuzzleGame): GameDefinition = games.first { it.game == game }

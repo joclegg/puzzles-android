@@ -48,6 +48,7 @@ enum class PuzzleGame {
     CROSSWORD,
     CODE_BREAKER,
     MINES,
+    CHESS,
 }
 
 data class OpenGame(
@@ -199,6 +200,7 @@ fun PuzzlesApp(
                         onCrosswordClick = { openHome(PuzzleGame.CROSSWORD) },
                         onCodeBreakerClick = { openHome(PuzzleGame.CODE_BREAKER) },
                         onMinesClick = { openHome(PuzzleGame.MINES) },
+                        onChessClick = { openHome(PuzzleGame.CHESS) },
                     )
                 }
                 app.games.forEach { it.registerGraph(this, navController, darkTheme) }

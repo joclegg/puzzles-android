@@ -24,6 +24,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.joclegg.puzzles.chess.ui.ChessGameIcon
+import com.joclegg.puzzles.chess.ui.ChessTheme
+import com.joclegg.puzzles.chess.ui.LocalChessColors
 import com.joclegg.puzzles.codebreaker.ui.CodeBreakerGameIcon
 import com.joclegg.puzzles.codebreaker.ui.CodeBreakerTheme
 import com.joclegg.puzzles.codebreaker.ui.LocalCodeBreakerColors
@@ -86,6 +89,7 @@ fun LauncherScreen(
     onCrosswordClick: () -> Unit,
     onCodeBreakerClick: () -> Unit,
     onMinesClick: () -> Unit,
+    onChessClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var choosingSignIn by remember { mutableStateOf(false) }
@@ -262,6 +266,18 @@ fun LauncherScreen(
                 medals[PuzzleGame.MINES] ?: Medal.NONE,
             ) {
                 MinesGameIcon()
+            }
+        }
+        ChessTheme(darkTheme) {
+            GameCard(
+                gameName(stringResource(R.string.chess)),
+                stringResource(R.string.chess_detail),
+                LocalChessColors.current.accent,
+                onChessClick,
+                Modifier.testTag("game_chess"),
+                medals[PuzzleGame.CHESS] ?: Medal.NONE,
+            ) {
+                ChessGameIcon()
             }
         }
     }

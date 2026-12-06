@@ -27,6 +27,7 @@ object AlternativeNames {
             "Mines" to mines,
             "Code Breaker" to R.string.alternative_colour_words,
             "Slide Out" to R.string.alternative_rectangles,
+            "Chess" to R.string.alternative_horse_squares,
             "Solitaire" to R.string.alternative_card_stacks,
         )
     }
