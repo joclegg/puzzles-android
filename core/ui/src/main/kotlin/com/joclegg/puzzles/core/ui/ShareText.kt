@@ -17,6 +17,7 @@ data class ShareDaily(
     val elapsedMs: Long?,
     val best: Boolean = false,
     val moves: Int? = null,
+    val retries: Int = 0,
 )
 
 data class ShareRecord(
@@ -49,10 +50,28 @@ fun dailyLine(daily: ShareDaily): String {
         } else {
             ""
         }
-    return "${daily.label} ${formatDuration(time)}$moves$star"
+    return "${daily.label} ${formatDuration(time)}$moves${retriesText(daily.retries)}$star"
 }
 
-fun solitaireDailyLine(wonMs: Long?): String = wonMs?.let { "Won in ${formatDuration(it)}" } ?: "Not won"
+fun retriesText(retries: Int): String =
+    when {
+        retries <= 0 -> ""
+        retries == 1 -> " · 1 retry"
+        else -> " · $retries retries"
+    }
+
+fun withRetries(
+    text: String,
+    retries: Int,
+): String {
+    val lines = text.lines()
+    return (listOf(lines.first() + retriesText(retries)) + lines.drop(1)).joinToString("\n")
+}
+
+fun solitaireDailyLine(
+    wonMs: Long?,
+    retries: Int = 0,
+): String = wonMs?.let { "Won in ${formatDuration(it)}${retriesText(retries)}" } ?: "Not won"
 
 fun lastSevenDays(
     date: LocalDate,

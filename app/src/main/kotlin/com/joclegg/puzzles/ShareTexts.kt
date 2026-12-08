@@ -14,10 +14,12 @@ import com.joclegg.puzzles.core.ui.lastSevenDays
 import com.joclegg.puzzles.core.ui.longestStreak
 import com.joclegg.puzzles.core.ui.recordLines
 import com.joclegg.puzzles.core.ui.recordsShareText
+import com.joclegg.puzzles.core.ui.retriesText
 import com.joclegg.puzzles.core.ui.solitaireDailyLine
 import com.joclegg.puzzles.core.ui.solitaireRecordLines
 import com.joclegg.puzzles.core.ui.solitaireSummary
 import com.joclegg.puzzles.core.ui.solvedSummary
+import com.joclegg.puzzles.core.ui.withRetries
 import com.joclegg.puzzles.core.ui.wordSummary
 import com.joclegg.puzzles.fiveletters.core.data.WordRef
 import com.joclegg.puzzles.fiveletters.engine.GameState
@@ -44,6 +46,7 @@ import com.joclegg.puzzles.crossword.core.data.PuzzleRef as CrosswordRef
 import com.joclegg.puzzles.crossword.engine.SIZES as CROSSWORD_SIZES
 import com.joclegg.puzzles.crossword.ui.sizeLabel as crosswordSizeLabel
 import com.joclegg.puzzles.fiveletters.core.data.GameStatus as FiveLettersStatus
+import com.joclegg.puzzles.fiveletters.core.data.SavedGame as FiveLettersGame
 import com.joclegg.puzzles.kakuro.core.data.GameStatus as KakuroStatus
 import com.joclegg.puzzles.kakuro.core.data.PuzzleRef as KakuroRef
 import com.joclegg.puzzles.kakuro.engine.SIZES as KAKURO_SIZES
@@ -92,6 +95,7 @@ private class Played(
     val withMoves: Boolean = false,
     val pastBests: Map<String, Long> = emptyMap(),
     val failedLine: (String, String) -> String? = { _, _ -> null },
+    val lost: List<String> = emptyList(),
 ) {
     fun bestFor(size: String): Long? = (solved.filter { it.size == size }.map { it.elapsedMs } + listOfNotNull(pastBests[size])).minOrNull()
 }
@@ -177,11 +181,12 @@ private suspend fun dailyBody(
 ): List<String> =
     when (tab) {
         SettingsTab.SOLITAIRE -> {
-            val won =
+            val mine =
                 app.solitaire.games.history
                     .first()
-                    .find { it.deal.id == DealRef.dailyId(date) && it.status == SolitaireStatus.WON }
-            listOf(solitaireDailyLine(won?.elapsedMs))
+                    .filter { it.deal.id == DealRef.dailyId(date) }
+            val won = mine.find { it.status == SolitaireStatus.WON }
+            listOf(solitaireDailyLine(won?.elapsedMs, mine.count { it.status == SolitaireStatus.LOST }))
         }
 
         SettingsTab.FIVE_LETTERS -> {
@@ -189,23 +194,30 @@ private suspend fun dailyBody(
                 app.fiveLetters.games.history
                     .first()
                     .filter { it.status == FiveLettersStatus.WON || it.status == FiveLettersStatus.LOST }
-            val daily = finished.find { it.ref.id == WordRef.dailyId(date) }
+            val daily = finished.filter { it.ref.id == WordRef.dailyId(date) }
             val daily2 =
-                finished.find { game ->
+                finished.filter { game ->
                     WordRef.daily2DateOf(game.ref.id) == date &&
                         game.finishedAt?.let { Instant.ofEpochMilli(it).atZone(ZoneId.systemDefault()).toLocalDate() } == date
                 }
-            listOfNotNull(
-                daily?.let {
-                    GameState(it.ref.answer, it.guesses, hardMode = it.hardMode)
-                        .shareText(AlternativeNames.fiveLettersText(app, it.ref.title(), alternativeNames))
-                }
-                    ?: dailyLine(ShareDaily("Puzzles daily", null)),
-                daily2?.let {
-                    "\n" +
+            val shown = { attempts: List<FiveLettersGame> ->
+                attempts.find { it.status == FiveLettersStatus.WON } ?: attempts.firstOrNull()
+            }
+            val text = { attempts: List<FiveLettersGame> ->
+                shown(attempts)?.let {
+                    withRetries(
                         GameState(it.ref.answer, it.guesses, hardMode = it.hardMode)
-                            .shareText(AlternativeNames.fiveLettersText(app, it.ref.title(), alternativeNames))
-                },
+                            .shareText(AlternativeNames.fiveLettersText(app, it.ref.title(), alternativeNames)),
+                        retries(
+                            losses = attempts.count { game -> game.status == FiveLettersStatus.LOST },
+                            won = it.status == FiveLettersStatus.WON,
+                        ),
+                    )
+                }
+            }
+            listOfNotNull(
+                text(daily) ?: dailyLine(ShareDaily("Puzzles daily", null)),
+                text(daily2)?.let { "\n" + it },
             )
         }
 
@@ -215,10 +227,17 @@ private suspend fun dailyBody(
                     it.status == CodeBreakerStatus.SOLVED || it.status == CodeBreakerStatus.LOST
                 }
             CodeBreakerLevel.entries.map { level ->
-                val saved = finished.find { it.ref.id == CodeBreakerRef.dailyId(date, level) }
+                val attempts = finished.filter { it.ref.id == CodeBreakerRef.dailyId(date, level) }
+                val saved = attempts.find { it.status == CodeBreakerStatus.SOLVED } ?: attempts.firstOrNull()
                 val label = level.codeBreakerLabel()
                 saved?.let {
-                    CodeBreakerState.replay(it.ref.puzzle, it.progress).shareText(label, formatDuration(it.elapsedMs))
+                    withRetries(
+                        CodeBreakerState.replay(it.ref.puzzle, it.progress).shareText(label, formatDuration(it.elapsedMs)),
+                        retries(
+                            losses = attempts.count { game -> game.status == CodeBreakerStatus.LOST },
+                            won = it.status == CodeBreakerStatus.SOLVED,
+                        ),
+                    )
                 }
                     ?: dailyLine(ShareDaily(label, null))
             }
@@ -230,15 +249,29 @@ private suspend fun dailyBody(
                 val best = played.bestFor(slot.size)
                 val id = slot.dailyId(date)
                 val game = played.solved.find { it.id == id }
+                val losses = played.lost.count { it == id }
                 val failed =
                     if (game == null) {
                         played.failedLine(id, slot.label)
                     } else {
                         null
                     }
-                failed ?: dailyLine(ShareDaily(slot.label, game?.elapsedMs, game != null && game.elapsedMs == best, game?.moves))
+                failed?.let { it + retriesText(losses - 1) }
+                    ?: dailyLine(
+                        ShareDaily(slot.label, game?.elapsedMs, game != null && game.elapsedMs == best, game?.moves, retries = losses),
+                    )
             }
         }
+    }
+
+private fun retries(
+    losses: Int,
+    won: Boolean,
+): Int =
+    if (won) {
+        losses
+    } else {
+        losses - 1
     }
 
 private suspend fun played(
@@ -334,6 +367,7 @@ private suspend fun played(
                     Slot(level.minesLabel(), level.name) { MinesRef.dailyId(it, level) }
                 },
                 history.filter { it.status == MinesStatus.SOLVED }.map { Solved(it.ref.id, it.ref.level.name, it.elapsedMs) },
+                lost = history.filter { it.status == MinesStatus.LOST }.map { it.ref.id },
                 failedLine = { id, label ->
                     history
                         .firstOrNull { it.ref.id == id && it.status == MinesStatus.LOST }

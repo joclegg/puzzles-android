@@ -1,5 +1,7 @@
 <resources>
     <string name="a_new_word_comes_tomorrow_share_your">A new word comes tomorrow. Share your grid without giving the word away.</string>
+    <string name="try_the_word_again_or_share">Try the word again, or share your grid without giving the word away.</string>
+    <string name="try_again">Try again</string>
     <string name="cancel">Cancel</string>
     <string name="close">Close</string>
     <string name="continue_practice">Continue practice</string>

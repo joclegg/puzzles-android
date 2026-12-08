@@ -180,6 +180,12 @@ class GameViewModel(
         publish()
     }
 
+    suspend fun retryDaily(): Long? {
+        val ref = saved?.ref ?: return null
+        val date = dailyDateOf(ref.id) ?: return null
+        return games.start { PuzzleRef.daily(date, ref.level) }.id
+    }
+
     suspend fun newPuzzle(): Long {
         val level = saved?.ref?.level ?: return gameId
         val seed = newSeed()

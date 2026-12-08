@@ -77,6 +77,7 @@ fun GameRoute(
             onRestart = viewModel::onRestart,
             onRevealSolution = viewModel::onRevealSolution,
             onNewPuzzle = { scope.launch { onOpenGame(viewModel.newPuzzle()) } },
+            onTryAgain = { scope.launch { viewModel.retryDaily()?.let(onOpenGame) } },
             onSettings = onSettings,
             onHome = onHome,
             modifier = modifier,
@@ -94,6 +95,7 @@ fun GameScreen(
     onRestart: () -> Unit,
     onRevealSolution: () -> Unit,
     onNewPuzzle: () -> Unit,
+    onTryAgain: () -> Unit,
     onSettings: () -> Unit,
     onHome: () -> Unit,
     modifier: Modifier = Modifier,
@@ -194,7 +196,7 @@ fun GameScreen(
             }
         }
         if (state.lost || state.revealed) {
-            Answer(state, onNewPuzzle, onHome)
+            Answer(state, onNewPuzzle, onTryAgain.takeIf { state.lost && state.dailyDate != null }, onHome)
         }
         Spacer(Modifier.height(24.dp))
     }
@@ -225,6 +227,7 @@ fun GameScreen(
 private fun Answer(
     state: GameUiState,
     onNewPuzzle: () -> Unit,
+    onTryAgain: (() -> Unit)?,
     onHome: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -246,6 +249,9 @@ private fun Answer(
                 state.code.forEach { Peg(it, state.showNumbers) }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                onTryAgain?.let {
+                    Button(onClick = it, modifier = Modifier.testTag("answer_try_again")) { Text(stringResource(R.string.try_again)) }
+                }
                 Button(onClick = onNewPuzzle, modifier = Modifier.testTag("answer_new_code")) { Text(stringResource(R.string.new_code)) }
                 TextButton(onClick = onHome, modifier = Modifier.testTag("answer_home")) { Text(stringResource(R.string.home)) }
             }
