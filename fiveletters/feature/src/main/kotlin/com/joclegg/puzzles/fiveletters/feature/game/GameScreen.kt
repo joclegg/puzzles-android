@@ -76,6 +76,7 @@ fun GameRoute(
                 context.startActivity(Intent.createChooser(send, null))
             },
             onNewPractice = { scope.launch { onOpenGame(viewModel.newPractice()) } },
+            onTryAgain = { scope.launch { viewModel.retryDaily()?.let(onOpenGame) } },
             onSettings = onSettings,
             onHome = onHome,
             modifier = modifier,
@@ -93,6 +94,7 @@ fun GameScreen(
     onRevealWord: () -> Unit,
     onShare: () -> Unit,
     onNewPractice: () -> Unit,
+    onTryAgain: () -> Unit,
     onSettings: () -> Unit,
     onHome: () -> Unit,
     modifier: Modifier = Modifier,
@@ -181,7 +183,7 @@ fun GameScreen(
         )
     }
     if ((state.won || state.lost) && !resultClosed) {
-        ResultDialog(state, onShare, onNewPractice, onClose = { resultClosed = true })
+        ResultDialog(state, onShare, onNewPractice, onTryAgain, onClose = { resultClosed = true })
     }
 }
 
@@ -190,6 +192,7 @@ private fun ResultDialog(
     state: GameUiState,
     onShare: () -> Unit,
     onNewPractice: () -> Unit,
+    onTryAgain: () -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -214,7 +217,9 @@ private fun ResultDialog(
         stats = emptyList(),
         modifier = modifier.dialogTestTags().testTag("result_dialog"),
         message =
-            if (state.isDaily) {
+            if (state.isDaily && !state.won) {
+                stringResource(R.string.try_the_word_again_or_share)
+            } else if (state.isDaily) {
                 stringResource(R.string.a_new_word_comes_tomorrow_share_your)
             } else {
                 stringResource(R.string.play_another_practice_word_or_share)
@@ -223,6 +228,9 @@ private fun ResultDialog(
         lost = !state.won,
         onDismissRequest = onClose,
     ) {
+        if (state.isDaily && !state.won) {
+            TextButton(onClick = onTryAgain, modifier = Modifier.testTag("result_try_again")) { Text(stringResource(R.string.try_again)) }
+        }
         TextButton(onClick = onShare, modifier = Modifier.testTag("result_share")) { Text(stringResource(R.string.share)) }
     }
 }

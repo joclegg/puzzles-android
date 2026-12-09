@@ -126,4 +126,33 @@ class ShareTextTest {
         assertEquals(date, dailyDateOf("daily2_2026-11-20"))
         assertEquals(null, dailyDateOf("practice_2026-11-20"))
     }
+
+    @Test
+    fun `given retries when a daily line is built then they follow the time and come before the star`() {
+        // Arrange
+        val daily = ShareDaily("Easy", 61_000, best = true, retries = 2)
+
+        // Act
+        val line = dailyLine(daily)
+
+        // Assert
+        assertEquals("Easy 1:01 · 2 retries ⭐", line)
+    }
+
+    @Test
+    fun `given one retry when a grid share is marked then only its first line gains the count`() {
+        // Act
+        val text = withRetries("Easy 3/8 · 1:00\n🟩🟩", 1)
+
+        // Assert
+        assertEquals("Easy 3/8 · 1:00 · 1 retry\n🟩🟩", text)
+    }
+
+    @Test
+    fun `given no retries when the retries text is built then it is empty`() {
+        // Assert
+        assertEquals("", retriesText(0))
+        assertEquals(" · 1 retry", retriesText(1))
+        assertEquals(" · 3 retries", retriesText(3))
+    }
 }

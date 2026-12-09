@@ -124,6 +124,11 @@ class GameViewModel(
         publish()
     }
 
+    suspend fun retryDaily(): Long? {
+        val current = saved ?: return null
+        return games.start(current.ref, current.hardMode).id
+    }
+
     suspend fun newPractice(): Long {
         val list = wordList ?: words()
         val hardMode = saved?.hardMode ?: false
