@@ -27,6 +27,19 @@ class GameStateTest {
     }
 
     @Test
+    fun `given a lost board when retried then only the mine is undone`() {
+        // Arrange
+        val lost = GameState(board).flag(7).open(3)
+
+        // Act
+        val state = lost.retry()
+
+        // Assert
+        assertEquals(false, state.isLost)
+        assertEquals(listOf(Move(MoveKind.FLAG, 7)), state.moves)
+    }
+
+    @Test
     fun `given the last safe cell when opened then the game is solved`() {
         // Act
         val state = GameState(board).open(7)

@@ -72,6 +72,12 @@ interface GameDao {
     @Query("SELECT * FROM games WHERE puzzleId = :puzzleId ORDER BY startedAt DESC, id DESC LIMIT 1")
     suspend fun latestFor(puzzleId: String): GameEntity?
 
+    @Query("SELECT COUNT(*) FROM games WHERE puzzleId = :puzzleId AND status = 'LOST' AND id != :excludeId")
+    suspend fun lossesExcluding(
+        puzzleId: String,
+        excludeId: Long,
+    ): Int
+
     @Query("SELECT * FROM games WHERE id = :id")
     suspend fun get(id: Long): GameEntity?
 

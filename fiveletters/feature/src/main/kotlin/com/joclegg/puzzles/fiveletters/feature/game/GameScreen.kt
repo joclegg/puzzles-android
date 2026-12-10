@@ -196,10 +196,14 @@ private fun ResultDialog(
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    var wordShown by remember { mutableStateOf(false) }
+    val hidden = state.canRetry && !wordShown
     WinDialog(
         title =
             if (state.won) {
                 "Got it in ${state.guessCount}!"
+            } else if (hidden) {
+                stringResource(R.string.out_of_guesses)
             } else {
                 "The word was ${state.answer}"
             },
@@ -217,7 +221,9 @@ private fun ResultDialog(
         stats = emptyList(),
         modifier = modifier.dialogTestTags().testTag("result_dialog"),
         message =
-            if (state.isDaily && !state.won) {
+            if (hidden) {
+                stringResource(R.string.try_again_with_one_more_guess)
+            } else if (state.isDaily && !state.won) {
                 stringResource(R.string.try_the_word_again_or_share)
             } else if (state.isDaily) {
                 stringResource(R.string.a_new_word_comes_tomorrow_share_your)
@@ -228,8 +234,13 @@ private fun ResultDialog(
         lost = !state.won,
         onDismissRequest = onClose,
     ) {
-        if (state.isDaily && !state.won) {
+        if (state.canRetry) {
             TextButton(onClick = onTryAgain, modifier = Modifier.testTag("result_try_again")) { Text(stringResource(R.string.try_again)) }
+        }
+        if (hidden) {
+            TextButton(onClick = { wordShown = true }, modifier = Modifier.testTag("result_show_word")) {
+                Text(stringResource(R.string.show_the_word))
+            }
         }
         TextButton(onClick = onShare, modifier = Modifier.testTag("result_share")) { Text(stringResource(R.string.share)) }
     }

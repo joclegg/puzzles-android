@@ -3,6 +3,7 @@ package com.joclegg.puzzles.mines.core.data
 import com.joclegg.puzzles.core.data.DailyRecord
 import com.joclegg.puzzles.mines.engine.Board
 import com.joclegg.puzzles.mines.engine.Level
+import com.joclegg.puzzles.mines.engine.Move
 import com.joclegg.puzzles.mines.engine.MoveCodec
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
@@ -51,6 +52,14 @@ class GameRepository(
                 startedAt = now(),
                 finishedAt = null,
             )
+        return game.copy(id = dao.insert(game.toEntity(now())))
+    }
+
+    suspend fun retry(
+        from: SavedGame,
+        moves: List<Move>,
+    ): SavedGame {
+        val game = from.copy(id = 0, moves = moves, status = GameStatus.IN_PROGRESS, startedAt = now(), finishedAt = null)
         return game.copy(id = dao.insert(game.toEntity(now())))
     }
 

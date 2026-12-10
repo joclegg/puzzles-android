@@ -42,7 +42,7 @@ data class BoardUi(
 
 fun GameState.toBoardUi(): BoardUi {
     val rows = guesses + listOfNotNull(typing.takeIf { !isOver })
-    return BoardUi(rows.take(MAX_GUESSES), marks, letterMarks)
+    return BoardUi(rows.drop(extraGuesses).take(MAX_GUESSES), marks.drop(extraGuesses), letterMarks)
 }
 
 private val TileShape = RoundedCornerShape(4.dp)

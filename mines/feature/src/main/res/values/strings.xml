@@ -11,6 +11,7 @@
     <string name="more">More</string>
     <string name="new_board">New board</string>
     <string name="try_again">Try again</string>
+    <string name="show_mines">Show mines</string>
     <string name="offer_show_the_mines_in_the_game_menu">Offer Show the mines in the game menu.</string>
     <string name="open_around_a_number">Open around a number</string>
     <string name="restart_this_board">Restart this board</string>

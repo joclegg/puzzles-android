@@ -44,12 +44,15 @@ data class GameState(
     val hardMode: Boolean = false,
     val rejection: Rejection? = null,
     val revealed: Boolean = false,
+    val extraGuesses: Int = 0,
 ) {
+    val guessLimit: Int get() = MAX_GUESSES + extraGuesses
+
     val marks: List<List<Mark>> get() = guesses.map { score(it, answer) }
 
     val isWon: Boolean get() = answer in guesses
 
-    val isLost: Boolean get() = !isWon && (revealed || guesses.size == MAX_GUESSES)
+    val isLost: Boolean get() = !isWon && (revealed || guesses.size >= guessLimit)
 
     val isOver: Boolean get() = isWon || isLost
 

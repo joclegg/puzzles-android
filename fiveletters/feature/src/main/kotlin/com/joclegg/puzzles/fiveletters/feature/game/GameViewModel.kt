@@ -37,6 +37,7 @@ data class GameUiState(
     val showTutorial: Boolean = true,
     val allowReveal: Boolean = true,
     val hint: String? = null,
+    val canRetry: Boolean = false,
 )
 
 class GameViewModel(
@@ -60,13 +61,15 @@ class GameViewModel(
             val loaded = games.get(gameId) ?: return@launch
             wordList = words()
             saved = loaded
+            val extraGuesses = games.lossesBefore(loaded)
             game =
                 GameState(
                     loaded.ref.answer,
                     loaded.guesses,
                     hardMode = loaded.hardMode,
                     revealed =
-                        loaded.status == GameStatus.LOST && loaded.guesses.size < MAX_GUESSES,
+                        loaded.status == GameStatus.LOST && loaded.guesses.size < MAX_GUESSES + extraGuesses,
+                    extraGuesses = extraGuesses,
                 )
             publish()
         }
@@ -126,7 +129,7 @@ class GameViewModel(
 
     suspend fun retryDaily(): Long? {
         val current = saved ?: return null
-        return games.start(current.ref, current.hardMode).id
+        return games.retry(current).id
     }
 
     suspend fun newPractice(): Long {
@@ -160,6 +163,7 @@ class GameViewModel(
                 showTutorial = display.showTutorial,
                 allowReveal = display.allowReveal,
                 hint = hint.takeUnless { current.isOver },
+                canRetry = (ref.isDaily || ref.isDaily2) && current.isLost && !current.revealed,
             )
     }
 }
