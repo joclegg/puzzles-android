@@ -51,6 +51,7 @@ data class GameUiState(
     val repeats: Boolean,
     val pegs: Int,
     val selectedColour: Int? = null,
+    val canRetry: Boolean = false,
 ) {
     val over: Boolean get() = solved || lost || revealed
 }
@@ -87,7 +88,7 @@ class GameViewModel(
         viewModelScope.launch {
             val loaded = games.get(gameId) ?: return@launch
             saved = loaded
-            game = GameState.replay(loaded.ref.puzzle, loaded.progress)
+            game = GameState.replay(loaded.ref.puzzle, loaded.progress, games.lossesBefore(loaded))
             hints = loaded.hints
             revealed = loaded.status == GameStatus.REVEALED
             session.restore(loaded.elapsedMs)
@@ -181,9 +182,9 @@ class GameViewModel(
     }
 
     suspend fun retryDaily(): Long? {
-        val ref = saved?.ref ?: return null
-        val date = dailyDateOf(ref.id) ?: return null
-        return games.start { PuzzleRef.daily(date, ref.level) }.id
+        val current = saved ?: return null
+        dailyDateOf(current.ref.id) ?: return null
+        return games.retry(current).id
     }
 
     suspend fun newPuzzle(): Long {
@@ -284,6 +285,7 @@ class GameViewModel(
                 repeats = ref.puzzle.repeats,
                 pegs = ref.puzzle.pegs,
                 selectedColour = selectedColour,
+                canRetry = current.isLost && dailyDateOf(ref.id) != null,
             )
         }
     }

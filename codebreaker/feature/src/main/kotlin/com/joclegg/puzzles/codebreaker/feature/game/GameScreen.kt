@@ -196,7 +196,7 @@ fun GameScreen(
             }
         }
         if (state.lost || state.revealed) {
-            Answer(state, onNewPuzzle, onTryAgain.takeIf { state.lost && state.dailyDate != null }, onHome)
+            Answer(state, onNewPuzzle, onTryAgain.takeIf { state.canRetry }, onHome)
         }
         Spacer(Modifier.height(24.dp))
     }
@@ -231,6 +231,8 @@ private fun Answer(
     onHome: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    var codeShown by remember { mutableStateOf(false) }
+    val hidden = state.canRetry && !codeShown
     OutlinedCard(modifier.padding(16.dp).testTag("answer")) {
         Column(
             Modifier.padding(16.dp),
@@ -245,8 +247,14 @@ private fun Answer(
                 },
                 style = MaterialTheme.typography.titleMedium,
             )
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                state.code.forEach { Peg(it, state.showNumbers) }
+            if (hidden) {
+                TextButton(onClick = { codeShown = true }, modifier = Modifier.testTag("answer_show_code")) {
+                    Text(stringResource(R.string.show_the_code))
+                }
+            } else {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    state.code.forEach { Peg(it, state.showNumbers) }
+                }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 onTryAgain?.let {

@@ -96,6 +96,13 @@ data class GameState(
 
     fun restart(): GameState = GameState(board)
 
+    fun retry(): GameState {
+        if (!isLost) {
+            return this
+        }
+        return replay(board, moves.dropLast(1))
+    }
+
     fun withHint(): GameState {
         if (isOver) {
             return this

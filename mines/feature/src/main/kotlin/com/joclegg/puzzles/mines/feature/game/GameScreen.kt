@@ -80,6 +80,7 @@ fun GameRoute(
             onRevealSolution = viewModel::onRevealSolution,
             onNewPuzzle = { scope.launch { onOpenGame(viewModel.newPuzzle()) } },
             onTryAgain = { scope.launch { viewModel.retryDaily()?.let(onOpenGame) } },
+            onShowMines = viewModel::onShowMines,
             onSettings = onSettings,
             onHome = onHome,
             modifier = modifier,
@@ -100,6 +101,7 @@ fun GameScreen(
     onRevealSolution: () -> Unit,
     onNewPuzzle: () -> Unit,
     onTryAgain: () -> Unit,
+    onShowMines: () -> Unit,
     onSettings: () -> Unit,
     onHome: () -> Unit,
     modifier: Modifier = Modifier,
@@ -224,7 +226,7 @@ fun GameScreen(
             Spacer(Modifier.height(8.dp))
         }
         if (state.lost) {
-            Lost(onNewPuzzle, onTryAgain.takeIf { state.dailyDate != null }, onHome)
+            Lost(onNewPuzzle, onTryAgain.takeIf { state.canRetry }, onShowMines.takeIf { state.minesHidden }, onHome)
         }
         MinesBoard(
             state.board,
@@ -270,10 +272,16 @@ fun GameScreen(
 private fun Lost(
     onNewPuzzle: () -> Unit,
     onTryAgain: (() -> Unit)?,
+    onShowMines: (() -> Unit)?,
     onHome: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     OutlinedCard(modifier.padding(horizontal = 16.dp, vertical = 8.dp).testTag("lost")) {
+        onShowMines?.let {
+            TextButton(onClick = it, modifier = Modifier.padding(horizontal = 8.dp).testTag("lost_show_mines")) {
+                Text(stringResource(R.string.show_mines))
+            }
+        }
         Row(
             Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,

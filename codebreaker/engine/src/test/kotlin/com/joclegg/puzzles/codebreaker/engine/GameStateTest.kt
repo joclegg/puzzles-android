@@ -89,6 +89,19 @@ class GameStateTest {
     }
 
     @Test
+    fun `given an extra guess when the usual guesses miss then one more guess can solve it`() {
+        // Arrange
+        val missed = (1..MAX_GUESSES).fold(GameState(puzzle, extraGuesses = 1)) { state, _ -> state.guess(5, 5, 5, 5) }
+
+        // Act
+        val after = missed.guess(*puzzle.code.toIntArray())
+
+        // Assert
+        assertEquals(false, missed.isLost)
+        assertEquals(true, after.isSolved)
+    }
+
+    @Test
     fun `given a hint when shown then the first wrong peg is revealed and kept`() {
         // Act
         val state = GameState(puzzle).placePeg(0).withHint()

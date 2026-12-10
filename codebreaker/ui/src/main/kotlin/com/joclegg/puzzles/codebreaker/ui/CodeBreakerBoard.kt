@@ -44,6 +44,7 @@ data class BoardUi(
     val revealed: Set<Int>,
     val over: Boolean,
     val selectedSlot: Int? = null,
+    val rows: Int = MAX_GUESSES,
 )
 
 fun GameState.toBoardUi(
@@ -56,6 +57,7 @@ fun GameState.toBoardUi(
     revealed = revealed.toSet(),
     over = over,
     selectedSlot = selectedSlot,
+    rows = guessLimit,
 )
 
 @Composable
@@ -76,7 +78,7 @@ fun CodeBreakerBoard(
         modifier.background(colors.board, RoundedCornerShape(12.dp)).padding(10.dp),
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
-        for (row in 0 until MAX_GUESSES) {
+        for (row in 0 until board.rows) {
             val guess = board.guesses.getOrNull(row)
             val current = !board.over && row == board.guesses.size
             Row(

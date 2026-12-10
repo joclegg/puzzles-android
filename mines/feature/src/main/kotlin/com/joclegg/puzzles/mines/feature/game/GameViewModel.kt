@@ -49,6 +49,8 @@ data class GameUiState(
     val showTutorial: Boolean = true,
     val allowReveal: Boolean = true,
     val revealed: Boolean = false,
+    val canRetry: Boolean = false,
+    val minesHidden: Boolean = false,
 ) {
     val over: Boolean get() = solved || lost || revealed
 }
@@ -77,6 +79,7 @@ class GameViewModel(
     private var resultSaved = false
     private var display = Settings()
     private var revealed = false
+    private var minesShown = false
 
     private val _uiState = MutableStateFlow<GameUiState?>(null)
     val uiState: StateFlow<GameUiState?> = _uiState.asStateFlow()
@@ -159,9 +162,15 @@ class GameViewModel(
     }
 
     suspend fun retryDaily(): Long? {
-        val ref = saved?.ref ?: return null
-        val date = dailyDateOf(ref.id) ?: return null
-        return games.start { PuzzleRef.daily(date, ref.level) }.id
+        val current = game ?: return null
+        val from = snapshot() ?: return null
+        dailyDateOf(from.ref.id) ?: return null
+        return games.retry(from, current.retry().moves).id
+    }
+
+    fun onShowMines() {
+        minesShown = true
+        publish()
     }
 
     suspend fun newPuzzle(): Long {
@@ -234,6 +243,7 @@ class GameViewModel(
     private fun publish() {
         val current = game ?: return
         val ref = saved?.ref ?: return
+        val canRetry = current.isLost && dailyDateOf(ref.id) != null
         _uiState.update {
             GameUiState(
                 dailyDate = dailyDateOf(ref.id),
@@ -244,7 +254,7 @@ class GameViewModel(
                 title = ref.title(),
                 levelLabel = ref.level.label(),
                 canZoom = ref.level != Level.EASY,
-                board = current.toBoardUi(showMines = current.isOver || revealed),
+                board = current.toBoardUi(showMines = (current.isOver && (!canRetry || minesShown)) || revealed),
                 focusCell = current.moves.lastOrNull()?.cell ?: current.board.start,
                 flagsLeft = current.flagsLeft,
                 elapsedMs = session.elapsedMs(),
@@ -256,6 +266,8 @@ class GameViewModel(
                 canUndo = current.moves.isNotEmpty() && !current.isOver && !revealed,
                 solved = current.isSolved,
                 lost = current.isLost,
+                canRetry = canRetry,
+                minesHidden = canRetry && !minesShown,
                 newBest = newBest,
                 resultSaved = resultSaved,
             )

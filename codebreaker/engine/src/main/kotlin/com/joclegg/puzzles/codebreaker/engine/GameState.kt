@@ -40,16 +40,19 @@ data class GameState(
     val guesses: List<List<Int>> = emptyList(),
     val revealed: List<Int> = emptyList(),
     val draft: List<Int?> = List(puzzle.pegs) { null },
+    val extraGuesses: Int = 0,
 ) {
+    val guessLimit: Int get() = MAX_GUESSES + extraGuesses
+
     val progress: Progress get() = Progress(guesses, revealed)
 
     val isSolved: Boolean get() = guesses.lastOrNull() == puzzle.code
 
-    val isLost: Boolean get() = !isSolved && guesses.size >= MAX_GUESSES
+    val isLost: Boolean get() = !isSolved && guesses.size >= guessLimit
 
     val isOver: Boolean get() = isSolved || isLost
 
-    val guessesLeft: Int get() = MAX_GUESSES - guesses.size
+    val guessesLeft: Int get() = guessLimit - guesses.size
 
     fun shareText(
         title: String,
@@ -106,7 +109,7 @@ data class GameState(
         return copy(revealed = revealed + slot).withRevealed()
     }
 
-    fun restart(): GameState = GameState(puzzle)
+    fun restart(): GameState = GameState(puzzle, extraGuesses = extraGuesses)
 
     private fun withRevealed(): GameState =
         copy(
@@ -124,6 +127,7 @@ data class GameState(
         fun replay(
             puzzle: Puzzle,
             progress: Progress,
-        ): GameState = GameState(puzzle, progress.guesses, progress.revealed).withRevealed()
+            extraGuesses: Int = 0,
+        ): GameState = GameState(puzzle, progress.guesses, progress.revealed, extraGuesses = extraGuesses).withRevealed()
     }
 }

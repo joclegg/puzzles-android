@@ -193,7 +193,7 @@ private fun CellView(
             opened && number > 0 -> "$number"
             opened -> "open"
             flagged -> "flagged"
-            board.showMines && mine -> "mine"
+            (board.showMines || cell == board.exploded) && mine -> "mine"
             else -> "hidden"
         }
     val background =
@@ -229,7 +229,7 @@ private fun CellView(
                 Icon(MinesIcons.Flag, null, tint = colors.flag, modifier = Modifier.size(size * ICON_FRACTION))
             }
 
-            !opened && board.showMines && mine -> {
+            !opened && (board.showMines || cell == board.exploded) && mine -> {
                 Text("●", color = colors.mine, fontSize = fontSize)
             }
         }

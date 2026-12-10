@@ -62,6 +62,12 @@ interface GameDao {
         }
     }
 
+    @Query("SELECT COUNT(*) FROM games WHERE wordId = :puzzleId AND status = 'LOST' AND id != :excludeId")
+    suspend fun lossesExcluding(
+        puzzleId: String,
+        excludeId: Long,
+    ): Int
+
     @Query("SELECT * FROM games WHERE id = :id")
     suspend fun get(id: Long): GameEntity?
 

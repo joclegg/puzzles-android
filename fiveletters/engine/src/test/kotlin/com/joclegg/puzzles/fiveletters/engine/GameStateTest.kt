@@ -79,6 +79,18 @@ class GameStateTest {
     }
 
     @Test
+    fun `given an extra guess when six guesses miss then the seventh can win`() {
+        // Arrange
+        val missed = (1..6).fold(GameState("CRANE", extraGuesses = 1)) { state, _ -> state.enter("adieu") }
+
+        // Act
+        val after = missed.enter("crane")
+
+        // Assert
+        assertEquals(false to true, missed.isLost to after.isWon)
+    }
+
+    @Test
     fun `given a won game when it is shared then the grid shows colours and no letters`() {
         // Arrange
         val game = GameState("CRANE").enter("trace").enter("crane")
