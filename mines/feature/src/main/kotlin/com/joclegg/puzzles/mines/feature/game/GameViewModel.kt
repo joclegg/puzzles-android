@@ -161,10 +161,9 @@ class GameViewModel(
         publish()
     }
 
-    suspend fun retryDaily(): Long? {
+    suspend fun retry(): Long? {
         val current = game ?: return null
         val from = snapshot() ?: return null
-        dailyDateOf(from.ref.id) ?: return null
         return games.retry(from, current.retry().moves).id
     }
 
@@ -243,7 +242,7 @@ class GameViewModel(
     private fun publish() {
         val current = game ?: return
         val ref = saved?.ref ?: return
-        val canRetry = current.isLost && dailyDateOf(ref.id) != null
+        val canRetry = current.isLost
         _uiState.update {
             GameUiState(
                 dailyDate = dailyDateOf(ref.id),

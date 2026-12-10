@@ -127,7 +127,7 @@ class GameViewModel(
         publish()
     }
 
-    suspend fun retryDaily(): Long? {
+    suspend fun retry(): Long? {
         val current = saved ?: return null
         return games.retry(current).id
     }
@@ -163,7 +163,7 @@ class GameViewModel(
                 showTutorial = display.showTutorial,
                 allowReveal = display.allowReveal,
                 hint = hint.takeUnless { current.isOver },
-                canRetry = (ref.isDaily || ref.isDaily2) && current.isLost && !current.revealed,
+                canRetry = current.isLost && !current.revealed,
             )
     }
 }

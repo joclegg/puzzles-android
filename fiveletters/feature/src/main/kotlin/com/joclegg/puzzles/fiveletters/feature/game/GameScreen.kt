@@ -76,7 +76,7 @@ fun GameRoute(
                 context.startActivity(Intent.createChooser(send, null))
             },
             onNewPractice = { scope.launch { onOpenGame(viewModel.newPractice()) } },
-            onTryAgain = { scope.launch { viewModel.retryDaily()?.let(onOpenGame) } },
+            onTryAgain = { scope.launch { viewModel.retry()?.let(onOpenGame) } },
             onSettings = onSettings,
             onHome = onHome,
             modifier = modifier,
