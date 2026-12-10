@@ -181,9 +181,8 @@ class GameViewModel(
         publish()
     }
 
-    suspend fun retryDaily(): Long? {
+    suspend fun retry(): Long? {
         val current = saved ?: return null
-        dailyDateOf(current.ref.id) ?: return null
         return games.retry(current).id
     }
 
@@ -285,7 +284,7 @@ class GameViewModel(
                 repeats = ref.puzzle.repeats,
                 pegs = ref.puzzle.pegs,
                 selectedColour = selectedColour,
-                canRetry = current.isLost && dailyDateOf(ref.id) != null,
+                canRetry = current.isLost,
             )
         }
     }

@@ -77,7 +77,7 @@ fun GameRoute(
             onRestart = viewModel::onRestart,
             onRevealSolution = viewModel::onRevealSolution,
             onNewPuzzle = { scope.launch { onOpenGame(viewModel.newPuzzle()) } },
-            onTryAgain = { scope.launch { viewModel.retryDaily()?.let(onOpenGame) } },
+            onTryAgain = { scope.launch { viewModel.retry()?.let(onOpenGame) } },
             onSettings = onSettings,
             onHome = onHome,
             modifier = modifier,
