@@ -26,6 +26,7 @@ data class PuzzleRef(
     companion object {
         const val DAILY_PREFIX = "daily_"
         private const val DAILY_SEED_SPREAD = 7_919L
+        private val COMPLETABLE_FILL_FROM: LocalDate = LocalDate.of(2026, 12, 12)
 
         fun random(
             seed: Long,
@@ -40,7 +41,14 @@ data class PuzzleRef(
         fun daily(
             date: LocalDate,
             size: Int,
-        ) = PuzzleRef(dailyId(date, size), Generator.generate(size, date.toEpochDay() * DAILY_SEED_SPREAD + size))
+        ) = PuzzleRef(
+            dailyId(date, size),
+            Generator.generate(
+                size,
+                date.toEpochDay() * DAILY_SEED_SPREAD + size,
+                legacy = date.isBefore(COMPLETABLE_FILL_FROM),
+            ),
+        )
     }
 }
 
