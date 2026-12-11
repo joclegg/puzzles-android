@@ -24,9 +24,10 @@ object Generator {
     fun generate(
         size: Int,
         seed: Long,
+        legacy: Boolean = false,
     ): Puzzle {
         val random = Random(seed)
-        val solution = fill(Grid.empty(size), 0, random) ?: error("No $size x $size grid could be filled")
+        val solution = fill(Grid.empty(size), 0, random, legacy) ?: error("No $size x $size grid could be filled")
         var givens = solution
         for (cell in solution.tiles.indices.shuffled(random)) {
             val without = givens.with(cell, Tile.EMPTY)
@@ -41,6 +42,7 @@ object Generator {
         grid: Grid,
         cell: Int,
         random: Random,
+        legacy: Boolean,
     ): Grid? {
         if (cell == grid.tiles.size) {
             return grid
@@ -48,8 +50,8 @@ object Generator {
         val options = listOf(Tile.RED, Tile.BLUE).shuffled(random)
         for (tile in options) {
             val next = grid.with(cell, tile)
-            if (fits(next, cell)) {
-                fill(next, cell + 1, random)?.let { return it }
+            if (fits(next, cell, legacy)) {
+                fill(next, cell + 1, random, legacy)?.let { return it }
             }
         }
         return null
@@ -58,6 +60,7 @@ object Generator {
     private fun fits(
         grid: Grid,
         cell: Int,
+        legacy: Boolean,
     ): Boolean {
         val row = Line(true, cell / grid.size)
         val column = Line(false, cell % grid.size)
@@ -72,7 +75,76 @@ object Generator {
             val unique =
                 Tile.EMPTY in tiles ||
                     grid.lines.none { it != line && it.isRow == line.isRow && grid.tilesOf(it) == tiles }
-            noThree && balanced && unique
+            noThree && balanced && unique && (legacy || canComplete(tiles, grid.size))
+        }
+    }
+
+    private fun canComplete(
+        tiles: List<Tile>,
+        size: Int,
+    ): Boolean {
+        val filled = tiles.indexOf(Tile.EMPTY)
+        if (filled == -1) {
+            return true
+        }
+        val prefix = tiles.subList(0, filled)
+        val last = prefix.lastOrNull()
+        val streak =
+            if (last == null) {
+                0
+            } else if (prefix.size >= 2 && prefix[prefix.size - 2] == last) {
+                2
+            } else {
+                1
+            }
+        return arrangeable(
+            reds = size / 2 - prefix.count { it == Tile.RED },
+            blues = size / 2 - prefix.count { it == Tile.BLUE },
+            last = last,
+            streak = streak,
+        )
+    }
+
+    private fun arrangeable(
+        reds: Int,
+        blues: Int,
+        last: Tile?,
+        streak: Int,
+    ): Boolean {
+        if (reds == 0 && blues == 0) {
+            return true
+        }
+        return listOf(Tile.RED, Tile.BLUE).any { tile ->
+            val left =
+                if (tile == Tile.RED) {
+                    reds
+                } else {
+                    blues
+                }
+            val run =
+                if (tile == last) {
+                    streak + 1
+                } else {
+                    1
+                }
+            left > 0 &&
+                run < Grid.RUN &&
+                arrangeable(
+                    reds =
+                        if (tile == Tile.RED) {
+                            reds - 1
+                        } else {
+                            reds
+                        },
+                    blues =
+                        if (tile == Tile.BLUE) {
+                            blues - 1
+                        } else {
+                            blues
+                        },
+                    last = tile,
+                    streak = run,
+                )
         }
     }
 }
