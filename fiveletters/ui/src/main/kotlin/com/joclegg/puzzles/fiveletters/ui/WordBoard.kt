@@ -24,6 +24,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -38,11 +39,24 @@ data class BoardUi(
     val rows: List<String>,
     val marks: List<List<Mark>>,
     val letterMarks: Map<Char, Mark>,
+    val draftRow: Int? = null,
+    val draft: List<Char?> = emptyList(),
+    val selectedSlot: Int? = null,
+    val selectedLetter: Char? = null,
 )
 
-fun GameState.toBoardUi(): BoardUi {
-    val rows = guesses + listOfNotNull(typing.takeIf { !isOver })
-    return BoardUi(rows.drop(extraGuesses).take(MAX_GUESSES), marks.drop(extraGuesses), letterMarks)
+fun GameState.toBoardUi(
+    selectedSlot: Int? = null,
+    selectedLetter: Char? = null,
+): BoardUi {
+    val rows = guesses.drop(extraGuesses).take(MAX_GUESSES)
+    val draftRow =
+        if (isOver || rows.size >= MAX_GUESSES) {
+            null
+        } else {
+            rows.size
+        }
+    return BoardUi(rows, marks.drop(extraGuesses), letterMarks, draftRow, draft, selectedSlot, selectedLetter)
 }
 
 private val TileShape = RoundedCornerShape(4.dp)
@@ -51,17 +65,26 @@ private val TileShape = RoundedCornerShape(4.dp)
 fun WordBoard(
     board: BoardUi,
     modifier: Modifier = Modifier,
+    onSlotClick: (Int) -> Unit = {},
 ) {
     val colors = LocalFiveLettersColors.current
     Column(modifier.aspectRatio(WORD_LENGTH.toFloat() / MAX_GUESSES), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         for (row in 0 until MAX_GUESSES) {
             Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 for (col in 0 until WORD_LENGTH) {
-                    val letter = board.rows.getOrNull(row)?.getOrNull(col)
+                    val editable = row == board.draftRow
+                    val letter =
+                        if (editable) {
+                            board.draft.getOrNull(col)
+                        } else {
+                            board.rows.getOrNull(row)?.getOrNull(col)
+                        }
                     val mark = board.marks.getOrNull(row)?.getOrNull(col)
+                    val chosen = editable && col == board.selectedSlot
                     val tileModifier =
                         when {
                             mark != null -> Modifier.background(mark.colour(colors), TileShape)
+                            chosen -> Modifier.border(3.dp, colors.text, TileShape)
                             letter != null -> Modifier.border(2.dp, colors.typedBorder, TileShape)
                             else -> Modifier.border(2.dp, colors.emptyBorder, TileShape)
                         }
@@ -71,10 +94,19 @@ fun WordBoard(
                             .fillMaxHeight()
                             .clip(TileShape)
                             .then(tileModifier)
-                            .testTag(letterTag(row, col))
+                            .then(
+                                if (editable) {
+                                    Modifier.clickable { onSlotClick(col) }
+                                } else {
+                                    Modifier
+                                },
+                            ).testTag(letterTag(row, col))
                             .semantics {
                                 if (mark != null) {
                                     letterMark = mark
+                                }
+                                if (editable) {
+                                    selected = chosen
                                 }
                             },
                         contentAlignment = Alignment.Center,
@@ -108,6 +140,7 @@ fun Keyboard(
     onEnterClick: () -> Unit,
     onDeleteClick: () -> Unit,
     modifier: Modifier = Modifier,
+    selectedLetter: Char? = null,
 ) {
     val colors = LocalFiveLettersColors.current
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -140,7 +173,16 @@ fun Keyboard(
                             colors.keyText
                         },
                         { onLetterClick(letter) },
-                        Modifier.weight(1f).testTag(keyTag(letter)),
+                        Modifier
+                            .weight(1f)
+                            .testTag(keyTag(letter))
+                            .then(
+                                if (letter == selectedLetter) {
+                                    Modifier.border(3.dp, colors.text, RoundedCornerShape(6.dp))
+                                } else {
+                                    Modifier
+                                },
+                            ).semantics { selected = letter == selectedLetter },
                     )
                 }
                 if (index == KeyRows.lastIndex) {

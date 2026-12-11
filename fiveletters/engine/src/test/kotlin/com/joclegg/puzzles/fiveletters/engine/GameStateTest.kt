@@ -17,7 +17,7 @@ class GameStateTest {
         val after = GameState("CRANE").enter("adieu")
 
         // Assert
-        assertEquals(listOf("ADIEU") to "", after.guesses to after.typing)
+        assertEquals(listOf("ADIEU") to "", after.guesses to after.draftWord)
     }
 
     @ParameterizedTest
@@ -30,7 +30,7 @@ class GameStateTest {
         val after = GameState("CRANE").enter(word)
 
         // Assert
-        assertEquals(Triple(emptyList<String>(), word.uppercase(), rejection), Triple(after.guesses, after.typing, after.rejection))
+        assertEquals(Triple(emptyList<String>(), word.uppercase(), rejection), Triple(after.guesses, after.draftWord, after.rejection))
     }
 
     @Test
@@ -58,6 +58,60 @@ class GameStateTest {
     }
 
     @Test
+    fun `given a chosen slot when a letter is typed then it goes there and the next fills the first gap`() {
+        // Act
+        val after = GameState("CRANE").type('e', slot = 4).type('c')
+
+        // Assert
+        assertEquals(listOf('C', null, null, null, 'E'), after.draft)
+    }
+
+    @Test
+    fun `given a filled slot when a letter is typed into it then nothing changes`() {
+        // Arrange
+        val game = GameState("CRANE").type('c')
+
+        // Act
+        val after = game.type('x', slot = 0)
+
+        // Assert
+        assertEquals(game, after)
+    }
+
+    @Test
+    fun `given a full row when one slot is cleared then the rest stay`() {
+        // Arrange
+        val game = "crane".fold(GameState("CRANE")) { state, letter -> state.type(letter) }
+
+        // Act
+        val after = game.clear(1)
+
+        // Assert
+        assertEquals(listOf('C', null, 'A', 'N', 'E'), after.draft)
+    }
+
+    @Test
+    fun `given a gap when delete is pressed then the last letter goes`() {
+        // Arrange
+        val game = GameState("CRANE").type('c').type('e', slot = 4)
+
+        // Act
+        val after = game.delete()
+
+        // Assert
+        assertEquals(listOf('C', null, null, null, null), after.draft)
+    }
+
+    @Test
+    fun `given a row with a gap when it is submitted then it is too short`() {
+        // Act
+        val after = GameState("CRANE").type('e', slot = 4).submit(words)
+
+        // Assert
+        assertEquals(Rejection.TOO_SHORT, after.rejection)
+    }
+
+    @Test
     fun `given the answer when it is guessed then the game is won and further typing does nothing`() {
         // Arrange
         val game = GameState("CRANE").enter("adieu").enter("crane")
@@ -66,7 +120,7 @@ class GameStateTest {
         val after = game.type('a')
 
         // Assert
-        assertEquals(true to "", after.isWon to after.typing)
+        assertEquals(true to "", after.isWon to after.draftWord)
     }
 
     @Test
