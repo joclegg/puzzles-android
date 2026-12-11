@@ -55,7 +55,10 @@ class GeneratorTest {
         val puzzle = Generator.generate(12, LocalDate.of(2026, 12, 12).toEpochDay() * 7_919L + 12)
 
         // Assert
-        assertEquals("12;.BB..BB.....RB.....R.R.......B...R...B..R...............R.B....R.B.....R..R.B...B.B..B...R.....R.....R.R.....BB.......BB..............R....RR.B.;RBBRRBBRBBRRRBRBRRBRBRBBBRBRBBRBRRBRRBRBRBRRBBRBRRBBRRBBRRBBBRBRBBRBRBRRRBRRBBRRBRBBBBRBRRBBRBRRBRBRBRBRBBRRRBBRRBRBRRBBBRRBBRRBBRRBBRRBBRBRRBBR", puzzle.encode())
+        assertEquals(
+            "12;.BB..BB.....RB.....R.R.......B...R...B..R...............R.B....R.B.....R..R.B...B.B..B...R.....R.....R.R.....BB.......BB..............R....RR.B.;RBBRRBBRBBRRRBRBRRBRBRBBBRBRBBRBRRBRRBRBRBRRBBRBRRBBRRBBRRBBBRBRBBRBRBRRRBRRBBRRBRBBBBRBRRBBRBRRBRBRBRBRBBRRRBBRRBRBRRBBBRRBBRRBBRRBBRRBBRBRRBBR",
+            puzzle.encode(),
+        )
     }
 
     @Test
@@ -72,18 +75,24 @@ class GeneratorTest {
             mapOf(
                 4 to "4;B.........BB.R.B;BBRRRBBRRRBBBRRB",
                 6 to "6;B...RRB.R......R....B..R....BB......;BBRBRRBBRRBRRRBRBBBRBBRRRBRRBBRRBBRB",
-                8 to "8;...RR....R..B.RRB.....R..............B...R....R......BB.R.R.....;RBBRRBBRBRBRBBRRBRRBBRRBRBRBRRBBBRBRRBBRBRBRBRRBRBRBRBBRRBRBBRRB",
-                10 to "10;..........RR....B..B...B....R.B...B.R....R.R..B........R.......B.R..RR..R.R....R..R.....R.........R.;RBBRBBRRBRRRBRBRBRBBBBRBRBRBRRBRRBBRRBBRRRBRRBBRBBBBRRBRRBRBBRBBRRBBRRRBRBRBBRBRRBRRBBRBRBBRBBRRBRRB",
-                12 to "12;..........R.R...R.R.......B.R..B......R....RR.R.....B......B.....R.....BBB........B.B..R.B.B.....B..BB....R..B......B.........R..R....R.B..BB.R.;BBRRBRBRRBRBRRBRRBRBBRBBRRBBRRBBRBBRBBRBBRBRRBRRRRBRBBRRBRBBRRBBRRBBRBRBBBRBRRBRBRBRBRBRBBRBRRBRRBRRBBRRBBRBBBRBRRBRBBRRBRBBRBRBRRBRRBRRBBRBBRRB",
+                8 to
+                    "8;...RR....R..B.RRB.....R..............B...R....R......BB.R.R.....;RBBRRBBRBRBRBBRRBRRBBRRBRBRBRRBBBRBRRBBRBRBRBRRBRBRBRBBRRBRBBRRB",
+                10 to
+                    "10;..........RR....B..B...B....R.B...B.R....R.R..B........R.......B.R..RR..R.R....R..R.....R.........R.;RBBRBBRRBRRRBRBRBRBBBBRBRBRBRRBRRBBRRBBRRRBRRBBRBBBBRRBRRBRBBRBBRRBBRRRBRBRBBRBRRBRRBBRBRBBRBBRRBRRB",
+                12 to
+                    "12;..........R.R...R.R.......B.R..B......R....RR.R.....B......B.....R.....BBB........B.B..R.B.B.....B..BB....R..B......B.........R..R....R.B..BB.R.;BBRRBRBRRBRBRRBRRBRBBRBBRRBBRRBBRBBRBBRBBRBRRBRRRRBRBBRRBRBBRRBBRRBBRBRBBBRBRRBRBRBRBRBRBBRBRRBRRBRRBBRRBBRBBBRBRRBRBBRRBRBBRBRBRRBRRBRRBBRBBRRB",
             )
 
         val EXPECTED_LEGACY =
             mapOf(
                 4 to "4;B.........BB.R.B;BBRRRBBRRRBBBRRB",
                 6 to "6;B...RRB.R......R....B..R....BB......;BBRBRRBBRRBRRRBRBBBRBBRRRBRRBBRRBBRB",
-                8 to "8;....R..RBR......B..B..R....BR..........BR.B.R.......R.R...R...B.;RBBRRBBRBRBRBBRRBRRBBRRBRBRBRBBRBRBRBRRBRRBBRRBBBBRBRBRRRBRRBRBB",
-                10 to "10;.BB....R.R...R......BB....RR......B.......R.B...R.B.....R.R....RR.R...R..R...R.R.B.......R....R.....;RBBRBBRRBRRRBRBRBBRBBBRBRBRRBRRRBRBRBRBBRBRBBRBBRRBRRBRBRBRBBRBRRBRRBBRBBRBRBRBRBBRBRBRBRRBRRBRRBBRB",
-                12 to "12;...........B...RR..B..B.........RB.R....B..RR..R..B.B.....B......R......B........B..B.R....B.B.B....R...........R...B.R..BB..B......R.BB.B.B.R.R;BBRRBRBRRBRBRRBRRBRBBRBBBRRBRRBBRBBRBBRBBRBRRBRRRRBRBBRRBRBBRRBBRRBBRRBBBBRRBBRRBBRRBBRRBRRBRBRBRRBBRBBRBRBRBBRBRRBRBRRBRBBRBBRBRBRRRRBBRBRBBRBR",
+                8 to
+                    "8;....R..RBR......B..B..R....BR..........BR.B.R.......R.R...R...B.;RBBRRBBRBRBRBBRRBRRBBRRBRBRBRBBRBRBRBRRBRRBBRRBBBBRBRBRRRBRRBRBB",
+                10 to
+                    "10;.BB....R.R...R......BB....RR......B.......R.B...R.B.....R.R....RR.R...R..R...R.R.B.......R....R.....;RBBRBBRRBRRRBRBRBBRBBBRBRBRRBRRRBRBRBRBBRBRBBRBBRRBRRBRBRBRBBRBRRBRRBBRBBRBRBRBRBBRBRBRBRRBRRBRRBBRB",
+                12 to
+                    "12;...........B...RR..B..B.........RB.R....B..RR..R..B.B.....B......R......B........B..B.R....B.B.B....R...........R...B.R..BB..B......R.BB.B.B.R.R;BBRRBRBRRBRBRRBRRBRBBRBBBRRBRRBBRBBRBBRBBRBRRBRRRRBRBBRRBRBBRRBBRRBBRRBBBBRRBBRRBBRRBBRRBRRBRBRBRRBBRBBRBRBRBBRBRRBRBRRBRBBRBBRBRBRRRRBBRBRBBRBR",
             )
     }
 }
