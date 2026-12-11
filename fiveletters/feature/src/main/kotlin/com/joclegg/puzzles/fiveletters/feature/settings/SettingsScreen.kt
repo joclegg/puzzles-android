@@ -10,6 +10,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -67,6 +70,36 @@ fun SettingsScreen(
                     onToggle,
                     stringResource(R.string.high_contrast_colours),
                     detail = stringResource(R.string.orange_and_blue_instead_of_green_and),
+                )
+                Text(stringResource(R.string.entering_letters), style = MaterialTheme.typography.titleMedium)
+                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+                    SegmentedButton(
+                        selected = !settings.letterFirst,
+                        onClick = { onToggle(Toggle.LETTER_FIRST, false) },
+                        shape = SegmentedButtonDefaults.itemShape(0, 2),
+                        modifier = Modifier.testTag("setting_fill_from_left"),
+                        icon = {},
+                    ) {
+                        Text(stringResource(R.string.fill_from_left))
+                    }
+                    SegmentedButton(
+                        selected = settings.letterFirst,
+                        onClick = { onToggle(Toggle.LETTER_FIRST, true) },
+                        shape = SegmentedButtonDefaults.itemShape(1, 2),
+                        modifier = Modifier.testTag("setting_letter_first"),
+                        icon = {},
+                    ) {
+                        Text(stringResource(R.string.letter_first))
+                    }
+                }
+                Text(
+                    if (settings.letterFirst) {
+                        stringResource(R.string.letter_first_detail)
+                    } else {
+                        stringResource(R.string.fill_from_left_detail)
+                    },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 ToggleRow(
                     settings,

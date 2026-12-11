@@ -52,6 +52,8 @@ class GameViewModel(
     private var wordList: Words? = null
     private var display = Settings()
     private var hint: String? = null
+    private var selectedSlot: Int? = null
+    private var selectedLetter: Char? = null
 
     private val _uiState = MutableStateFlow<GameUiState?>(null)
     val uiState: StateFlow<GameUiState?> = _uiState.asStateFlow()
@@ -75,6 +77,9 @@ class GameViewModel(
         }
         viewModelScope.launch {
             settings.settings.collect {
+                if (display.letterFirst != it.letterFirst) {
+                    selectedLetter = null
+                }
                 display = it
                 publish()
             }
@@ -102,7 +107,49 @@ class GameViewModel(
         publish()
     }
 
-    fun onLetterClick(letter: Char) = change { it.type(letter) }
+    fun onLetterClick(letter: Char) {
+        if (display.letterFirst && selectedSlot == null) {
+            selectedLetter =
+                if (selectedLetter == letter) {
+                    null
+                } else {
+                    letter
+                }
+            publish()
+            return
+        }
+        val slot = selectedSlot
+        selectedSlot = null
+        change { it.type(letter, slot) }
+    }
+
+    fun onSlotClick(slot: Int) {
+        val current = game ?: return
+        if (current.isOver) {
+            return
+        }
+        val letter = selectedLetter
+        when {
+            current.draft[slot] != null -> {
+                selectedSlot = null
+                change { it.clear(slot) }
+            }
+
+            letter != null -> {
+                change { it.type(letter, slot) }
+            }
+
+            else -> {
+                selectedSlot =
+                    if (selectedSlot == slot) {
+                        null
+                    } else {
+                        slot
+                    }
+                publish()
+            }
+        }
+    }
 
     fun onDeleteClick() = change { it.delete() }
 
@@ -112,6 +159,7 @@ class GameViewModel(
         val after = before.submit(list)
         game = after
         if (after.guesses != before.guesses) {
+            selectedSlot = null
             val snapshot = saved?.copy(guesses = after.guesses) ?: return
             saved = snapshot
             viewModelScope.launch {
@@ -150,7 +198,7 @@ class GameViewModel(
         _uiState.value =
             GameUiState(
                 title = ref.title(),
-                board = current.toBoardUi(),
+                board = current.toBoardUi(selectedSlot, selectedLetter),
                 message = current.rejection?.message(),
                 hardMode = current.hardMode,
                 won = current.isWon,

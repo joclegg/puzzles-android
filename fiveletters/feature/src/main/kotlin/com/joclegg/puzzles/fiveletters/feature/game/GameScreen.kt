@@ -64,6 +64,7 @@ fun GameRoute(
         GameScreen(
             state = it,
             onLetterClick = viewModel::onLetterClick,
+            onSlotClick = viewModel::onSlotClick,
             onEnterClick = viewModel::onEnterClick,
             onDeleteClick = viewModel::onDeleteClick,
             onHint = viewModel::onHint,
@@ -88,6 +89,7 @@ fun GameRoute(
 fun GameScreen(
     state: GameUiState,
     onLetterClick: (Char) -> Unit,
+    onSlotClick: (Int) -> Unit,
     onEnterClick: () -> Unit,
     onDeleteClick: () -> Unit,
     onHint: () -> Unit,
@@ -150,7 +152,11 @@ fun GameScreen(
         }
         HelpersHint(onSettings)
         Spacer(Modifier.height(12.dp))
-        WordBoard(state.board, Modifier.tourTarget(tour, "board").weight(1f, fill = false).padding(horizontal = 12.dp))
+        WordBoard(
+            state.board,
+            Modifier.tourTarget(tour, "board").weight(1f, fill = false).padding(horizontal = 12.dp),
+            onSlotClick = onSlotClick,
+        )
         Text(
             (state.message ?: state.hint).orEmpty(),
             style = MaterialTheme.typography.titleSmall,
@@ -161,6 +167,7 @@ fun GameScreen(
             onLetterClick = onLetterClick,
             onEnterClick = onEnterClick,
             onDeleteClick = onDeleteClick,
+            selectedLetter = state.board.selectedLetter,
             modifier = Modifier.padding(start = 6.dp, end = 6.dp, bottom = 12.dp).tourTarget(tour, "keyboard"),
         )
     }
@@ -260,7 +267,10 @@ private val TUTORIAL =
             "board",
             "Guess the word in six tries. Green is the right letter in the right place, yellow is in the word but elsewhere, grey is not in it.",
         ),
-        TourStep("keyboard", "Type with these keys, then press Enter. Delete is on the left."),
+        TourStep(
+            "keyboard",
+            "Type with these keys, then press Enter. Delete is on the left. Tap a square in your row to choose where the next letter goes, or tap a letter to remove it.",
+        ),
         TourStep("hint", "Stuck? The bulb tells you one letter and where it goes."),
         TourStep("menu", "Show the word and settings live in this menu."),
     )

@@ -40,7 +40,7 @@ fun score(
 data class GameState(
     val answer: String,
     val guesses: List<String> = emptyList(),
-    val typing: String = "",
+    val draft: List<Char?> = EMPTY_DRAFT,
     val hardMode: Boolean = false,
     val rejection: Rejection? = null,
     val revealed: Boolean = false,
@@ -56,6 +56,8 @@ data class GameState(
 
     val isOver: Boolean get() = isWon || isLost
 
+    val draftWord: String get() = draft.filterNotNull().joinToString("")
+
     val letterMarks: Map<Char, Mark>
         get() =
             guesses
@@ -69,37 +71,50 @@ data class GameState(
         return index to answer[index]
     }
 
-    fun revealWord(): GameState = copy(typing = "", rejection = null, revealed = true)
+    fun revealWord(): GameState = copy(draft = EMPTY_DRAFT, rejection = null, revealed = true)
 
-    fun type(letter: Char): GameState {
-        if (isOver || typing.length == WORD_LENGTH || !letter.isLetter()) {
+    fun type(
+        letter: Char,
+        slot: Int? = null,
+    ): GameState {
+        val target = slot ?: draft.indexOf(null)
+        if (isOver || target !in draft.indices || draft[target] != null || !letter.isLetter()) {
             return this
         }
-        return copy(typing = typing + letter.uppercaseChar(), rejection = null)
+        return copy(draft = draft.toMutableList().also { it[target] = letter.uppercaseChar() }, rejection = null)
+    }
+
+    fun clear(slot: Int): GameState {
+        if (isOver || draft.getOrNull(slot) == null) {
+            return this
+        }
+        return copy(draft = draft.toMutableList().also { it[slot] = null }, rejection = null)
     }
 
     fun delete(): GameState {
-        if (isOver || typing.isEmpty()) {
+        val slot = draft.indexOfLast { it != null }
+        if (slot == -1) {
             return this
         }
-        return copy(typing = typing.dropLast(1), rejection = null)
+        return clear(slot)
     }
 
     fun submit(words: Words): GameState {
         if (isOver) {
             return this
         }
+        val word = draftWord
         val rejected =
             when {
-                typing.length < WORD_LENGTH -> Rejection.TOO_SHORT
-                typing != answer && !words.isAllowed(typing) -> Rejection.NOT_A_WORD
-                hardMode && !usesHints(typing) -> Rejection.MUST_USE_HINTS
+                null in draft -> Rejection.TOO_SHORT
+                word != answer && !words.isAllowed(word) -> Rejection.NOT_A_WORD
+                hardMode && !usesHints(word) -> Rejection.MUST_USE_HINTS
                 else -> null
             }
         if (rejected != null) {
             return copy(rejection = rejected)
         }
-        return copy(guesses = guesses + typing, typing = "", rejection = null)
+        return copy(guesses = guesses + word, draft = EMPTY_DRAFT, rejection = null)
     }
 
     fun shareText(title: String): String {
@@ -139,3 +154,5 @@ data class GameState(
             }
         }
 }
+
+private val EMPTY_DRAFT: List<Char?> = List(WORD_LENGTH) { null }
