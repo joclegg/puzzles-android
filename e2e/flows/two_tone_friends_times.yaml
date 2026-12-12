@@ -1,0 +1,24 @@
+appId: com.joclegg.puzzles
+name: Two Tone - the friends button on its home opens Friends
+---
+- launchApp:
+    clearState: true
+    arguments:
+      banks: "none"
+      helpers: "on"
+- waitForAnimationToEnd:
+    timeout: 1500
+- scrollUntilVisible:
+    element:
+      id: "game_two_tone"
+    centerElement: true
+- tapOn:
+    id: "game_two_tone"
+- waitForAnimationToEnd:
+    timeout: 1500
+- tapOn:
+    id: "friends_times"
+- waitForAnimationToEnd:
+    timeout: 1500
+- assertVisible:
+    id: "friends_sign_in"

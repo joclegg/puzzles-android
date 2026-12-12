@@ -34,6 +34,14 @@ object MenuIcons {
             "M8.59 13.51l6.83 3.98",
             "M15.41 6.51l-6.82 3.98",
         )
+    val Friends =
+        outline(
+            "friends",
+            "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2",
+            "M9 3a4 4 0 1 0 0 8a4 4 0 1 0 0-8z",
+            "M22 21v-2a4 4 0 0 0-3-3.87",
+            "M16 3.13a4 4 0 0 1 0 7.75",
+        )
     val Check = outline("check", "M20 6L9 17l-5-5")
     val Today =
         outline(

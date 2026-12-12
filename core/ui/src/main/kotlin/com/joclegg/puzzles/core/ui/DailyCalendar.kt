@@ -59,6 +59,7 @@ data class DailyCalendars(
     val onAllGoldShown: () -> Unit = {},
     val shareDailies: suspend (String, LocalDate) -> String? = { _, _ -> null },
     val shareRecords: suspend (String) -> String? = { null },
+    val onFriends: ((String) -> Unit)? = null,
 )
 
 data class DailyChoice(
