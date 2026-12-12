@@ -165,33 +165,33 @@ object Challenges {
                 }
             }
         return saves.mapNotNull { save ->
-                val puzzleId = save.text("puzzleId") ?: save.text("dealId") ?: save.text("wordId")
-                val finishedAt = save.number("finishedAt")
-                if (puzzleId == null || !puzzleId.startsWith("daily_") || finishedAt == null || save.optString("status") !in DONE) {
-                    return@mapNotNull null
-                }
-                val daily = dailyPlay(puzzleId) ?: return@mapNotNull null
-                val started = save.number("startedAt")
-                val ms = save.number("elapsedMs") ?: started?.let { finishedAt - it }
-                if (ms == null || ms < 0) {
-                    return@mapNotNull null
-                }
-                val guesses = save.optJSONArray("guesses")?.length() ?: codeBreakerGuesses(game, save.optString("changes", ""))
-                FinishedDaily(
-                    game = game,
-                    puzzleId = puzzleId.lowercase(),
-                    date = daily.date,
-                    play = daily.play,
-                    score =
-                        Score(
-                            ms,
-                            save.number("moveCount")?.toInt() ?: guesses,
-                            save.number("hints")?.toInt(),
-                            save.number("mistakes")?.toInt(),
-                            losses.count { (id, at) -> id == puzzleId.lowercase() && at < finishedAt },
-                        ),
-                    finishedAt = finishedAt,
-                )
+            val puzzleId = save.text("puzzleId") ?: save.text("dealId") ?: save.text("wordId")
+            val finishedAt = save.number("finishedAt")
+            if (puzzleId == null || !puzzleId.startsWith("daily_") || finishedAt == null || save.optString("status") !in DONE) {
+                return@mapNotNull null
+            }
+            val daily = dailyPlay(puzzleId) ?: return@mapNotNull null
+            val started = save.number("startedAt")
+            val ms = save.number("elapsedMs") ?: started?.let { finishedAt - it }
+            if (ms == null || ms < 0) {
+                return@mapNotNull null
+            }
+            val guesses = save.optJSONArray("guesses")?.length() ?: codeBreakerGuesses(game, save.optString("changes", ""))
+            FinishedDaily(
+                game = game,
+                puzzleId = puzzleId.lowercase(),
+                date = daily.date,
+                play = daily.play,
+                score =
+                    Score(
+                        ms,
+                        save.number("moveCount")?.toInt() ?: guesses,
+                        save.number("hints")?.toInt(),
+                        save.number("mistakes")?.toInt(),
+                        losses.count { (id, at) -> id == puzzleId.lowercase() && at < finishedAt },
+                    ),
+                finishedAt = finishedAt,
+            )
         }
     }
 

@@ -140,7 +140,11 @@ class ChallengesTest {
         // Arrange
         val saves =
             listOf(10L, 20L).map { JSONObject().put("puzzleId", "daily_2026-12-12_easy").put("status", "lost").put("finishedAt", it) } +
-                JSONObject().put("puzzleId", "daily_2026-12-12_easy").put("status", "solved").put("elapsedMs", 5000L).put("finishedAt", 30L)
+                JSONObject()
+                    .put("puzzleId", "daily_2026-12-12_easy")
+                    .put("status", "solved")
+                    .put("elapsedMs", 5000L)
+                    .put("finishedAt", 30L)
 
         // Act
         val dailies = Challenges.finishedDailies("mines", saves)
