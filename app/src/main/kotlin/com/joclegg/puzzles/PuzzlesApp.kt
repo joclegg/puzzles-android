@@ -12,6 +12,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
@@ -24,6 +25,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.joclegg.puzzles.core.sync.AppLink
 import com.joclegg.puzzles.core.sync.SignInProvider
 import com.joclegg.puzzles.core.ui.DailyCalendars
 import com.joclegg.puzzles.core.ui.LocalDailiesLeft
@@ -86,6 +88,8 @@ fun PuzzlesApp(
     darkTheme: Boolean,
     openGame: OpenGame?,
     onConsumeOpenGame: () -> Unit,
+    appLink: AppLink?,
+    onConsumeAppLink: () -> Unit,
     account: String?,
     onSignInClick: (SignInProvider) -> Unit,
     onSendEmailLink: suspend (String) -> Boolean,
@@ -101,6 +105,14 @@ fun PuzzlesApp(
             navController.navigate(definition.homeRoute)
             openGame.id?.let { definition.openGame(navController, it) }
             currentOnConsume()
+        }
+    }
+    val currentOnConsumeLink by rememberUpdatedState(onConsumeAppLink)
+    val linkScope = rememberCoroutineScope()
+    LaunchedEffect(appLink) {
+        if (appLink != null) {
+            openAppLink(app, appLink, navController, linkScope)
+            currentOnConsumeLink()
         }
     }
     val medals = remember(app) { todaysMedals(app) }

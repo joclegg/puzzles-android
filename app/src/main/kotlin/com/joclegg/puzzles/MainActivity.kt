@@ -19,6 +19,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.joclegg.puzzles.chess.ChessFixtures
 import com.joclegg.puzzles.codebreaker.CodeBreakerFixtures
+import com.joclegg.puzzles.core.sync.AppLink
 import com.joclegg.puzzles.core.sync.SignInProvider
 import com.joclegg.puzzles.core.ui.LocalAlternativeNames
 import com.joclegg.puzzles.crossword.CrosswordFixtures
@@ -40,6 +41,7 @@ import kotlinx.coroutines.runBlocking
 
 class MainActivity : ComponentActivity() {
     private val openGame = mutableStateOf<OpenGame?>(null)
+    private val appLink = mutableStateOf<AppLink?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
@@ -49,6 +51,7 @@ class MainActivity : ComponentActivity() {
         if (savedInstanceState == null) {
             openFixture(app)
             completeSignIn(intent)
+            readAppLink(intent)
         }
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -82,6 +85,8 @@ class MainActivity : ComponentActivity() {
                         darkTheme,
                         openGame = openGame.value,
                         onConsumeOpenGame = { openGame.value = null },
+                        appLink = appLink.value,
+                        onConsumeAppLink = { appLink.value = null },
                         account = account,
                         onSignInClick = ::signIn,
                         onSendEmailLink = app.auth::sendEmailLink,
@@ -96,6 +101,16 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         completeSignIn(intent)
+        readAppLink(intent)
+    }
+
+    private fun readAppLink(intent: Intent) {
+        val data = intent.data ?: return
+        if (data.scheme != AppLink.SCHEME || data.host != AppLink.HOST) {
+            return
+        }
+        val query = data.queryParameterNames.associateWith { data.getQueryParameter(it).orEmpty() }
+        appLink.value = AppLink.parse(data.pathSegments, query)
     }
 
     override fun onStart() {

@@ -83,6 +83,7 @@ data class WinFriends(
     val rows: List<WinFriendRow> = emptyList(),
     val waiting: List<String> = emptyList(),
     val onSeeAll: (() -> Unit)? = null,
+    val challenge: String? = null,
 )
 
 val LocalWinFriends = staticCompositionLocalOf<suspend (String) -> WinFriends> { { WinFriends() } }
@@ -219,6 +220,21 @@ fun WinDialog(
                     Row(Modifier.padding(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         stats.forEach { stat -> StatBox(stat, accent, Modifier.weight(1f)) }
                     }
+                }
+                friends.challenge?.let { challenge ->
+                    Text(
+                        challenge,
+                        style = MaterialTheme.typography.bodyMedium,
+                        textAlign = TextAlign.Center,
+                        modifier =
+                            Modifier
+                                .padding(horizontal = 20.dp, vertical = 8.dp)
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(accent.copy(alpha = 0.08f))
+                                .padding(horizontal = 12.dp, vertical = 8.dp)
+                                .testTag("challenge_result"),
+                    )
                 }
                 if (friends.rows.size > 1 || friends.waiting.isNotEmpty()) {
                     FriendsSection(friends, accent, Modifier.padding(horizontal = 20.dp, vertical = 8.dp))

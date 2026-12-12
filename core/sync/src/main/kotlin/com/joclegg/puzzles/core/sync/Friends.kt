@@ -88,6 +88,10 @@ class Friends(
 
     suspend fun myFriendCode(): String? = store.myFriendCode()
 
+    suspend fun saveChallenge(challenge: LinkChallenge) = store.setLinkChallenge(challenge.toJson())
+
+    suspend fun challenge(): LinkChallenge? = store.linkChallenge()?.let(LinkChallenge::fromJson)
+
     suspend fun saveName(name: String): Boolean =
         withContext(io) {
             val token = auth.accessToken() ?: return@withContext false
