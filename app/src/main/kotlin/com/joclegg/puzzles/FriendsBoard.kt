@@ -27,6 +27,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.joclegg.puzzles.core.sync.BoardTab
+import com.joclegg.puzzles.core.sync.Challenges
 import com.joclegg.puzzles.core.ui.MenuFilterChip
 import com.joclegg.puzzles.core.ui.MenuIcons
 import java.time.LocalDate
@@ -124,20 +125,29 @@ fun FriendsBoardSection(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         Text("${index + 1}", color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.widthIn(min = 20.dp))
-                        Text(
-                            if (time.isMe) {
-                                you
-                            } else {
-                                time.name ?: friend
-                            },
-                            fontWeight =
+                        Column(Modifier.weight(1f)) {
+                            Text(
                                 if (time.isMe) {
-                                    FontWeight.SemiBold
+                                    you
                                 } else {
-                                    FontWeight.Normal
+                                    time.name ?: friend
                                 },
-                            modifier = Modifier.weight(1f),
-                        )
+                                fontWeight =
+                                    if (time.isMe) {
+                                        FontWeight.SemiBold
+                                    } else {
+                                        FontWeight.Normal
+                                    },
+                            )
+                            val details = Challenges.scoreDetails(syncGame, time.score)
+                            if (details.isNotEmpty()) {
+                                Text(
+                                    details,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                        }
                         Text(scoreText(syncGame, time.score))
                     }
                 }

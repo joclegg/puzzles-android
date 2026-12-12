@@ -66,19 +66,7 @@ fun comparisonText(
     if (order == 0L) {
         return "It's a tie!"
     }
-    val mineMoves = mine.moves
-    val theirMoves = theirs.moves
-    val gap =
-        if (Challenges.movesFirst(game) && mineMoves != null && theirMoves != null && mineMoves != theirMoves) {
-            val moves = abs(mineMoves - theirMoves)
-            if (moves == 1) {
-                "1 move"
-            } else {
-                "$moves moves"
-            }
-        } else {
-            formatDuration(abs(mine.ms - theirs.ms))
-        }
+    val gap = Challenges.scoreGap(game, mine, theirs)?.text ?: formatDuration(abs(mine.ms - theirs.ms))
     return if (order < 0) {
         "You won by $gap"
     } else {
@@ -140,6 +128,7 @@ fun friendRows(
                         "+" + formatDuration(maxOf(0L, time.score.ms - leader.score.ms))
                     },
                 isMe = time.isMe,
+                details = Challenges.scoreDetails(game, time.score),
             )
         }
 }
@@ -147,12 +136,14 @@ fun friendRows(
 fun scoreText(
     game: String,
     score: Score,
-): String =
-    if (Challenges.movesFirst(game) && score.moves != null) {
-        "${score.moves} · ${formatDuration(score.ms)}"
+): String {
+    val attempts = score.moves
+    return if (Challenges.movesFirst(game) && attempts != null) {
+        "${Challenges.movesText(game, attempts)} · ${formatDuration(score.ms)}"
     } else {
         formatDuration(score.ms)
     }
+}
 
 suspend fun withChallengeLink(
     app: PuzzlesApplication,

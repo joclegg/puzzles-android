@@ -125,6 +125,9 @@ fun PuzzlesApp(
                 onAllGoldShown = app::markAllGoldsCelebrated,
                 shareDailies = { group, date -> withChallengeLink(app, group, dailiesShare(app, shareTab(group), date)) },
                 shareRecords = { group -> recordsShare(app, shareTab(group)) },
+                onFriends = { game ->
+                    navController.navigate(friendsBoardRoute(PuzzleGame.valueOf(game), LocalDate.now().toString(), ""))
+                },
             )
         }
     val todays by medals.collectAsState(emptyMap())

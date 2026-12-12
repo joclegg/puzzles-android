@@ -43,4 +43,5 @@
     <string name="share_today">Share today\'s puzzle</string>
     <string name="friends_not_played">Not played yet: %1$s</string>
     <string name="friends_see_all">See all ›</string>
+    <string name="friends_times">Friends\' times</string>
 </resources>

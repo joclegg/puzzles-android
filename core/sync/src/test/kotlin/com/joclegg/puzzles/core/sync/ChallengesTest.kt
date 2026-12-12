@@ -4,6 +4,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -53,7 +54,29 @@ class ChallengesTest {
         val dailies = Challenges.finishedDailies("fiveLetters", listOf(save))
 
         // Assert
-        assertEquals(listOf(FinishedDaily("fiveLetters", "daily_2026-12-12", "2026-12-12", "today", Score(60000, 3), 61000)), dailies)
+        assertEquals(
+            listOf(FinishedDaily("fiveLetters", "daily_2026-12-12", "2026-12-12", "today", Score(60000, 3, retries = 0), 61000)),
+            dailies,
+        )
+    }
+
+    @Test
+    fun `given a Code Breaker win when dailies are found then it scores by guesses`() {
+        // Arrange
+        val save =
+            JSONObject()
+                .put("puzzleId", "daily_2026-12-12_easy")
+                .put("status", "solved")
+                .put("changes", "1234,5612,3456;2")
+                .put("elapsedMs", 90000L)
+                .put("startedAt", 1000L)
+                .put("finishedAt", 91000L)
+
+        // Act
+        val dailies = Challenges.finishedDailies("codeBreaker", listOf(save))
+
+        // Assert
+        assertEquals(listOf(Score(90000, 3, retries = 0)), dailies.map { it.score })
     }
 
     @Test
@@ -86,6 +109,100 @@ class ChallengesTest {
 
         // Assert
         assertEquals(-1L, order)
+    }
+
+    @Test
+    fun `given moves hints and mistakes when details are written then each is counted`() {
+        // Arrange
+        val score = Score(60000, 12, 1, 2)
+
+        // Act
+        val details = Challenges.scoreDetails("sudoku", score)
+
+        // Assert
+        assertEquals("12 moves · 1 hint · 2 mistakes", details)
+    }
+
+    @Test
+    fun `given Code Breaker attempts and no hints when details are written then there are none`() {
+        // Arrange
+        val score = Score(60000, 4, 0, null)
+
+        // Act
+        val details = Challenges.scoreDetails("codeBreaker", score)
+
+        // Assert
+        assertEquals("", details)
+    }
+
+    @Test
+    fun `given Mines losses before the win when dailies are found then they count as retries`() {
+        // Arrange
+        val saves =
+            listOf(10L, 20L).map { JSONObject().put("puzzleId", "daily_2026-12-12_easy").put("status", "lost").put("finishedAt", it) } +
+                JSONObject()
+                    .put("puzzleId", "daily_2026-12-12_easy")
+                    .put("status", "solved")
+                    .put("elapsedMs", 5000L)
+                    .put("finishedAt", 30L)
+
+        // Act
+        val dailies = Challenges.finishedDailies("mines", saves)
+
+        // Assert
+        assertEquals(listOf(2), dailies.map { it.score.retries })
+    }
+
+    @Test
+    fun `given fewer retries but a slower time when scores are compared then fewer retries rank first`() {
+        // Arrange
+        val mine = Score(90000, null, retries = 0)
+        val theirs = Score(30000, null, retries = 1)
+
+        // Act
+        val order = Challenges.compare("mines", mine, theirs)
+
+        // Assert
+        assertTrue(order < 0)
+    }
+
+    @Test
+    fun `given fewer hints but a slower time when scores are compared then fewer hints rank first`() {
+        // Arrange
+        val mine = Score(90000, null, hints = 0, mistakes = 3)
+        val theirs = Score(30000, null, hints = 1, mistakes = 0)
+
+        // Act
+        val order = Challenges.compare("sudoku", mine, theirs)
+
+        // Assert
+        assertTrue(order < 0)
+    }
+
+    @Test
+    fun `given Slide Out moves when scores are compared then fewer moves win`() {
+        // Arrange
+        val mine = Score(90000, 10)
+        val theirs = Score(30000, 12)
+
+        // Act
+        val gap = Challenges.scoreGap("slideOut", mine, theirs)
+
+        // Assert
+        assertEquals(ScoreGap(-2, "2 moves"), gap)
+    }
+
+    @Test
+    fun `given Two Tone board sizes when the board is built then the tabs go by size`() {
+        // Arrange
+        val time = FriendTime("me", "me", Score(1000, null), true)
+        val rows = listOf("10", "6", "14", "8").map { "daily_2026-12-12_$it" to time }
+
+        // Act
+        val tabs = Challenges.boardTabs("twoTone", rows)
+
+        // Assert
+        assertEquals(listOf("6", "8", "10", "14"), tabs.map { it.play })
     }
 
     @Test

@@ -38,6 +38,7 @@ import com.joclegg.puzzles.core.ui.DailyCalendarButton
 import com.joclegg.puzzles.core.ui.DailyTile
 import com.joclegg.puzzles.core.ui.GameHero
 import com.joclegg.puzzles.core.ui.LevelMeter
+import com.joclegg.puzzles.core.ui.LocalDailyCalendars
 import com.joclegg.puzzles.core.ui.LocalHomeGame
 import com.joclegg.puzzles.core.ui.MenuIcons
 import com.joclegg.puzzles.core.ui.MenuSection
@@ -109,6 +110,11 @@ fun GameHomeScaffold(
                 autoSize = TextAutoSize.StepBased(maxFontSize = MaterialTheme.typography.headlineLarge.fontSize),
                 modifier = Modifier.weight(1f),
             )
+            LocalDailyCalendars.current.onFriends?.let { onFriends ->
+                IconButton(onClick = { onFriends(calendarGame) }, modifier = Modifier.testTag("friends_times")) {
+                    Icon(MenuIcons.Friends, contentDescription = stringResource(R.string.friends_times))
+                }
+            }
             DailyCalendarButton(calendarGame)
             IconButton(onClick = onStats, modifier = Modifier.testTag("stats")) {
                 Icon(MenuIcons.Stats, contentDescription = statsLabel)

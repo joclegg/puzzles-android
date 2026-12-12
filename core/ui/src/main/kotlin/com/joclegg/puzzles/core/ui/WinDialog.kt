@@ -77,6 +77,7 @@ data class WinFriendRow(
     val score: String,
     val behind: String?,
     val isMe: Boolean,
+    val details: String = "",
 )
 
 data class WinFriends(
@@ -328,17 +329,21 @@ private fun FriendsSection(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Text("${row.rank}", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Text(
-                    row.name,
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight =
-                        if (row.isMe) {
-                            FontWeight.SemiBold
-                        } else {
-                            FontWeight.Normal
-                        },
-                    modifier = Modifier.weight(1f),
-                )
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        row.name,
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight =
+                            if (row.isMe) {
+                                FontWeight.SemiBold
+                            } else {
+                                FontWeight.Normal
+                            },
+                    )
+                    if (row.details.isNotEmpty()) {
+                        Text(row.details, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
                 Text(row.score, style = MaterialTheme.typography.bodyMedium)
                 Text(
                     row.behind.orEmpty(),
