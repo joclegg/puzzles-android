@@ -178,6 +178,7 @@ fun DailyCalendarScreen(
 data class DailyChoices(
     val date: LocalDate,
     val items: List<DailyChoice>,
+    val onFriends: (() -> Unit)? = null,
 )
 
 @Composable
@@ -301,6 +302,14 @@ private fun ChoicesDialog(
             }
         },
         confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.close)) } },
+        dismissButton =
+            choices.onFriends?.let { onFriends ->
+                {
+                    TextButton(onClick = onFriends, modifier = Modifier.testTag("calendar_friends_times")) {
+                        Text(stringResource(R.string.friends_times))
+                    }
+                }
+            },
     )
 }
 

@@ -52,7 +52,15 @@ fun DailyCalendarRoute(
         choices = choices,
         onDayClick = { date ->
             scope.launch {
-                choices = DailyChoices(date, dailyChoices(dailiesOn(app, tab, date), navController, scope) { choices = null })
+                choices =
+                    DailyChoices(
+                        date = date,
+                        items = dailyChoices(dailiesOn(app, tab, date), navController, scope) { choices = null },
+                        onFriends = {
+                            choices = null
+                            navController.navigate(friendsBoardRoute(PuzzleGame.valueOf(tab.name), date.toString(), ""))
+                        },
+                    )
             }
         },
         onDismissChoices = { choices = null },
