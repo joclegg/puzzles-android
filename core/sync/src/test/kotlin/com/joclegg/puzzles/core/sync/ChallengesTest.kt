@@ -108,6 +108,19 @@ class ChallengesTest {
     }
 
     @Test
+    fun `given Two Tone board sizes when the board is built then the tabs go by size`() {
+        // Arrange
+        val time = FriendTime("me", "me", Score(1000, null), true)
+        val rows = listOf("10", "6", "14", "8").map { "daily_2026-12-12_$it" to time }
+
+        // Act
+        val tabs = Challenges.boardTabs("twoTone", rows)
+
+        // Assert
+        assertEquals(listOf("6", "8", "10", "14"), tabs.map { it.play })
+    }
+
+    @Test
     fun `given a day of friends' sudoku times when the board is built then each difficulty is a tab ranked by time`() {
         // Arrange
         fun time(

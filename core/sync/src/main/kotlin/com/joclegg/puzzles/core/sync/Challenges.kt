@@ -60,7 +60,15 @@ object Challenges {
             .groupBy({ it.first }, { it.second })
             .map { (play, times) ->
                 BoardTab(play, playLabel(play), times.sortedWith { a, b -> compare(game, a.score, b.score).coerceIn(-1, 1).toInt() })
-            }.sortedWith(compareBy<BoardTab>({ playGroup(it.play) }, { playRank(it.play) }, { it.play.toIntOrNull() ?: 0 }, { it.play }))
+            }.sortedWith(
+                compareBy<BoardTab>(
+                    { playGroup(it.play).toIntOrNull() ?: Int.MAX_VALUE },
+                    { playGroup(it.play) },
+                    { playRank(it.play) },
+                    { it.play.toIntOrNull() ?: 0 },
+                    { it.play },
+                ),
+            )
 
     fun playLabel(play: String): String = play.replace('_', ' ').replaceFirstChar { it.uppercase() }
 
