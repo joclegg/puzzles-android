@@ -1,0 +1,142 @@
+package com.joclegg.puzzles.core.sync
+
+import org.json.JSONObject
+import java.net.URLEncoder
+
+data class Score(
+    val ms: Long,
+    val moves: Int?,
+)
+
+data class FinishedDaily(
+    val game: String,
+    val puzzleId: String,
+    val date: String,
+    val play: String,
+    val score: Score,
+    val finishedAt: Long,
+)
+
+data class DailyPlay(
+    val date: String,
+    val play: String,
+)
+
+object Challenges {
+    const val SITE_URL = "https://joclegg.github.io/puzzles-web/"
+    const val TODAY_PLAY = "today"
+    private val MOVES_FIRST = setOf("codeBreaker", "fiveLetters")
+    private val DONE = setOf("solved", "completed", "won")
+    private val SUDOKU_DAILY = Regex("^daily_([a-z]+_[a-z]+):(\\d{4}-\\d{2}-\\d{2})$")
+    private val OTHER_DAILY = Regex("^daily_(\\d{4}-\\d{2}-\\d{2})(?:_([A-Za-z0-9]+))?$")
+
+    fun route(game: String): String = game.replace(Regex("[A-Z]")) { "-" + it.value.lowercase() }
+
+    fun movesFirst(game: String): Boolean = game in MOVES_FIRST
+
+    fun dailyPlay(puzzleId: String): DailyPlay? {
+        SUDOKU_DAILY.find(puzzleId)?.let { match ->
+            return DailyPlay(match.groupValues[2], match.groupValues[1])
+        }
+        val match = OTHER_DAILY.find(puzzleId) ?: return null
+        val play = match.groupValues[2].lowercase().ifEmpty { TODAY_PLAY }
+        return DailyPlay(match.groupValues[1], play)
+    }
+
+    fun finishedDailies(
+        game: String,
+        saves: List<JSONObject>,
+    ): List<FinishedDaily> =
+        saves.mapNotNull { save ->
+            val puzzleId = save.text("puzzleId") ?: save.text("dealId") ?: save.text("wordId")
+            val finishedAt = save.number("finishedAt")
+            if (puzzleId == null || !puzzleId.startsWith("daily_") || finishedAt == null || save.optString("status") !in DONE) {
+                return@mapNotNull null
+            }
+            val daily = dailyPlay(puzzleId) ?: return@mapNotNull null
+            val started = save.number("startedAt")
+            val ms = save.number("elapsedMs") ?: started?.let { finishedAt - it }
+            if (ms == null || ms < 0) {
+                return@mapNotNull null
+            }
+            val guesses = save.optJSONArray("guesses")?.length()
+            FinishedDaily(
+                game = game,
+                puzzleId = puzzleId.lowercase(),
+                date = daily.date,
+                play = daily.play,
+                score = Score(ms, save.number("moveCount")?.toInt() ?: guesses),
+                finishedAt = finishedAt,
+            )
+        }
+
+    fun firstSolves(dailies: List<FinishedDaily>): List<FinishedDaily> =
+        dailies
+            .groupBy { "${it.game}/${it.puzzleId}" }
+            .values
+            .map { group -> group.minBy { it.finishedAt } }
+
+    fun lastGameDaily(
+        game: String,
+        saves: List<JSONObject>,
+    ): FinishedDaily? {
+        val lastFinish = saves.maxOfOrNull { it.number("finishedAt") ?: 0 } ?: return null
+        val daily = finishedDailies(game, saves).maxByOrNull { it.finishedAt } ?: return null
+        return daily.takeIf { it.finishedAt == lastFinish }
+    }
+
+    fun link(
+        game: String,
+        play: String,
+        date: String,
+        score: Score? = null,
+        friendCode: String? = null,
+    ): String {
+        val params =
+            buildList {
+                add("d=$date")
+                if (score != null) {
+                    add("t=${score.ms}")
+                    score.moves?.let { add("m=$it") }
+                }
+                friendCode?.let { add("f=${URLEncoder.encode(it, "UTF-8")}") }
+            }
+        return "$SITE_URL#/${route(game)}/play/$play?${params.joinToString("&")}"
+    }
+
+    fun inviteLink(friendCode: String): String = "$SITE_URL#/friends/$friendCode"
+
+    fun compare(
+        game: String,
+        mine: Score,
+        theirs: Score,
+    ): Long {
+        if (movesFirst(game) && mine.moves != null && theirs.moves != null && mine.moves != theirs.moves) {
+            return (mine.moves - theirs.moves).toLong()
+        }
+        return mine.ms - theirs.ms
+    }
+
+    fun withLink(
+        text: String,
+        link: String,
+    ): String =
+        if (text.contains(SHARE_LINK)) {
+            text.replace(SHARE_LINK, link)
+        } else {
+            "$text\n$link"
+        }
+
+    fun isFriendCode(code: String): Boolean = Regex("^[A-Za-z0-9]{4,16}$").matches(code)
+
+    private const val SHARE_LINK = "joclegg.github.io/puzzles-web"
+
+    private fun JSONObject.text(key: String): String? = optString(key).takeIf { has(key) && !isNull(key) && it.isNotEmpty() }
+
+    private fun JSONObject.number(key: String): Long? =
+        if (has(key) && !isNull(key)) {
+            optLong(key)
+        } else {
+            null
+        }
+}

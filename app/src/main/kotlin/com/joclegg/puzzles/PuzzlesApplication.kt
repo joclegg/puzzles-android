@@ -7,6 +7,7 @@ import androidx.datastore.preferences.preferencesDataStore
 import com.joclegg.puzzles.chess.ChessDefinition
 import com.joclegg.puzzles.codebreaker.CodeBreakerDefinition
 import com.joclegg.puzzles.core.sync.BankStore
+import com.joclegg.puzzles.core.sync.Friends
 import com.joclegg.puzzles.core.sync.SupabaseAuth
 import com.joclegg.puzzles.core.sync.SyncEngine
 import com.joclegg.puzzles.core.sync.SyncStore
@@ -60,11 +61,13 @@ class PuzzlesApplication : Application() {
     private val syncStore by lazy { SyncStore(syncPreferences) }
     val background = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     val auth by lazy { SupabaseAuth(syncStore) }
+    val friends by lazy { Friends(auth, syncStore) }
     val sync by lazy {
         SyncEngine(
             sources = games.map { it.sync },
             auth = auth,
             store = syncStore,
+            friends = friends,
         )
     }
     val bankStore by lazy { BankStore(File(filesDir, BANKS_FOLDER)) }

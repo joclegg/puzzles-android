@@ -1,6 +1,5 @@
 package com.joclegg.puzzles.core.ui
 
-import androidx.compose.ui.res.stringResource
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
@@ -35,9 +34,9 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
@@ -48,6 +47,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -70,6 +70,16 @@ data class DailyLeft(
 private val TILE_ROW_MAX_HEIGHT = 216.dp
 private val TILE_MAX_WIDTH = 120.dp
 private const val TILES_PER_ROW = 3
+
+data class WinFriendRow(
+    val rank: Int,
+    val name: String,
+    val score: String,
+    val behind: String?,
+    val isMe: Boolean,
+)
+
+val LocalWinFriends = staticCompositionLocalOf<suspend (String) -> List<WinFriendRow>> { { emptyList() } }
 
 val LocalDailiesLeft = staticCompositionLocalOf<suspend (String) -> List<DailyLeft>> { { emptyList() } }
 
@@ -104,6 +114,12 @@ fun WinDialog(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val dailies by produceState(emptyList<DailyLeft>()) { value = loadDailies(dailyGroup) }
+    val loadFriends = LocalWinFriends.current
+    val friends by produceState(emptyList<WinFriendRow>()) {
+        if (!lost) {
+            value = loadFriends(dailyGroup)
+        }
+    }
     val calendars = LocalDailyCalendars.current
     val allGoldFlow = remember(calendars) { calendars.allGold }
     val allGold by allGoldFlow.collectAsState(false)
@@ -198,6 +214,9 @@ fun WinDialog(
                         stats.forEach { stat -> StatBox(stat, accent, Modifier.weight(1f)) }
                     }
                 }
+                if (friends.isNotEmpty()) {
+                    FriendsSection(friends, accent, Modifier.padding(horizontal = 20.dp, vertical = 8.dp))
+                }
                 if (dailies.isNotEmpty() || onNew != null) {
                     Text(
                         stringResource(R.string.play_next),
@@ -216,10 +235,22 @@ fun WinDialog(
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         dailies.forEach { daily ->
-                            WinTile(stringResource(R.string.daily), daily.label, accent, daily.onClick, Modifier.weight(1f).widthIn(max = TILE_MAX_WIDTH))
+                            WinTile(
+                                stringResource(R.string.daily),
+                                daily.label,
+                                accent,
+                                daily.onClick,
+                                Modifier.weight(1f).widthIn(max = TILE_MAX_WIDTH),
+                            )
                         }
                         if (onNew != null) {
-                            WinTile(stringResource(R.string.new_label), newLabel.orEmpty(), accent, onNew, Modifier.weight(1f).widthIn(max = TILE_MAX_WIDTH).testTag(newTag))
+                            WinTile(
+                                stringResource(R.string.new_label),
+                                newLabel.orEmpty(),
+                                accent,
+                                onNew,
+                                Modifier.weight(1f).widthIn(max = TILE_MAX_WIDTH).testTag(newTag),
+                            )
                         }
                         repeat((TILES_PER_ROW - (dailies.size + listOfNotNull(onNew).size) % TILES_PER_ROW) % TILES_PER_ROW) {
                             Spacer(Modifier.weight(1f))
@@ -243,6 +274,57 @@ fun WinDialog(
                     }
                     buttons()
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun FriendsSection(
+    rows: List<WinFriendRow>,
+    accent: Color,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier.fillMaxWidth().testTag("friends_times"), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(
+            stringResource(R.string.friends),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        rows.forEach { row ->
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(8.dp))
+                    .background(
+                        if (row.isMe) {
+                            accent.copy(alpha = 0.12f)
+                        } else {
+                            Color.Transparent
+                        },
+                    ).padding(horizontal = 8.dp, vertical = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Text("${row.rank}", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(
+                    row.name,
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight =
+                        if (row.isMe) {
+                            FontWeight.SemiBold
+                        } else {
+                            FontWeight.Normal
+                        },
+                    modifier = Modifier.weight(1f),
+                )
+                Text(row.score, style = MaterialTheme.typography.bodyMedium)
+                Text(
+                    row.behind.orEmpty(),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.widthIn(min = 48.dp),
+                    textAlign = TextAlign.End,
+                )
             }
         }
     }

@@ -28,6 +28,7 @@ import com.joclegg.puzzles.core.sync.SignInProvider
 import com.joclegg.puzzles.core.ui.DailyCalendars
 import com.joclegg.puzzles.core.ui.LocalDailiesLeft
 import com.joclegg.puzzles.core.ui.LocalDailyCalendars
+import com.joclegg.puzzles.core.ui.LocalWinFriends
 import com.joclegg.puzzles.core.ui.Medal
 import com.joclegg.puzzles.core.ui.dailyDays
 import kotlinx.coroutines.flow.Flow
@@ -109,7 +110,7 @@ fun PuzzlesApp(
                 onOpen = { game -> navController.navigate(DailyCalendarRoutes.route(SettingsTab.valueOf(game))) },
                 allGold = app.celebrateAllGolds(medals),
                 onAllGoldShown = app::markAllGoldsCelebrated,
-                shareDailies = { group, date -> dailiesShare(app, shareTab(group), date) },
+                shareDailies = { group, date -> withChallengeLink(app, group, dailiesShare(app, shareTab(group), date)) },
                 shareRecords = { group -> recordsShare(app, shareTab(group)) },
             )
         }
@@ -124,6 +125,7 @@ fun PuzzlesApp(
     CompositionLocalProvider(
         LocalDailiesLeft provides rememberTodaysDailies(app, navController),
         LocalDailyCalendars provides calendars,
+        LocalWinFriends provides { group -> winFriends(app, group) },
     ) {
         Scaffold(modifier.fillMaxSize().semantics { testTagsAsResourceId = true }) { padding ->
             NavHost(
@@ -175,6 +177,14 @@ fun PuzzlesApp(
                         onBack = navController::popBackStack,
                     )
                 }
+                composable(FRIENDS_ROUTE) {
+                    FriendsRoute(
+                        app = app,
+                        signedIn = account != null,
+                        onSignIn = navController::popBackStack,
+                        onBack = navController::popBackStack,
+                    )
+                }
                 composable(COMBINED_HISTORY) {
                     CombinedHistoryRoute(app, onBack = navController::popBackStack)
                 }
@@ -189,6 +199,7 @@ fun PuzzlesApp(
                         medals = todays,
                         onSettingsClick = { navController.navigate(SettingsHub.route(SettingsTab.GENERAL)) },
                         onHistoryClick = { navController.navigate(COMBINED_HISTORY) },
+                        onFriendsClick = { navController.navigate(FRIENDS_ROUTE) },
                         onSudokuClick = { openHome(PuzzleGame.SUDOKU) },
                         onSolitaireClick = { openHome(PuzzleGame.SOLITAIRE) },
                         onTwoToneClick = { openHome(PuzzleGame.TWO_TONE) },

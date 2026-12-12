@@ -61,6 +61,7 @@ tasks.configureEach {
 
 dependencies {
     implementation(projects.core.sync)
+    implementation(libs.zxing.core)
     implementation(projects.core.ui)
     implementation(projects.sudoku.data)
     implementation(projects.sudoku.ui)
