@@ -22,17 +22,45 @@ data class DailyPlay(
     val play: String,
 )
 
+data class BoardTab(
+    val play: String,
+    val label: String,
+    val times: List<FriendTime>,
+)
+
 object Challenges {
     const val SITE_URL = "https://joclegg.github.io/puzzles-web/"
     const val TODAY_PLAY = "today"
     private val MOVES_FIRST = setOf("codeBreaker", "fiveLetters")
     private val DONE = setOf("solved", "completed", "won")
+    private val PLAY_ORDER = listOf("today", "beginner", "easy", "medium", "hard", "expert")
     private val SUDOKU_DAILY = Regex("^daily_([a-z]+_[a-z]+):(\\d{4}-\\d{2}-\\d{2})$")
     private val OTHER_DAILY = Regex("^daily_(\\d{4}-\\d{2}-\\d{2})(?:_([A-Za-z0-9]+))?$")
 
     fun route(game: String): String = game.replace(Regex("[A-Z]")) { "-" + it.value.lowercase() }
 
     fun movesFirst(game: String): Boolean = game in MOVES_FIRST
+
+    fun boardTabs(
+        game: String,
+        rows: List<Pair<String, FriendTime>>,
+    ): List<BoardTab> =
+        rows
+            .mapNotNull { (puzzleId, time) -> dailyPlay(puzzleId)?.let { it.play to time } }
+            .groupBy({ it.first }, { it.second })
+            .map { (play, times) ->
+                BoardTab(play, playLabel(play), times.sortedWith { a, b -> compare(game, a.score, b.score).coerceIn(-1, 1).toInt() })
+            }.sortedWith(compareBy<BoardTab>({ playGroup(it.play) }, { playRank(it.play) }, { it.play.toIntOrNull() ?: 0 }, { it.play }))
+
+    fun playLabel(play: String): String = play.replace('_', ' ').replaceFirstChar { it.uppercase() }
+
+    fun dailyShare(
+        text: String,
+        game: String,
+        play: String,
+        date: String,
+        friendCode: String?,
+    ): String = withLink(text, link(game, play, date, null, friendCode))
 
     fun dailyPlay(puzzleId: String): DailyPlay? {
         SUDOKU_DAILY.find(puzzleId)?.let { match ->
@@ -138,5 +166,16 @@ object Challenges {
             optLong(key)
         } else {
             null
+        }
+
+    private fun playGroup(play: String): String = play.split('_').filter { it !in PLAY_ORDER }.joinToString("_")
+
+    private fun playRank(play: String): Int =
+        PLAY_ORDER.indexOfFirst { it in play.split('_') }.let {
+            if (it == -1) {
+                PLAY_ORDER.size
+            } else {
+                it
+            }
         }
 }

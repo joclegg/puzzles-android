@@ -1,8 +1,5 @@
 package com.joclegg.puzzles.core.ui.home
 
-import androidx.compose.ui.res.stringResource
-import com.joclegg.puzzles.core.ui.R
-import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -10,6 +7,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
@@ -18,6 +16,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -29,6 +28,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.unit.dp
@@ -38,11 +38,14 @@ import com.joclegg.puzzles.core.ui.DailyCalendarButton
 import com.joclegg.puzzles.core.ui.DailyTile
 import com.joclegg.puzzles.core.ui.GameHero
 import com.joclegg.puzzles.core.ui.LevelMeter
+import com.joclegg.puzzles.core.ui.LocalHomeGame
 import com.joclegg.puzzles.core.ui.MenuIcons
 import com.joclegg.puzzles.core.ui.MenuSection
 import com.joclegg.puzzles.core.ui.MenuTile
+import com.joclegg.puzzles.core.ui.R
 import com.joclegg.puzzles.core.ui.TileGrid
 import com.joclegg.puzzles.core.ui.formatDuration
+import com.joclegg.puzzles.core.ui.rememberDailyShare
 import com.joclegg.puzzles.core.ui.todayLabel
 import kotlinx.coroutines.launch
 
@@ -120,7 +123,9 @@ fun GameHomeScaffold(
             }
         }
         GameHero(tagline, accent) { gameIcon() }
-        content()
+        CompositionLocalProvider(LocalHomeGame provides calendarGame) {
+            content()
+        }
     }
 }
 
@@ -134,6 +139,7 @@ class HomeOptions<O, G>(
     val gameElapsedMs: (G) -> Long,
     val gameOption: (G) -> O,
     val dailyColumns: Int = 3,
+    val dailyPlay: (O) -> String = { dailyTag(it).removePrefix("daily_") },
 )
 
 @OptIn(ExperimentalComposeUiApi::class)
@@ -150,6 +156,7 @@ fun <O, G : Any> ColumnScope.StandardHomeSections(
 ) {
     var resumeChoice by remember { mutableStateOf<G?>(null) }
     val options = config.options
+    val share = rememberDailyShare()
     latest?.let { game ->
         ContinueCard(
             detail = "${config.gameTitle(game)} · ${formatDuration(config.gameElapsedMs(game))}",
@@ -167,6 +174,7 @@ fun <O, G : Any> ColumnScope.StandardHomeSections(
                 accent = accent,
                 onClick = { onDaily(option) },
                 modifier = tileModifier.testTag(config.dailyTag(option)),
+                onShare = share?.invoke(config.dailyPlay(option)),
             )
         }
     }

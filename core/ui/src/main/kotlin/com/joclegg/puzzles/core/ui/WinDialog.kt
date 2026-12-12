@@ -79,7 +79,14 @@ data class WinFriendRow(
     val isMe: Boolean,
 )
 
-val LocalWinFriends = staticCompositionLocalOf<suspend (String) -> List<WinFriendRow>> { { emptyList() } }
+data class WinFriends(
+    val rows: List<WinFriendRow> = emptyList(),
+    val waiting: List<String> = emptyList(),
+    val onSeeAll: (() -> Unit)? = null,
+    val challenge: String? = null,
+)
+
+val LocalWinFriends = staticCompositionLocalOf<suspend (String) -> WinFriends> { { WinFriends() } }
 
 val LocalDailiesLeft = staticCompositionLocalOf<suspend (String) -> List<DailyLeft>> { { emptyList() } }
 
@@ -115,7 +122,7 @@ fun WinDialog(
     val scope = rememberCoroutineScope()
     val dailies by produceState(emptyList<DailyLeft>()) { value = loadDailies(dailyGroup) }
     val loadFriends = LocalWinFriends.current
-    val friends by produceState(emptyList<WinFriendRow>()) {
+    val friends by produceState(WinFriends()) {
         if (!lost) {
             value = loadFriends(dailyGroup)
         }
@@ -214,7 +221,22 @@ fun WinDialog(
                         stats.forEach { stat -> StatBox(stat, accent, Modifier.weight(1f)) }
                     }
                 }
-                if (friends.isNotEmpty()) {
+                friends.challenge?.let { challenge ->
+                    Text(
+                        challenge,
+                        style = MaterialTheme.typography.bodyMedium,
+                        textAlign = TextAlign.Center,
+                        modifier =
+                            Modifier
+                                .padding(horizontal = 20.dp, vertical = 8.dp)
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(accent.copy(alpha = 0.08f))
+                                .padding(horizontal = 12.dp, vertical = 8.dp)
+                                .testTag("challenge_result"),
+                    )
+                }
+                if (friends.rows.size > 1 || friends.waiting.isNotEmpty()) {
                     FriendsSection(friends, accent, Modifier.padding(horizontal = 20.dp, vertical = 8.dp))
                 }
                 if (dailies.isNotEmpty() || onNew != null) {
@@ -281,7 +303,7 @@ fun WinDialog(
 
 @Composable
 private fun FriendsSection(
-    rows: List<WinFriendRow>,
+    friends: WinFriends,
     accent: Color,
     modifier: Modifier = Modifier,
 ) {
@@ -291,7 +313,7 @@ private fun FriendsSection(
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        rows.forEach { row ->
+        friends.rows.forEach { row ->
             Row(
                 Modifier
                     .fillMaxWidth()
@@ -325,6 +347,19 @@ private fun FriendsSection(
                     modifier = Modifier.widthIn(min = 48.dp),
                     textAlign = TextAlign.End,
                 )
+            }
+        }
+        if (friends.waiting.isNotEmpty()) {
+            Text(
+                stringResource(R.string.friends_not_played, friends.waiting.joinToString(", ")),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 8.dp).testTag("friends_waiting"),
+            )
+        }
+        friends.onSeeAll?.let { onSeeAll ->
+            TextButton(onClick = onSeeAll, modifier = Modifier.align(Alignment.End).testTag("friends_see_all")) {
+                Text(stringResource(R.string.friends_see_all), color = accent)
             }
         }
     }

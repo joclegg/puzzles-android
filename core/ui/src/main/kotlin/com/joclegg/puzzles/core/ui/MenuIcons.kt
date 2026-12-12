@@ -6,7 +6,6 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.addPathNodes
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 
 object MenuIcons {
@@ -25,6 +24,16 @@ object MenuIcons {
         outline("book", "M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z", "M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z")
     val Tune = outline("tune", "M4 21v-7", "M4 10V3", "M12 21v-9", "M12 8V3", "M20 21v-5", "M20 12V3", "M1 14h6", "M9 8h6", "M17 16h6")
     val Chevron = outline("chevron", "M9 18l6-6-6-6")
+    val ChevronBack = outline("chevron_back", "M15 18l-6-6 6-6")
+    val Share =
+        outline(
+            "share",
+            "M18 2a3 3 0 1 0 0 6a3 3 0 1 0 0-6z",
+            "M6 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6z",
+            "M18 16a3 3 0 1 0 0 6a3 3 0 1 0 0-6z",
+            "M8.59 13.51l6.83 3.98",
+            "M15.41 6.51l-6.82 3.98",
+        )
     val Check = outline("check", "M20 6L9 17l-5-5")
     val Today =
         outline(

@@ -67,6 +67,12 @@ class SyncStore(
         store.edit { it[remoteSettingsKey(game)] = data.toString() }
     }
 
+    suspend fun linkChallenge(): String? = store.data.first()[LINK_CHALLENGE]
+
+    suspend fun setLinkChallenge(challenge: String) {
+        store.edit { prefs -> prefs[LINK_CHALLENGE] = challenge }
+    }
+
     suspend fun pendingFriendCode(): String? = store.data.first()[PENDING_FRIEND_CODE]
 
     suspend fun setPendingFriendCode(code: String?) {
@@ -99,6 +105,7 @@ class SyncStore(
 
     private companion object {
         val PENDING_FRIEND_CODE = stringPreferencesKey("pending_friend_code")
+        val LINK_CHALLENGE = stringPreferencesKey("link_challenge")
         val MY_FRIEND_CODE = stringPreferencesKey("my_friend_code")
         val UPLOADED_RESULTS = stringSetPreferencesKey("uploaded_results")
         val SESSION = stringPreferencesKey("session")

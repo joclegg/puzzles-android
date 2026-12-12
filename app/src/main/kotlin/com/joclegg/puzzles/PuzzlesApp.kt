@@ -12,6 +12,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
@@ -24,10 +25,12 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.joclegg.puzzles.core.sync.AppLink
 import com.joclegg.puzzles.core.sync.SignInProvider
 import com.joclegg.puzzles.core.ui.DailyCalendars
 import com.joclegg.puzzles.core.ui.LocalDailiesLeft
 import com.joclegg.puzzles.core.ui.LocalDailyCalendars
+import com.joclegg.puzzles.core.ui.LocalDailyShare
 import com.joclegg.puzzles.core.ui.LocalWinFriends
 import com.joclegg.puzzles.core.ui.Medal
 import com.joclegg.puzzles.core.ui.dailyDays
@@ -85,6 +88,8 @@ fun PuzzlesApp(
     darkTheme: Boolean,
     openGame: OpenGame?,
     onConsumeOpenGame: () -> Unit,
+    appLink: AppLink?,
+    onConsumeAppLink: () -> Unit,
     account: String?,
     onSignInClick: (SignInProvider) -> Unit,
     onSendEmailLink: suspend (String) -> Boolean,
@@ -100,6 +105,14 @@ fun PuzzlesApp(
             navController.navigate(definition.homeRoute)
             openGame.id?.let { definition.openGame(navController, it) }
             currentOnConsume()
+        }
+    }
+    val currentOnConsumeLink by rememberUpdatedState(onConsumeAppLink)
+    val linkScope = rememberCoroutineScope()
+    LaunchedEffect(appLink) {
+        if (appLink != null) {
+            openAppLink(app, appLink, navController, linkScope)
+            currentOnConsumeLink()
         }
     }
     val medals = remember(app) { todaysMedals(app) }
@@ -125,7 +138,8 @@ fun PuzzlesApp(
     CompositionLocalProvider(
         LocalDailiesLeft provides rememberTodaysDailies(app, navController),
         LocalDailyCalendars provides calendars,
-        LocalWinFriends provides { group -> winFriends(app, group) },
+        LocalWinFriends provides { group -> winFriends(app, group) { route -> navController.navigate(route) } },
+        LocalDailyShare provides { game, play -> dailyShareText(app, game, play) },
     ) {
         Scaffold(modifier.fillMaxSize().semantics { testTagsAsResourceId = true }) { padding ->
             NavHost(
@@ -177,12 +191,24 @@ fun PuzzlesApp(
                         onBack = navController::popBackStack,
                     )
                 }
-                composable(FRIENDS_ROUTE) {
+                composable(
+                    FRIENDS_BOARD_ROUTE,
+                    arguments =
+                        listOf("game", "date", "play").map { name ->
+                            navArgument(name) {
+                                type = NavType.StringType
+                                nullable = true
+                                defaultValue = null
+                            }
+                        },
+                ) { entry ->
+                    val args = entry.arguments
                     FriendsRoute(
                         app = app,
                         signedIn = account != null,
                         onSignIn = navController::popBackStack,
                         onBack = navController::popBackStack,
+                        start = boardStart(args?.getString("game"), args?.getString("date"), args?.getString("play")),
                     )
                 }
                 composable(COMBINED_HISTORY) {

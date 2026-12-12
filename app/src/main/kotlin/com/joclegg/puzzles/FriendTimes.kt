@@ -3,11 +3,13 @@ package com.joclegg.puzzles
 import com.joclegg.puzzles.core.sync.Challenges
 import com.joclegg.puzzles.core.sync.FinishedDaily
 import com.joclegg.puzzles.core.sync.FriendTime
+import com.joclegg.puzzles.core.sync.LinkChallenge
 import com.joclegg.puzzles.core.sync.Score
 import com.joclegg.puzzles.core.ui.WinFriendRow
+import com.joclegg.puzzles.core.ui.WinFriends
 import com.joclegg.puzzles.core.ui.formatDuration
-
-private const val FRIENDS_SHOWN = 3
+import java.time.LocalDate
+import kotlin.math.abs
 
 suspend fun lastDaily(
     app: PuzzlesApplication,
@@ -20,15 +22,96 @@ suspend fun lastDaily(
 suspend fun winFriends(
     app: PuzzlesApplication,
     group: String,
-): List<WinFriendRow> {
-    val daily = lastDaily(app, group) ?: return emptyList()
+    navigate: (String) -> Unit,
+): WinFriends {
+    val daily = lastDaily(app, group) ?: return WinFriends()
+    val challenge = app.friends.challenge()?.let { challengeText(daily, it) }
     app.friends.pushResults(app.games.map { it.sync })
     val times = app.friends.times(daily.game, daily.puzzleId)
-    return friendRows(
-        game = daily.game,
-        times = times,
-        you = app.getString(R.string.friends_you),
-        friend = app.getString(R.string.friends_friend),
+    if (times.isEmpty()) {
+        return WinFriends(challenge = challenge)
+    }
+    val game = PuzzleGame.valueOf(shareTab(group).name)
+    return WinFriends(
+        rows =
+            friendRows(
+                game = daily.game,
+                times = times,
+                you = app.getString(R.string.friends_you),
+                friend = app.getString(R.string.friends_friend),
+            ),
+        waiting = app.friends.waiting(times),
+        onSeeAll = { navigate(friendsBoardRoute(game, daily.date, daily.play)) },
+        challenge = challenge,
+    )
+}
+
+fun challengeText(
+    daily: FinishedDaily,
+    challenge: LinkChallenge,
+): String? {
+    val theirs = challenge.score ?: return null
+    if (Challenges.route(daily.game) != challenge.route || daily.play != challenge.play || daily.date != challenge.date) {
+        return null
+    }
+    return "Time to beat: ${scoreText(daily.game, theirs)} · ${comparisonText(daily.game, daily.score, theirs)}"
+}
+
+fun comparisonText(
+    game: String,
+    mine: Score,
+    theirs: Score,
+): String {
+    val order = Challenges.compare(game, mine, theirs)
+    if (order == 0L) {
+        return "It's a tie!"
+    }
+    val mineMoves = mine.moves
+    val theirMoves = theirs.moves
+    val gap =
+        if (Challenges.movesFirst(game) && mineMoves != null && theirMoves != null && mineMoves != theirMoves) {
+            val moves = abs(mineMoves - theirMoves)
+            if (moves == 1) {
+                "1 move"
+            } else {
+                "$moves moves"
+            }
+        } else {
+            formatDuration(abs(mine.ms - theirs.ms))
+        }
+    return if (order < 0) {
+        "You won by $gap"
+    } else {
+        "$gap behind"
+    }
+}
+
+suspend fun dailyShareText(
+    app: PuzzlesApplication,
+    calendarGame: String,
+    play: String,
+): String {
+    val game = app.definition(PuzzleGame.valueOf(calendarGame)).sync.game
+    return Challenges.dailyShare(
+        app.getString(R.string.friends_share_daily),
+        game,
+        play,
+        LocalDate.now().toString(),
+        app.friends.myFriendCode(),
+    )
+}
+
+fun boardStart(
+    game: String?,
+    date: String?,
+    play: String?,
+): BoardUiState {
+    val today = LocalDate.now()
+    val day = date?.let { runCatching { LocalDate.parse(it) }.getOrNull() }?.takeIf { !it.isAfter(today) } ?: today
+    return BoardUiState(
+        game = PuzzleGame.entries.firstOrNull { it.name == game } ?: PuzzleGame.entries.first(),
+        date = day,
+        play = play,
     )
 }
 
@@ -38,9 +121,6 @@ fun friendRows(
     you: String,
     friend: String,
 ): List<WinFriendRow> {
-    if (times.size < 2) {
-        return emptyList()
-    }
     val leader = times.first()
     return times
         .mapIndexed { index, time ->
@@ -61,7 +141,7 @@ fun friendRows(
                     },
                 isMe = time.isMe,
             )
-        }.filterIndexed { index, row -> index < FRIENDS_SHOWN || row.isMe }
+        }
 }
 
 fun scoreText(

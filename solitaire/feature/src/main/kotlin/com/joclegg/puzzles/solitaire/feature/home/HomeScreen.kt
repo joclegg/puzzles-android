@@ -15,12 +15,14 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.joclegg.puzzles.core.ui.ContinueCard
+import com.joclegg.puzzles.core.ui.DailyShareButton
 import com.joclegg.puzzles.core.ui.MenuIcons
 import com.joclegg.puzzles.core.ui.MenuSection
 import com.joclegg.puzzles.core.ui.MenuTile
 import com.joclegg.puzzles.core.ui.formatDuration
 import com.joclegg.puzzles.core.ui.gameName
 import com.joclegg.puzzles.core.ui.home.GameHomeScaffold
+import com.joclegg.puzzles.core.ui.rememberDailyShare
 import com.joclegg.puzzles.core.ui.todayLabel
 import com.joclegg.puzzles.solitaire.core.data.SavedGame
 import com.joclegg.puzzles.solitaire.feature.R
@@ -111,6 +113,7 @@ fun HomeScreen(
                 modifier = Modifier.testTag("continue"),
             )
         }
+        val share = rememberDailyShare()
         MenuSection(stringResource(R.string.today), aside = todayLabel()) {
             MenuTile(
                 label =
@@ -122,6 +125,10 @@ fun HomeScreen(
                 accent = accent,
                 onClick = onDaily,
                 modifier = Modifier.fillMaxWidth().testTag("daily"),
+                trailing =
+                    share?.let { load ->
+                        { DailyShareButton(stringResource(com.joclegg.puzzles.core.ui.R.string.share_today), load("today")) }
+                    },
                 detail =
                     if (state.dailyWon) {
                         stringResource(R.string.won)
