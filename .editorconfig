@@ -14,6 +14,7 @@ max_line_length = 140
 ktlint_function_naming_ignore_when_annotated_with = Composable
 ij_kotlin_allow_trailing_comma = true
 ij_kotlin_allow_trailing_comma_on_call_site = true
+compose_allowed_composition_locals = LocalDailyShare,LocalHomeGame
 
 [*.{yaml,yml,json,toml}]
 indent_size = 2
