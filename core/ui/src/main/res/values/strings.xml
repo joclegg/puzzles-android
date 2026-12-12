@@ -39,4 +39,8 @@
     <string name="alternative_horse_squares">Horse Squares</string>
     <string name="alternative_card_stacks">Card Stacks</string>
     <string name="alternative_game_title">%1$s · %2$s</string>
+    <string name="share_daily">Share today\'s %1$s puzzle</string>
+    <string name="share_today">Share today\'s puzzle</string>
+    <string name="friends_not_played">Not played yet: %1$s</string>
+    <string name="friends_see_all">See all ›</string>
 </resources>

@@ -92,11 +92,10 @@ fun MenuTile(
                     }
                 }
             }
-            if (trailing != null) {
-                trailing()
-            } else if (done) {
+            trailing?.invoke()
+            if (done) {
                 DoneBadge(accent, size = 24)
-            } else {
+            } else if (trailing == null) {
                 Icon(MenuIcons.Chevron, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
@@ -105,6 +104,25 @@ fun MenuTile(
 
 @Composable
 fun DailyTile(
+    label: String,
+    done: Boolean,
+    accent: Color,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    onShare: (() -> Unit)? = null,
+) {
+    if (onShare == null) {
+        DailyTileCard(label, done, accent, onClick, modifier)
+    } else {
+        Box(modifier) {
+            DailyTileCard(label, done, accent, onClick, Modifier.fillMaxWidth())
+            DailyShareButton(stringResource(R.string.share_daily, label), onShare, Modifier.align(Alignment.TopEnd))
+        }
+    }
+}
+
+@Composable
+private fun DailyTileCard(
     label: String,
     done: Boolean,
     accent: Color,

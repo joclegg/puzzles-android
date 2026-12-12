@@ -28,6 +28,7 @@ import com.joclegg.puzzles.core.ui.TileGrid
 import com.joclegg.puzzles.core.ui.formatDuration
 import com.joclegg.puzzles.core.ui.gameName
 import com.joclegg.puzzles.core.ui.home.GameHomeScaffold
+import com.joclegg.puzzles.core.ui.rememberDailyShare
 import com.joclegg.puzzles.core.ui.todayLabel
 import com.joclegg.puzzles.sudoku.core.data.GameMode
 import com.joclegg.puzzles.sudoku.core.data.SavedGame
@@ -143,6 +144,7 @@ fun HomeScreen(
                 }
             }
         }
+        val share = rememberDailyShare()
         MenuSection(stringResource(R.string.today), aside = todayLabel()) {
             TileGrid(count = mode.levels.size, columns = 3) { index, tileModifier ->
                 val level = mode.levels[index]
@@ -152,6 +154,7 @@ fun HomeScreen(
                     accent = accent,
                     onClick = { onDaily(mode, level) },
                     modifier = tileModifier.testTag("daily_${level.name.lowercase()}"),
+                    onShare = share?.invoke("${mode.name.lowercase()}_${level.name.lowercase()}"),
                 )
             }
         }

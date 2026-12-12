@@ -17,11 +17,13 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.joclegg.puzzles.core.ui.DailyShareButton
 import com.joclegg.puzzles.core.ui.MenuIcons
 import com.joclegg.puzzles.core.ui.MenuSection
 import com.joclegg.puzzles.core.ui.MenuTile
 import com.joclegg.puzzles.core.ui.gameName
 import com.joclegg.puzzles.core.ui.home.GameHomeScaffold
+import com.joclegg.puzzles.core.ui.rememberDailyShare
 import com.joclegg.puzzles.core.ui.todayLabel
 import com.joclegg.puzzles.fiveletters.core.data.GameStatus
 import com.joclegg.puzzles.fiveletters.feature.R
@@ -109,12 +111,17 @@ fun HomeScreen(
         gameIcon = { FiveLettersGameIcon() },
         modifier = modifier,
     ) {
+        val share = rememberDailyShare()
         MenuSection(stringResource(R.string.today), aside = todayLabel()) {
             MenuTile(
                 label = "Today's word · #${state.dailyNumber}",
                 accent = accent,
                 onClick = onDaily,
                 modifier = Modifier.fillMaxWidth().testTag("daily"),
+                trailing =
+                    share?.let { load ->
+                        { DailyShareButton(stringResource(com.joclegg.puzzles.core.ui.R.string.share_today), load("today")) }
+                    },
                 detail = state.dailyResult.label(),
                 icon = MenuIcons.Today,
                 active = state.dailyResult == GameStatus.IN_PROGRESS,

@@ -5,9 +5,9 @@ import com.joclegg.puzzles.core.sync.FinishedDaily
 import com.joclegg.puzzles.core.sync.FriendTime
 import com.joclegg.puzzles.core.sync.Score
 import com.joclegg.puzzles.core.ui.WinFriendRow
+import com.joclegg.puzzles.core.ui.WinFriends
 import com.joclegg.puzzles.core.ui.formatDuration
-
-private const val FRIENDS_SHOWN = 3
+import java.time.LocalDate
 
 suspend fun lastDaily(
     app: PuzzlesApplication,
@@ -20,15 +20,54 @@ suspend fun lastDaily(
 suspend fun winFriends(
     app: PuzzlesApplication,
     group: String,
-): List<WinFriendRow> {
-    val daily = lastDaily(app, group) ?: return emptyList()
+    navigate: (String) -> Unit,
+): WinFriends {
+    val daily = lastDaily(app, group) ?: return WinFriends()
     app.friends.pushResults(app.games.map { it.sync })
     val times = app.friends.times(daily.game, daily.puzzleId)
-    return friendRows(
-        game = daily.game,
-        times = times,
-        you = app.getString(R.string.friends_you),
-        friend = app.getString(R.string.friends_friend),
+    if (times.isEmpty()) {
+        return WinFriends()
+    }
+    val game = PuzzleGame.valueOf(shareTab(group).name)
+    return WinFriends(
+        rows =
+            friendRows(
+                game = daily.game,
+                times = times,
+                you = app.getString(R.string.friends_you),
+                friend = app.getString(R.string.friends_friend),
+            ),
+        waiting = app.friends.waiting(times),
+        onSeeAll = { navigate(friendsBoardRoute(game, daily.date, daily.play)) },
+    )
+}
+
+suspend fun dailyShareText(
+    app: PuzzlesApplication,
+    calendarGame: String,
+    play: String,
+): String {
+    val game = app.definition(PuzzleGame.valueOf(calendarGame)).sync.game
+    return Challenges.dailyShare(
+        app.getString(R.string.friends_share_daily),
+        game,
+        play,
+        LocalDate.now().toString(),
+        app.friends.myFriendCode(),
+    )
+}
+
+fun boardStart(
+    game: String?,
+    date: String?,
+    play: String?,
+): BoardUiState {
+    val today = LocalDate.now()
+    val day = date?.let { runCatching { LocalDate.parse(it) }.getOrNull() }?.takeIf { !it.isAfter(today) } ?: today
+    return BoardUiState(
+        game = PuzzleGame.entries.firstOrNull { it.name == game } ?: PuzzleGame.entries.first(),
+        date = day,
+        play = play,
     )
 }
 
@@ -38,9 +77,6 @@ fun friendRows(
     you: String,
     friend: String,
 ): List<WinFriendRow> {
-    if (times.size < 2) {
-        return emptyList()
-    }
     val leader = times.first()
     return times
         .mapIndexed { index, time ->
@@ -61,7 +97,7 @@ fun friendRows(
                     },
                 isMe = time.isMe,
             )
-        }.filterIndexed { index, row -> index < FRIENDS_SHOWN || row.isMe }
+        }
 }
 
 fun scoreText(

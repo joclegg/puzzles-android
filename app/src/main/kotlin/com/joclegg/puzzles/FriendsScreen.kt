@@ -50,9 +50,18 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.time.LocalDate
 import android.graphics.Color as AndroidColor
 
 const val FRIENDS_ROUTE = "friends"
+const val FRIENDS_BOARD_ROUTE = "friends?game={game}&date={date}&play={play}"
+
+fun friendsBoardRoute(
+    game: PuzzleGame,
+    date: String,
+    play: String,
+): String = "friends?game=${game.name}&date=$date&play=$play"
+
 private const val QR_SIZE = 512
 
 data class FriendsUiState(
@@ -60,18 +69,57 @@ data class FriendsUiState(
     val loaded: Boolean = false,
     val profile: FriendProfile? = null,
     val friends: List<Friend> = emptyList(),
+    val board: BoardUiState = BoardUiState(),
 )
 
 class FriendsViewModel(
     private val friends: Friends,
+    private val syncGame: (PuzzleGame) -> String,
+    start: BoardUiState,
 ) : ViewModel() {
-    private val _state = MutableStateFlow(FriendsUiState())
+    private val _state = MutableStateFlow(FriendsUiState(board = start))
     val state: StateFlow<FriendsUiState> = _state.asStateFlow()
 
     fun load(signedIn: Boolean) {
         _state.update { it.copy(signedIn = signedIn) }
         if (signedIn) {
             refresh()
+            loadBoard()
+        }
+    }
+
+    fun selectGame(game: PuzzleGame) {
+        _state.update { it.copy(board = it.board.copy(game = game, play = null, tabs = null)) }
+        loadBoard()
+    }
+
+    fun moveDay(days: Long) {
+        val next =
+            _state.value.board.date
+                .plusDays(days)
+        if (next.isAfter(LocalDate.now())) {
+            return
+        }
+        _state.update { it.copy(board = it.board.copy(date = next, tabs = null)) }
+        loadBoard()
+    }
+
+    fun selectPlay(play: String) {
+        _state.update { it.copy(board = it.board.copy(play = play)) }
+    }
+
+    private fun loadBoard() {
+        val board = _state.value.board
+        viewModelScope.launch {
+            val game = syncGame(board.game)
+            val tabs = Challenges.boardTabs(game, friends.board(game, board.date.toString()))
+            _state.update {
+                if (it.board.game == board.game && it.board.date == board.date) {
+                    it.copy(board = it.board.copy(tabs = tabs))
+                } else {
+                    it
+                }
+            }
         }
     }
 
@@ -120,8 +168,9 @@ fun FriendsRoute(
     onSignIn: () -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    start: BoardUiState = BoardUiState(),
 ) {
-    val model = viewModel { FriendsViewModel(app.friends) }
+    val model = viewModel { FriendsViewModel(app.friends, { app.definition(it).sync.game }, start) }
     val state by model.state.collectAsStateWithLifecycle()
     LaunchedEffect(signedIn) { model.load(signedIn) }
     val context = LocalContext.current
@@ -135,6 +184,10 @@ fun FriendsRoute(
         onNewCode = model::newCode,
         onAddCode = model::addCode,
         onRemove = model::remove,
+        onBoardGame = model::selectGame,
+        onBoardDay = model::moveDay,
+        onBoardPlay = model::selectPlay,
+        boardSyncGame = app.definition(state.board.game).sync.game,
         modifier = modifier,
     )
 }
@@ -149,6 +202,10 @@ fun FriendsScreen(
     onNewCode: () -> Unit,
     onAddCode: (String) -> Unit,
     onRemove: (Friend) -> Unit,
+    onBoardGame: (PuzzleGame) -> Unit,
+    onBoardDay: (Long) -> Unit,
+    onBoardPlay: (String) -> Unit,
+    boardSyncGame: String,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -166,6 +223,7 @@ fun FriendsScreen(
             }
             return@Column
         }
+        FriendsBoardSection(state.board, boardSyncGame, onBoardGame, onBoardDay, onBoardPlay)
         NameSection(state, onSaveName)
         state.profile?.let { profile ->
             InviteSection(Challenges.inviteLink(profile.friendCode), onShareInvite, onNewCode)

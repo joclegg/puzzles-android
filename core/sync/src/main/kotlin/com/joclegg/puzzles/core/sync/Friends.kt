@@ -151,6 +151,35 @@ class Friends(
                 }.sortedWith { a, b -> Challenges.compare(game, a.score, b.score).coerceIn(-1, 1).toInt() }
         }
 
+    suspend fun waiting(times: List<FriendTime>): List<String> {
+        val played = times.map { it.userId }.toSet()
+        return friends().filter { it.userId !in played }.map { it.name }
+    }
+
+    suspend fun board(
+        game: String,
+        date: String,
+    ): List<Pair<String, FriendTime>> =
+        withContext(io) {
+            val token = auth.accessToken() ?: return@withContext emptyList()
+            val me = userId(token) ?: return@withContext emptyList()
+            val rows = select("results?select=user_id,puzzle_id,time_ms,moves&game=eq.$game&puzzle_id=like.daily*$date*", token).orEmpty()
+            val names =
+                select("profiles?select=user_id,display_name", token)
+                    .orEmpty()
+                    .associate { it.getString("user_id") to it.getString("display_name") }
+            rows.map { row ->
+                val userId = row.getString("user_id")
+                row.getString("puzzle_id") to
+                    FriendTime(
+                        userId = userId,
+                        name = names[userId],
+                        score = Score(row.getLong("time_ms"), row.optInt("moves").takeIf { !row.isNull("moves") }),
+                        isMe = userId == me,
+                    )
+            }
+        }
+
     private suspend fun addPendingFriend(token: String): Boolean {
         val code = store.pendingFriendCode() ?: return true
         val response =

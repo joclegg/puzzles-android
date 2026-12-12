@@ -87,4 +87,44 @@ class ChallengesTest {
         // Assert
         assertEquals(-1L, order)
     }
+
+    @Test
+    fun `given a day of friends' sudoku times when the board is built then each difficulty is a tab ranked by time`() {
+        // Arrange
+        fun time(
+            user: String,
+            ms: Long,
+        ) = FriendTime(user, user, Score(ms, null), user == "me")
+        val rows =
+            listOf(
+                "daily_classic_hard:2026-12-12" to time("me", 9000),
+                "daily_classic_easy:2026-12-12" to time("me", 5000),
+                "daily_classic_easy:2026-12-12" to time("ann", 4000),
+                "daily2_2026-12-12" to time("bob", 1000),
+            )
+
+        // Act
+        val tabs = Challenges.boardTabs("sudoku", rows)
+
+        // Assert
+        assertEquals(
+            listOf(
+                BoardTab("classic_easy", "Classic easy", listOf(time("ann", 4000), time("me", 5000))),
+                BoardTab("classic_hard", "Classic hard", listOf(time("me", 9000))),
+            ),
+            tabs,
+        )
+    }
+
+    @Test
+    fun `given a daily not yet played when it is shared then the link has no time`() {
+        // Act
+        val text = Challenges.dailyShare("Can you beat me at this puzzle?", "kakuro", "8", "2026-12-12", "JO7K2Q")
+
+        // Assert
+        assertEquals(
+            "Can you beat me at this puzzle?\nhttps://joclegg.github.io/puzzles-web/#/kakuro/play/8?d=2026-12-12&f=JO7K2Q",
+            text,
+        )
+    }
 }

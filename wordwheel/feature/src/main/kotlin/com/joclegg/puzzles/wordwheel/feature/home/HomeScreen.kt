@@ -24,6 +24,7 @@ private val homeOptions =
         options = Level.entries,
         label = { it.label() },
         dailyTag = { "daily_${it.letters}" },
+        dailyPlay = { it.name.lowercase() },
         newTag = { "level_${it.letters}" },
         gameId = { it.id },
         gameTitle = { it.ref.title() },
