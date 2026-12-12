@@ -6,6 +6,8 @@ import java.net.URLEncoder
 data class Score(
     val ms: Long,
     val moves: Int?,
+    val hints: Int? = null,
+    val mistakes: Int? = null,
 )
 
 data class FinishedDaily(
@@ -48,6 +50,26 @@ object Challenges {
         }
         return changes.substringBefore(';').split(',').count { it.isNotEmpty() }
     }
+
+    fun scoreDetails(
+        game: String,
+        score: Score,
+    ): String =
+        listOfNotNull(
+            score.moves?.takeIf { !movesFirst(game) }?.let { countText(it, "move") },
+            score.hints?.takeIf { it > 0 }?.let { countText(it, "hint") },
+            score.mistakes?.takeIf { it > 0 }?.let { countText(it, "mistake") },
+        ).joinToString(" · ")
+
+    private fun countText(
+        count: Int,
+        one: String,
+    ): String =
+        if (count == 1) {
+            "1 $one"
+        } else {
+            "$count ${one}s"
+        }
 
     fun movesFirst(game: String): Boolean = game in MOVES_FIRST
 
@@ -111,7 +133,13 @@ object Challenges {
                 puzzleId = puzzleId.lowercase(),
                 date = daily.date,
                 play = daily.play,
-                score = Score(ms, save.number("moveCount")?.toInt() ?: guesses),
+                score =
+                    Score(
+                        ms,
+                        save.number("moveCount")?.toInt() ?: guesses,
+                        save.number("hints")?.toInt(),
+                        save.number("mistakes")?.toInt(),
+                    ),
                 finishedAt = finishedAt,
             )
         }

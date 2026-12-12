@@ -140,6 +140,7 @@ fun friendRows(
                         "+" + formatDuration(maxOf(0L, time.score.ms - leader.score.ms))
                     },
                 isMe = time.isMe,
+                details = Challenges.scoreDetails(game, time.score),
             )
         }
 }

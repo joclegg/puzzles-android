@@ -108,6 +108,30 @@ class ChallengesTest {
     }
 
     @Test
+    fun `given moves hints and mistakes when details are written then each is counted`() {
+        // Arrange
+        val score = Score(60000, 12, 1, 2)
+
+        // Act
+        val details = Challenges.scoreDetails("slideOut", score)
+
+        // Assert
+        assertEquals("12 moves · 1 hint · 2 mistakes", details)
+    }
+
+    @Test
+    fun `given Code Breaker attempts and no hints when details are written then there are none`() {
+        // Arrange
+        val score = Score(60000, 4, 0, null)
+
+        // Act
+        val details = Challenges.scoreDetails("codeBreaker", score)
+
+        // Assert
+        assertEquals("", details)
+    }
+
+    @Test
     fun `given Two Tone board sizes when the board is built then the tabs go by size`() {
         // Arrange
         val time = FriendTime("me", "me", Score(1000, null), true)

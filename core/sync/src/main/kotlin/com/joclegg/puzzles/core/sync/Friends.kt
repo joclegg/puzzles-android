@@ -34,24 +34,15 @@ class Friends(
         withContext(io) {
             val token = auth.accessToken() ?: return@withContext false
             val uploaded = store.uploadedResults()
-            val rows =
-                Challenges
-                    .firstSolves(
-                        sources.flatMap { source ->
-                            Challenges.finishedDailies(source.game, source.changedSince(0).map { it.data })
-                        },
-                    ).filter { "${it.game}/${it.puzzleId}" !in uploaded }
+            val solves =
+                Challenges.firstSolves(
+                    sources.flatMap { source ->
+                        Challenges.finishedDailies(source.game, source.changedSince(0).map { it.data })
+                    },
+                )
+            val rows = solves.filter { "${it.game}/${it.puzzleId}" !in uploaded }
             if (rows.isNotEmpty()) {
-                val body = JSONArray()
-                rows.forEach { daily ->
-                    body.put(
-                        JSONObject()
-                            .put("game", daily.game)
-                            .put("puzzle_id", daily.puzzleId)
-                            .put("time_ms", maxOf(1L, daily.score.ms))
-                            .put("moves", daily.score.moves ?: JSONObject.NULL),
-                    )
-                }
+                val body = resultsJson(rows)
                 val response =
                     http.send(
                         "POST",
@@ -63,6 +54,14 @@ class Friends(
                     return@withContext false
                 }
                 store.setUploadedResults(uploaded + rows.map { "${it.game}/${it.puzzleId}" })
+            }
+            val filled = store.filledResults()
+            val fills = solves.filter { "${it.game}/${it.puzzleId}" !in filled }
+            if (fills.isNotEmpty()) {
+                if (!rpc("fill_results", JSONObject().put("rows", resultsJson(fills)))) {
+                    return@withContext false
+                }
+                store.setFilledResults(filled + fills.map { "${it.game}/${it.puzzleId}" })
             }
             addPendingFriend(token)
         }
@@ -133,7 +132,7 @@ class Friends(
             val token = auth.accessToken() ?: return@withContext emptyList()
             val me = userId(token) ?: return@withContext emptyList()
             val id = URLEncoder.encode(puzzleId, "UTF-8")
-            val rows = select("results?select=user_id,time_ms,moves&game=eq.$game&puzzle_id=eq.$id", token).orEmpty()
+            val rows = select("results?select=user_id,time_ms,moves,hints,mistakes&game=eq.$game&puzzle_id=eq.$id", token).orEmpty()
             val ids = rows.map { it.getString("user_id") }
             val names =
                 if (ids.isEmpty()) {
@@ -149,7 +148,7 @@ class Friends(
                     FriendTime(
                         userId = userId,
                         name = names[userId],
-                        score = Score(row.getLong("time_ms"), row.optInt("moves").takeIf { !row.isNull("moves") }),
+                        score = scoreOf(row),
                         isMe = userId == me,
                     )
                 }.sortedWith { a, b -> Challenges.compare(game, a.score, b.score).coerceIn(-1, 1).toInt() }
@@ -167,7 +166,8 @@ class Friends(
         withContext(io) {
             val token = auth.accessToken() ?: return@withContext emptyList()
             val me = userId(token) ?: return@withContext emptyList()
-            val rows = select("results?select=user_id,puzzle_id,time_ms,moves&game=eq.$game&puzzle_id=like.daily*$date*", token).orEmpty()
+            val columns = "user_id,puzzle_id,time_ms,moves,hints,mistakes"
+            val rows = select("results?select=$columns&game=eq.$game&puzzle_id=like.daily*$date*", token).orEmpty()
             val names =
                 select("profiles?select=user_id,display_name", token)
                     .orEmpty()
@@ -178,7 +178,7 @@ class Friends(
                     FriendTime(
                         userId = userId,
                         name = names[userId],
-                        score = Score(row.getLong("time_ms"), row.optInt("moves").takeIf { !row.isNull("moves") }),
+                        score = scoreOf(row),
                         isMe = userId == me,
                     )
             }
@@ -198,6 +198,30 @@ class Friends(
         }
         return response.ok
     }
+
+    private fun resultsJson(dailies: List<FinishedDaily>): JSONArray {
+        val body = JSONArray()
+        dailies.forEach { daily ->
+            body.put(
+                JSONObject()
+                    .put("game", daily.game)
+                    .put("puzzle_id", daily.puzzleId)
+                    .put("time_ms", maxOf(1L, daily.score.ms))
+                    .put("moves", daily.score.moves ?: JSONObject.NULL)
+                    .put("hints", daily.score.hints ?: JSONObject.NULL)
+                    .put("mistakes", daily.score.mistakes ?: JSONObject.NULL),
+            )
+        }
+        return body
+    }
+
+    private fun scoreOf(row: JSONObject): Score =
+        Score(
+            row.getLong("time_ms"),
+            row.optInt("moves").takeIf { !row.isNull("moves") },
+            row.optInt("hints").takeIf { !row.isNull("hints") },
+            row.optInt("mistakes").takeIf { !row.isNull("mistakes") },
+        )
 
     private suspend fun rpc(
         name: String,

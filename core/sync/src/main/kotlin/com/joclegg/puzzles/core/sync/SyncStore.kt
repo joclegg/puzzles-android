@@ -103,11 +103,18 @@ class SyncStore(
         store.edit { it[UPLOADED_RESULTS] = keys.toSet() }
     }
 
+    suspend fun filledResults(): Set<String> = store.data.first()[FILLED_RESULTS].orEmpty()
+
+    suspend fun setFilledResults(keys: Collection<String>) {
+        store.edit { it[FILLED_RESULTS] = keys.toSet() }
+    }
+
     private companion object {
         val PENDING_FRIEND_CODE = stringPreferencesKey("pending_friend_code")
         val LINK_CHALLENGE = stringPreferencesKey("link_challenge")
         val MY_FRIEND_CODE = stringPreferencesKey("my_friend_code")
         val UPLOADED_RESULTS = stringSetPreferencesKey("uploaded_results")
+        val FILLED_RESULTS = stringSetPreferencesKey("filled_results")
         val SESSION = stringPreferencesKey("session")
         val VERIFIER = stringPreferencesKey("verifier")
         val PULLED = stringPreferencesKey("pulled")
