@@ -39,6 +39,16 @@ object Challenges {
 
     fun route(game: String): String = game.replace(Regex("[A-Z]")) { "-" + it.value.lowercase() }
 
+    private fun codeBreakerGuesses(
+        game: String,
+        changes: String,
+    ): Int? {
+        if (game != "codeBreaker" || changes.isEmpty()) {
+            return null
+        }
+        return changes.substringBefore(';').split(',').count { it.isNotEmpty() }
+    }
+
     fun movesFirst(game: String): Boolean = game in MOVES_FIRST
 
     fun boardTabs(
@@ -87,7 +97,7 @@ object Challenges {
             if (ms == null || ms < 0) {
                 return@mapNotNull null
             }
-            val guesses = save.optJSONArray("guesses")?.length()
+            val guesses = save.optJSONArray("guesses")?.length() ?: codeBreakerGuesses(game, save.optString("changes", ""))
             FinishedDaily(
                 game = game,
                 puzzleId = puzzleId.lowercase(),
