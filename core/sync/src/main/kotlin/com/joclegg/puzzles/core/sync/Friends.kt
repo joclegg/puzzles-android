@@ -132,7 +132,7 @@ class Friends(
             val token = auth.accessToken() ?: return@withContext emptyList()
             val me = userId(token) ?: return@withContext emptyList()
             val id = URLEncoder.encode(puzzleId, "UTF-8")
-            val rows = select("results?select=user_id,time_ms,moves,hints,mistakes&game=eq.$game&puzzle_id=eq.$id", token).orEmpty()
+            val rows = select("results?select=user_id,time_ms,moves,hints,mistakes,retries&game=eq.$game&puzzle_id=eq.$id", token).orEmpty()
             val ids = rows.map { it.getString("user_id") }
             val names =
                 if (ids.isEmpty()) {
@@ -166,7 +166,7 @@ class Friends(
         withContext(io) {
             val token = auth.accessToken() ?: return@withContext emptyList()
             val me = userId(token) ?: return@withContext emptyList()
-            val columns = "user_id,puzzle_id,time_ms,moves,hints,mistakes"
+            val columns = "user_id,puzzle_id,time_ms,moves,hints,mistakes,retries"
             val rows = select("results?select=$columns&game=eq.$game&puzzle_id=like.daily*$date*", token).orEmpty()
             val names =
                 select("profiles?select=user_id,display_name", token)
@@ -209,7 +209,8 @@ class Friends(
                     .put("time_ms", maxOf(1L, daily.score.ms))
                     .put("moves", daily.score.moves ?: JSONObject.NULL)
                     .put("hints", daily.score.hints ?: JSONObject.NULL)
-                    .put("mistakes", daily.score.mistakes ?: JSONObject.NULL),
+                    .put("mistakes", daily.score.mistakes ?: JSONObject.NULL)
+                    .put("retries", daily.score.retries ?: JSONObject.NULL),
             )
         }
         return body
@@ -221,6 +222,7 @@ class Friends(
             row.optInt("moves").takeIf { !row.isNull("moves") },
             row.optInt("hints").takeIf { !row.isNull("hints") },
             row.optInt("mistakes").takeIf { !row.isNull("mistakes") },
+            row.optInt("retries").takeIf { !row.isNull("retries") },
         )
 
     private suspend fun rpc(

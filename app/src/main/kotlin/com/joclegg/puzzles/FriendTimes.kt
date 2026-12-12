@@ -66,19 +66,7 @@ fun comparisonText(
     if (order == 0L) {
         return "It's a tie!"
     }
-    val mineMoves = mine.moves
-    val theirMoves = theirs.moves
-    val gap =
-        if (Challenges.movesFirst(game) && mineMoves != null && theirMoves != null && mineMoves != theirMoves) {
-            val moves = abs(mineMoves - theirMoves)
-            if (moves == 1) {
-                "1 attempt"
-            } else {
-                "$moves attempts"
-            }
-        } else {
-            formatDuration(abs(mine.ms - theirs.ms))
-        }
+    val gap = Challenges.scoreGap(game, mine, theirs)?.text ?: formatDuration(abs(mine.ms - theirs.ms))
     return if (order < 0) {
         "You won by $gap"
     } else {
@@ -151,7 +139,7 @@ fun scoreText(
 ): String {
     val attempts = score.moves
     return if (Challenges.movesFirst(game) && attempts != null) {
-        "${attemptsText(attempts)} · ${formatDuration(score.ms)}"
+        "${Challenges.movesText(game, attempts)} · ${formatDuration(score.ms)}"
     } else {
         formatDuration(score.ms)
     }
@@ -166,10 +154,3 @@ suspend fun withChallengeLink(
     val link = Challenges.link(daily.game, daily.play, daily.date, daily.score, app.friends.myFriendCode())
     return Challenges.withLink(text, link)
 }
-
-private fun attemptsText(attempts: Int): String =
-    if (attempts == 1) {
-        "1 attempt"
-    } else {
-        "$attempts attempts"
-    }

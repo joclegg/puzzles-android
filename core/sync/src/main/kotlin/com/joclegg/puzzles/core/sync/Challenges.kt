@@ -8,6 +8,12 @@ data class Score(
     val moves: Int?,
     val hints: Int? = null,
     val mistakes: Int? = null,
+    val retries: Int? = null,
+)
+
+data class ScoreGap(
+    val by: Int,
+    val text: String,
 )
 
 data class FinishedDaily(
@@ -33,7 +39,8 @@ data class BoardTab(
 object Challenges {
     const val SITE_URL = "https://joclegg.github.io/puzzles-web/"
     const val TODAY_PLAY = "today"
-    private val MOVES_FIRST = setOf("codeBreaker", "fiveLetters")
+    private val ATTEMPTS = setOf("codeBreaker", "fiveLetters")
+    private val MOVES_FIRST = ATTEMPTS + setOf("slideOut", "solitaire")
     private val DONE = setOf("solved", "completed", "won")
     private val PLAY_ORDER = listOf("today", "beginner", "easy", "medium", "hard", "expert")
     private val SUDOKU_DAILY = Regex("^daily_([a-z]+_[a-z]+):(\\d{4}-\\d{2}-\\d{2})$")
@@ -59,16 +66,48 @@ object Challenges {
             score.moves?.takeIf { !movesFirst(game) }?.let { countText(it, "move") },
             score.hints?.takeIf { it > 0 }?.let { countText(it, "hint") },
             score.mistakes?.takeIf { it > 0 }?.let { countText(it, "mistake") },
+            score.retries?.takeIf { it > 0 }?.let { countText(it, "retry", "retries") },
         ).joinToString(" · ")
+
+    fun movesText(
+        game: String,
+        count: Int,
+    ): String =
+        if (game in ATTEMPTS) {
+            countText(count, "attempt")
+        } else {
+            countText(count, "move")
+        }
+
+    fun scoreGap(
+        game: String,
+        mine: Score,
+        theirs: Score,
+    ): ScoreGap? {
+        val keys =
+            listOf(
+                Triple(mine.retries, theirs.retries) { n: Int -> countText(n, "retry", "retries") },
+                Triple(mine.moves.takeIf { movesFirst(game) }, theirs.moves) { n: Int -> movesText(game, n) },
+                Triple(mine.hints, theirs.hints) { n: Int -> countText(n, "hint") },
+                Triple(mine.mistakes, theirs.mistakes) { n: Int -> countText(n, "mistake") },
+            )
+        for ((a, b, text) in keys) {
+            if (a != null && b != null && a != b) {
+                return ScoreGap(a - b, text(kotlin.math.abs(a - b)))
+            }
+        }
+        return null
+    }
 
     private fun countText(
         count: Int,
         one: String,
+        many: String = "${one}s",
     ): String =
         if (count == 1) {
             "1 $one"
         } else {
-            "$count ${one}s"
+            "$count $many"
         }
 
     fun movesFirst(game: String): Boolean = game in MOVES_FIRST
@@ -114,35 +153,47 @@ object Challenges {
     fun finishedDailies(
         game: String,
         saves: List<JSONObject>,
-    ): List<FinishedDaily> =
-        saves.mapNotNull { save ->
-            val puzzleId = save.text("puzzleId") ?: save.text("dealId") ?: save.text("wordId")
-            val finishedAt = save.number("finishedAt")
-            if (puzzleId == null || !puzzleId.startsWith("daily_") || finishedAt == null || save.optString("status") !in DONE) {
-                return@mapNotNull null
+    ): List<FinishedDaily> {
+        val losses =
+            saves.mapNotNull { save ->
+                val id = save.text("puzzleId") ?: save.text("dealId") ?: save.text("wordId")
+                val at = save.number("finishedAt")
+                if (save.optString("status") == "lost" && id != null && at != null) {
+                    id.lowercase() to at
+                } else {
+                    null
+                }
             }
-            val daily = dailyPlay(puzzleId) ?: return@mapNotNull null
-            val started = save.number("startedAt")
-            val ms = save.number("elapsedMs") ?: started?.let { finishedAt - it }
-            if (ms == null || ms < 0) {
-                return@mapNotNull null
-            }
-            val guesses = save.optJSONArray("guesses")?.length() ?: codeBreakerGuesses(game, save.optString("changes", ""))
-            FinishedDaily(
-                game = game,
-                puzzleId = puzzleId.lowercase(),
-                date = daily.date,
-                play = daily.play,
-                score =
-                    Score(
-                        ms,
-                        save.number("moveCount")?.toInt() ?: guesses,
-                        save.number("hints")?.toInt(),
-                        save.number("mistakes")?.toInt(),
-                    ),
-                finishedAt = finishedAt,
-            )
+        return saves.mapNotNull { save ->
+                val puzzleId = save.text("puzzleId") ?: save.text("dealId") ?: save.text("wordId")
+                val finishedAt = save.number("finishedAt")
+                if (puzzleId == null || !puzzleId.startsWith("daily_") || finishedAt == null || save.optString("status") !in DONE) {
+                    return@mapNotNull null
+                }
+                val daily = dailyPlay(puzzleId) ?: return@mapNotNull null
+                val started = save.number("startedAt")
+                val ms = save.number("elapsedMs") ?: started?.let { finishedAt - it }
+                if (ms == null || ms < 0) {
+                    return@mapNotNull null
+                }
+                val guesses = save.optJSONArray("guesses")?.length() ?: codeBreakerGuesses(game, save.optString("changes", ""))
+                FinishedDaily(
+                    game = game,
+                    puzzleId = puzzleId.lowercase(),
+                    date = daily.date,
+                    play = daily.play,
+                    score =
+                        Score(
+                            ms,
+                            save.number("moveCount")?.toInt() ?: guesses,
+                            save.number("hints")?.toInt(),
+                            save.number("mistakes")?.toInt(),
+                            losses.count { (id, at) -> id == puzzleId.lowercase() && at < finishedAt },
+                        ),
+                    finishedAt = finishedAt,
+                )
         }
+    }
 
     fun firstSolves(dailies: List<FinishedDaily>): List<FinishedDaily> =
         dailies
@@ -185,10 +236,8 @@ object Challenges {
         mine: Score,
         theirs: Score,
     ): Long {
-        if (movesFirst(game) && mine.moves != null && theirs.moves != null && mine.moves != theirs.moves) {
-            return (mine.moves - theirs.moves).toLong()
-        }
-        return mine.ms - theirs.ms
+        val gap = scoreGap(game, mine, theirs) ?: return mine.ms - theirs.ms
+        return gap.by.toLong()
     }
 
     fun withLink(

@@ -4,6 +4,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -53,7 +54,10 @@ class ChallengesTest {
         val dailies = Challenges.finishedDailies("fiveLetters", listOf(save))
 
         // Assert
-        assertEquals(listOf(FinishedDaily("fiveLetters", "daily_2026-12-12", "2026-12-12", "today", Score(60000, 3), 61000)), dailies)
+        assertEquals(
+            listOf(FinishedDaily("fiveLetters", "daily_2026-12-12", "2026-12-12", "today", Score(60000, 3, retries = 0), 61000)),
+            dailies,
+        )
     }
 
     @Test
@@ -72,7 +76,7 @@ class ChallengesTest {
         val dailies = Challenges.finishedDailies("codeBreaker", listOf(save))
 
         // Assert
-        assertEquals(listOf(Score(90000, 3)), dailies.map { it.score })
+        assertEquals(listOf(Score(90000, 3, retries = 0)), dailies.map { it.score })
     }
 
     @Test
@@ -113,7 +117,7 @@ class ChallengesTest {
         val score = Score(60000, 12, 1, 2)
 
         // Act
-        val details = Challenges.scoreDetails("slideOut", score)
+        val details = Challenges.scoreDetails("sudoku", score)
 
         // Assert
         assertEquals("12 moves · 1 hint · 2 mistakes", details)
@@ -129,6 +133,59 @@ class ChallengesTest {
 
         // Assert
         assertEquals("", details)
+    }
+
+    @Test
+    fun `given Mines losses before the win when dailies are found then they count as retries`() {
+        // Arrange
+        val saves =
+            listOf(10L, 20L).map { JSONObject().put("puzzleId", "daily_2026-12-12_easy").put("status", "lost").put("finishedAt", it) } +
+                JSONObject().put("puzzleId", "daily_2026-12-12_easy").put("status", "solved").put("elapsedMs", 5000L).put("finishedAt", 30L)
+
+        // Act
+        val dailies = Challenges.finishedDailies("mines", saves)
+
+        // Assert
+        assertEquals(listOf(2), dailies.map { it.score.retries })
+    }
+
+    @Test
+    fun `given fewer retries but a slower time when scores are compared then fewer retries rank first`() {
+        // Arrange
+        val mine = Score(90000, null, retries = 0)
+        val theirs = Score(30000, null, retries = 1)
+
+        // Act
+        val order = Challenges.compare("mines", mine, theirs)
+
+        // Assert
+        assertTrue(order < 0)
+    }
+
+    @Test
+    fun `given fewer hints but a slower time when scores are compared then fewer hints rank first`() {
+        // Arrange
+        val mine = Score(90000, null, hints = 0, mistakes = 3)
+        val theirs = Score(30000, null, hints = 1, mistakes = 0)
+
+        // Act
+        val order = Challenges.compare("sudoku", mine, theirs)
+
+        // Assert
+        assertTrue(order < 0)
+    }
+
+    @Test
+    fun `given Slide Out moves when scores are compared then fewer moves win`() {
+        // Arrange
+        val mine = Score(90000, 10)
+        val theirs = Score(30000, 12)
+
+        // Act
+        val gap = Challenges.scoreGap("slideOut", mine, theirs)
+
+        // Assert
+        assertEquals(ScoreGap(-2, "2 moves"), gap)
     }
 
     @Test
