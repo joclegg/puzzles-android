@@ -78,6 +78,7 @@ fun LauncherScreen(
     medals: Map<PuzzleGame, Medal>,
     onSettingsClick: () -> Unit,
     onHistoryClick: () -> Unit,
+    onFriendsClick: () -> Unit,
     onSudokuClick: () -> Unit,
     onSolitaireClick: () -> Unit,
     onTwoToneClick: () -> Unit,
@@ -279,6 +280,9 @@ fun LauncherScreen(
             ) {
                 ChessGameIcon()
             }
+        }
+        OutlinedButton(onClick = onFriendsClick, modifier = Modifier.fillMaxWidth().testTag("friends")) {
+            Text(stringResource(R.string.friends_launcher))
         }
     }
 }

@@ -5,6 +5,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -66,7 +67,40 @@ class SyncStore(
         store.edit { it[remoteSettingsKey(game)] = data.toString() }
     }
 
+    suspend fun pendingFriendCode(): String? = store.data.first()[PENDING_FRIEND_CODE]
+
+    suspend fun setPendingFriendCode(code: String?) {
+        store.edit { prefs ->
+            if (code == null) {
+                prefs.remove(PENDING_FRIEND_CODE)
+            } else {
+                prefs[PENDING_FRIEND_CODE] = code
+            }
+        }
+    }
+
+    suspend fun myFriendCode(): String? = store.data.first()[MY_FRIEND_CODE]
+
+    suspend fun setMyFriendCode(code: String?) {
+        store.edit { prefs ->
+            if (code == null) {
+                prefs.remove(MY_FRIEND_CODE)
+            } else {
+                prefs[MY_FRIEND_CODE] = code
+            }
+        }
+    }
+
+    suspend fun uploadedResults(): Set<String> = store.data.first()[UPLOADED_RESULTS].orEmpty()
+
+    suspend fun setUploadedResults(keys: Collection<String>) {
+        store.edit { it[UPLOADED_RESULTS] = keys.toSet() }
+    }
+
     private companion object {
+        val PENDING_FRIEND_CODE = stringPreferencesKey("pending_friend_code")
+        val MY_FRIEND_CODE = stringPreferencesKey("my_friend_code")
+        val UPLOADED_RESULTS = stringSetPreferencesKey("uploaded_results")
         val SESSION = stringPreferencesKey("session")
         val VERIFIER = stringPreferencesKey("verifier")
         val PULLED = stringPreferencesKey("pulled")

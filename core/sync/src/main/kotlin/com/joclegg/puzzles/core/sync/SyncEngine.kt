@@ -16,6 +16,7 @@ class SyncEngine(
     private val store: SyncStore,
     private val http: Http = UrlConnectionHttp,
     private val io: CoroutineDispatcher = Dispatchers.IO,
+    private val friends: Friends? = null,
 ) {
     private val mutex = Mutex()
 
@@ -41,6 +42,7 @@ class SyncEngine(
         val settings = selectChanged("game_settings", "game,data,updated_at", since, token) ?: return false
         sources.forEach { source -> pull(source, saved, settings) }
         pulledUpTo(cursor, saved + settings)?.let { store.setPulled(it) }
+        friends?.let { runCatching { it.pushResults(sources) } }
         return true
     }
 
