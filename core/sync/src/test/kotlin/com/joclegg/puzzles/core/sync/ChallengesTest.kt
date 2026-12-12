@@ -57,6 +57,25 @@ class ChallengesTest {
     }
 
     @Test
+    fun `given a Code Breaker win when dailies are found then it scores by guesses`() {
+        // Arrange
+        val save =
+            JSONObject()
+                .put("puzzleId", "daily_2026-12-12_easy")
+                .put("status", "solved")
+                .put("changes", "1234,5612,3456;2")
+                .put("elapsedMs", 90000L)
+                .put("startedAt", 1000L)
+                .put("finishedAt", 91000L)
+
+        // Act
+        val dailies = Challenges.finishedDailies("codeBreaker", listOf(save))
+
+        // Assert
+        assertEquals(listOf(Score(90000, 3)), dailies.map { it.score })
+    }
+
+    @Test
     fun `given the last game was not a daily when the last daily is found then there is none`() {
         // Arrange
         val daily =
@@ -86,6 +105,19 @@ class ChallengesTest {
 
         // Assert
         assertEquals(-1L, order)
+    }
+
+    @Test
+    fun `given Two Tone board sizes when the board is built then the tabs go by size`() {
+        // Arrange
+        val time = FriendTime("me", "me", Score(1000, null), true)
+        val rows = listOf("10", "6", "14", "8").map { "daily_2026-12-12_$it" to time }
+
+        // Act
+        val tabs = Challenges.boardTabs("twoTone", rows)
+
+        // Assert
+        assertEquals(listOf("6", "8", "10", "14"), tabs.map { it.play })
     }
 
     @Test
