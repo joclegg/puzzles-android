@@ -10,15 +10,6 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  fingerprint:
-    runs-on: ubuntu-latest
-    steps:
-      - run: |
-          echo "$KS" | base64 --decode > ks.jks
-          keytool -list -v -keystore ks.jks -storepass "$PW" | grep -E "Alias|SHA256"
-        env:
-          KS: ${{ secrets.PUZZLES_KEYSTORE_BASE64 }}
-          PW: ${{ secrets.PUZZLES_KEYSTORE_PASSWORD }}
   check:
     name: Lint, unit tests, build
     runs-on: ubuntu-latest

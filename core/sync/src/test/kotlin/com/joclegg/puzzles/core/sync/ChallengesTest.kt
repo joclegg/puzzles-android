@@ -17,7 +17,7 @@ class ChallengesTest {
         val link = Challenges.link("codeBreaker", "easy", "2026-12-12", Score(167000, 5), "JO7K2Q")
 
         // Assert
-        assertEquals("https://joclegg.github.io/puzzles-web/#/code-breaker/play/easy?d=2026-12-12&t=167000&m=5&f=JO7K2Q", link)
+        assertEquals("https://puzzles.joclegg.dev/open/code-breaker/play/easy?d=2026-12-12&t=167000&m=5&f=JO7K2Q", link)
     }
 
     @Test
@@ -240,7 +240,7 @@ class ChallengesTest {
 
         // Assert
         assertEquals(
-            "Can you beat me at this puzzle?\nhttps://joclegg.github.io/puzzles-web/#/kakuro/play/8?d=2026-12-12&f=JO7K2Q",
+            "Can you beat me at this puzzle?\nhttps://puzzles.joclegg.dev/open/kakuro/play/8?d=2026-12-12&f=JO7K2Q",
             text,
         )
     }

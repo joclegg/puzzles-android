@@ -49,6 +49,8 @@ sealed interface AppLink {
     companion object {
         const val SCHEME = "com.joclegg.puzzles"
         const val HOST = "open"
+        const val WEB_HOST = "puzzles.joclegg.dev"
+        const val WEB_PATH = "open"
 
         fun parse(
             segments: List<String>,

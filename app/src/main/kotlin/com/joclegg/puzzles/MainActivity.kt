@@ -106,11 +106,22 @@ class MainActivity : ComponentActivity() {
 
     private fun readAppLink(intent: Intent) {
         val data = intent.data ?: return
-        if (data.scheme != AppLink.SCHEME || data.host != AppLink.HOST) {
-            return
-        }
+        val segments =
+            when {
+                data.scheme == AppLink.SCHEME && data.host == AppLink.HOST -> {
+                    data.pathSegments
+                }
+
+                data.scheme == "https" && data.host == AppLink.WEB_HOST && data.pathSegments.firstOrNull() == AppLink.WEB_PATH -> {
+                    data.pathSegments.drop(1)
+                }
+
+                else -> {
+                    return
+                }
+            }
         val query = data.queryParameterNames.associateWith { data.getQueryParameter(it).orEmpty() }
-        appLink.value = AppLink.parse(data.pathSegments, query)
+        appLink.value = AppLink.parse(segments, query)
     }
 
     override fun onStart() {

@@ -37,7 +37,7 @@ data class BoardTab(
 )
 
 object Challenges {
-    const val SITE_URL = "https://joclegg.github.io/puzzles-web/"
+    const val LINK_URL = "https://puzzles.joclegg.dev/open/"
     const val TODAY_PLAY = "today"
     private val ATTEMPTS = setOf("codeBreaker", "fiveLetters")
     private val MOVES_FIRST = ATTEMPTS + setOf("slideOut", "solitaire")
@@ -226,10 +226,10 @@ object Challenges {
                 }
                 friendCode?.let { add("f=${URLEncoder.encode(it, "UTF-8")}") }
             }
-        return "$SITE_URL#/${route(game)}/play/$play?${params.joinToString("&")}"
+        return "$LINK_URL${route(game)}/play/$play?${params.joinToString("&")}"
     }
 
-    fun inviteLink(friendCode: String): String = "$SITE_URL#/friends/$friendCode"
+    fun inviteLink(friendCode: String): String = "${LINK_URL}friends/$friendCode"
 
     fun compare(
         game: String,
