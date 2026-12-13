@@ -12,12 +12,28 @@ import org.robolectric.RobolectricTestRunner
 @RunWith(RobolectricTestRunner::class)
 class ChallengesTest {
     @Test
+    fun `given a friend with only a time when ranked then missing retries, hints and mistakes count as none`() {
+        // Arrange
+        val timeOnly = Score(87000, null)
+        val withHint = Score(71000, null, hints = 1, mistakes = 0, retries = 0)
+        val slower = Score(90000, null, hints = 0, mistakes = 0, retries = 0)
+
+        // Act
+        val againstHint = Challenges.compare("sudoku", timeOnly, withHint)
+        val againstSlower = Challenges.compare("sudoku", timeOnly, slower)
+
+        // Assert
+        assertTrue(againstHint < 0)
+        assertTrue(againstSlower < 0)
+    }
+
+    @Test
     fun `given a result when its link is made then it matches the web link`() {
         // Act
         val link = Challenges.link("codeBreaker", "easy", "2026-12-12", Score(167000, 5), "JO7K2Q")
 
         // Assert
-        assertEquals("https://joclegg.github.io/puzzles-web/#/code-breaker/play/easy?d=2026-12-12&t=167000&m=5&f=JO7K2Q", link)
+        assertEquals("https://puzzles.joclegg.dev/open/code-breaker/play/easy?d=2026-12-12&t=167000&m=5&f=JO7K2Q", link)
     }
 
     @Test
@@ -262,7 +278,7 @@ class ChallengesTest {
 
         // Assert
         assertEquals(
-            "Can you beat me at this puzzle?\nhttps://joclegg.github.io/puzzles-web/#/kakuro/play/8?d=2026-12-12&f=JO7K2Q",
+            "Can you beat me at this puzzle?\nhttps://puzzles.joclegg.dev/open/kakuro/play/8?d=2026-12-12&f=JO7K2Q",
             text,
         )
     }
