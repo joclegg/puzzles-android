@@ -12,6 +12,22 @@ import org.robolectric.RobolectricTestRunner
 @RunWith(RobolectricTestRunner::class)
 class ChallengesTest {
     @Test
+    fun `given a friend with only a time when ranked then missing retries, hints and mistakes count as none`() {
+        // Arrange
+        val timeOnly = Score(87000, null)
+        val withHint = Score(71000, null, hints = 1, mistakes = 0, retries = 0)
+        val slower = Score(90000, null, hints = 0, mistakes = 0, retries = 0)
+
+        // Act
+        val againstHint = Challenges.compare("sudoku", timeOnly, withHint)
+        val againstSlower = Challenges.compare("sudoku", timeOnly, slower)
+
+        // Assert
+        assertTrue(againstHint < 0)
+        assertTrue(againstSlower < 0)
+    }
+
+    @Test
     fun `given a result when its link is made then it matches the web link`() {
         // Act
         val link = Challenges.link("codeBreaker", "easy", "2026-12-12", Score(167000, 5), "JO7K2Q")

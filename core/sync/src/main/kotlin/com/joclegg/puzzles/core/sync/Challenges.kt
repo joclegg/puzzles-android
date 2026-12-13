@@ -86,10 +86,10 @@ object Challenges {
     ): ScoreGap? {
         val keys =
             listOf(
-                Triple(mine.retries, theirs.retries) { n: Int -> countText(n, "retry", "retries") },
+                Triple(mine.retries ?: 0, theirs.retries ?: 0) { n: Int -> countText(n, "retry", "retries") },
                 Triple(mine.moves.takeIf { movesFirst(game) }, theirs.moves) { n: Int -> movesText(game, n) },
-                Triple(mine.hints, theirs.hints) { n: Int -> countText(n, "hint") },
-                Triple(mine.mistakes, theirs.mistakes) { n: Int -> countText(n, "mistake") },
+                Triple(mine.hints ?: 0, theirs.hints ?: 0) { n: Int -> countText(n, "hint") },
+                Triple(mine.mistakes ?: 0, theirs.mistakes ?: 0) { n: Int -> countText(n, "mistake") },
             )
         for ((a, b, text) in keys) {
             if (a != null && b != null && a != b) {
