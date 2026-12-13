@@ -239,7 +239,7 @@ class ChallengesTest {
                 "daily_classic_hard:2026-12-12" to time("me", 9000),
                 "daily_classic_easy:2026-12-12" to time("me", 5000),
                 "daily_classic_easy:2026-12-12" to time("ann", 4000),
-                "daily2_2026-12-12" to time("bob", 1000),
+                "practice_12" to time("bob", 1000),
             )
 
         // Act
