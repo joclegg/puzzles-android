@@ -1,11 +1,13 @@
 package com.joclegg.puzzles.core.sync
 
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
 import java.net.URLEncoder
+import kotlin.coroutines.cancellation.CancellationException
 
 data class FriendTime(
     val userId: String,
@@ -31,8 +33,8 @@ class Friends(
     private val io: CoroutineDispatcher = Dispatchers.IO,
 ) {
     suspend fun pushResults(sources: List<SyncSource>): Boolean =
-        withContext(io) {
-            val token = auth.accessToken() ?: return@withContext false
+        background(false) {
+            val token = auth.accessToken() ?: return@background false
             val uploaded = store.uploadedResults()
             val solves =
                 Challenges.firstSolves(
@@ -51,7 +53,7 @@ class Friends(
                         body.toString(),
                     )
                 if (!response.ok) {
-                    return@withContext false
+                    return@background false
                 }
                 store.setUploadedResults(uploaded + rows.map { "${it.game}/${it.puzzleId}" })
             }
@@ -59,7 +61,7 @@ class Friends(
             val fills = solves.filter { "${it.game}/${it.puzzleId}" !in filled }
             if (fills.isNotEmpty()) {
                 if (!rpc("fill_results", JSONObject().put("rows", resultsJson(fills)))) {
-                    return@withContext false
+                    return@background false
                 }
                 store.setFilledResults(filled + fills.map { "${it.game}/${it.puzzleId}" })
             }
@@ -72,14 +74,14 @@ class Friends(
         }
         store.setPendingFriendCode(code.uppercase())
         val token = auth.accessToken() ?: return true
-        return withContext(io) { addPendingFriend(token) }
+        return background(false) { addPendingFriend(token) }
     }
 
     suspend fun profile(): FriendProfile? =
-        withContext(io) {
-            val token = auth.accessToken() ?: return@withContext null
-            val userId = userId(token) ?: return@withContext null
-            val rows = select("profiles?select=display_name,friend_code&user_id=eq.$userId", token) ?: return@withContext null
+        background(null) {
+            val token = auth.accessToken() ?: return@background null
+            val userId = userId(token) ?: return@background null
+            val rows = select("profiles?select=display_name,friend_code&user_id=eq.$userId", token) ?: return@background null
             rows.firstOrNull()?.let { FriendProfile(it.getString("display_name"), it.getString("friend_code")) }.also {
                 store.setMyFriendCode(it?.friendCode)
             }
@@ -92,11 +94,11 @@ class Friends(
     suspend fun challenge(): LinkChallenge? = store.linkChallenge()?.let(LinkChallenge::fromJson)
 
     suspend fun saveName(name: String): Boolean =
-        withContext(io) {
-            val token = auth.accessToken() ?: return@withContext false
-            val userId = userId(token) ?: return@withContext false
+        background(false) {
+            val token = auth.accessToken() ?: return@background false
+            val userId = userId(token) ?: return@background false
             val trimmed = name.trim()
-            val exists = select("profiles?select=user_id&user_id=eq.$userId", token)?.isNotEmpty() ?: return@withContext false
+            val exists = select("profiles?select=user_id&user_id=eq.$userId", token)?.isNotEmpty() ?: return@background false
             val body = JSONObject().put("display_name", trimmed).toString()
             val response =
                 if (exists) {
@@ -108,11 +110,11 @@ class Friends(
         }
 
     suspend fun friends(): List<Friend> =
-        withContext(io) {
-            val token = auth.accessToken() ?: return@withContext emptyList()
+        background(emptyList()) {
+            val token = auth.accessToken() ?: return@background emptyList()
             val ids = select("friendships?select=friend_id", token)?.map { it.getString("friend_id") }.orEmpty()
             if (ids.isEmpty()) {
-                return@withContext emptyList()
+                return@background emptyList()
             }
             select("profiles?select=user_id,display_name&user_id=in.(${ids.joinToString(",")})", token)
                 .orEmpty()
@@ -128,9 +130,9 @@ class Friends(
         game: String,
         puzzleId: String,
     ): List<FriendTime> =
-        withContext(io) {
-            val token = auth.accessToken() ?: return@withContext emptyList()
-            val me = userId(token) ?: return@withContext emptyList()
+        background(emptyList()) {
+            val token = auth.accessToken() ?: return@background emptyList()
+            val me = userId(token) ?: return@background emptyList()
             val id = URLEncoder.encode(puzzleId, "UTF-8")
             val rows = select("results?select=user_id,time_ms,moves,hints,mistakes,retries&game=eq.$game&puzzle_id=eq.$id", token).orEmpty()
             val ids = rows.map { it.getString("user_id") }
@@ -163,9 +165,9 @@ class Friends(
         game: String,
         date: String,
     ): List<Pair<String, FriendTime>> =
-        withContext(io) {
-            val token = auth.accessToken() ?: return@withContext emptyList()
-            val me = userId(token) ?: return@withContext emptyList()
+        background(emptyList()) {
+            val token = auth.accessToken() ?: return@background emptyList()
+            val me = userId(token) ?: return@background emptyList()
             val columns = "user_id,puzzle_id,time_ms,moves,hints,mistakes,retries"
             val rows = select("results?select=$columns&game=eq.$game&puzzle_id=like.daily*$date*", token).orEmpty()
             val names =
@@ -229,8 +231,8 @@ class Friends(
         name: String,
         body: JSONObject,
     ): Boolean =
-        withContext(io) {
-            val token = auth.accessToken() ?: return@withContext false
+        background(false) {
+            val token = auth.accessToken() ?: return@background false
             http.send("POST", "${SupabaseConfig.URL}/rest/v1/rpc/$name", headers(token) + JSON, body.toString()).ok
         }
 
@@ -253,6 +255,18 @@ class Friends(
         }
         return JSONObject(response.body).optString("id").takeIf { it.isNotEmpty() }
     }
+
+    private suspend fun <T> background(
+        fallback: T,
+        block: suspend CoroutineScope.() -> T,
+    ): T =
+        try {
+            withContext(io, block)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            fallback
+        }
 
     private fun headers(token: String) = mapOf("apikey" to SupabaseConfig.KEY, "Authorization" to "Bearer $token")
 
