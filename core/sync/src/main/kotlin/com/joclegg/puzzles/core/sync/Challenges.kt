@@ -44,6 +44,8 @@ object Challenges {
     private val DONE = setOf("solved", "completed", "won")
     private val PLAY_ORDER = listOf("today", "beginner", "easy", "medium", "hard", "expert")
     private val SUDOKU_DAILY = Regex("^daily_([a-z]+_[a-z]+):(\\d{4}-\\d{2}-\\d{2})$")
+    private val DAILY2 = Regex("^daily2_(\\d{4}-\\d{2}-\\d{2})$")
+    const val DAILY2_PLAY = "daily_2"
     private val OTHER_DAILY = Regex("^daily_(\\d{4}-\\d{2}-\\d{2})(?:_([A-Za-z0-9]+))?$")
 
     fun route(game: String): String = game.replace(Regex("[A-Z]")) { "-" + it.value.lowercase() }
@@ -145,6 +147,9 @@ object Challenges {
         SUDOKU_DAILY.find(puzzleId)?.let { match ->
             return DailyPlay(match.groupValues[2], match.groupValues[1])
         }
+        DAILY2.find(puzzleId)?.let { match ->
+            return DailyPlay(match.groupValues[1], DAILY2_PLAY)
+        }
         val match = OTHER_DAILY.find(puzzleId) ?: return null
         val play = match.groupValues[2].lowercase().ifEmpty { TODAY_PLAY }
         return DailyPlay(match.groupValues[1], play)
@@ -167,7 +172,7 @@ object Challenges {
         return saves.mapNotNull { save ->
             val puzzleId = save.text("puzzleId") ?: save.text("dealId") ?: save.text("wordId")
             val finishedAt = save.number("finishedAt")
-            if (puzzleId == null || !puzzleId.startsWith("daily_") || finishedAt == null || save.optString("status") !in DONE) {
+            if (puzzleId == null || !puzzleId.startsWith("daily") || finishedAt == null || save.optString("status") !in DONE) {
                 return@mapNotNull null
             }
             val daily = dailyPlay(puzzleId) ?: return@mapNotNull null
