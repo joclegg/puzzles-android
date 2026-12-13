@@ -55,6 +55,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import kotlinx.coroutines.launch
 import java.time.LocalDate
+import kotlin.coroutines.cancellation.CancellationException
 
 data class WinStat(
     val label: String,
@@ -125,7 +126,14 @@ fun WinDialog(
     val loadFriends = LocalWinFriends.current
     val friends by produceState(WinFriends()) {
         if (!lost) {
-            value = loadFriends(dailyGroup)
+            value =
+                try {
+                    loadFriends(dailyGroup)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    WinFriends()
+                }
         }
     }
     val calendars = LocalDailyCalendars.current

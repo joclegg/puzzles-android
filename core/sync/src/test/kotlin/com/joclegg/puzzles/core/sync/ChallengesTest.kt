@@ -61,6 +61,28 @@ class ChallengesTest {
     }
 
     @Test
+    fun `given a Five Letters Daily puzzle 2 win when dailies are found then it is the Daily 2 play for that day`() {
+        // Arrange
+        val save =
+            JSONObject()
+                .put("wordId", "daily2_2026-12-12")
+                .put("status", "won")
+                .put("guesses", JSONArray(listOf("a", "b")))
+                .put("startedAt", 1000L)
+                .put("finishedAt", 31000L)
+
+        // Act
+        val dailies = Challenges.finishedDailies("fiveLetters", listOf(save))
+
+        // Assert
+        assertEquals(
+            listOf(FinishedDaily("fiveLetters", "daily2_2026-12-12", "2026-12-12", "daily_2", Score(30000, 2, retries = 0), 31000)),
+            dailies,
+        )
+        assertEquals("Daily 2", Challenges.playLabel("daily_2"))
+    }
+
+    @Test
     fun `given a Code Breaker win when dailies are found then it scores by guesses`() {
         // Arrange
         val save =
@@ -217,7 +239,7 @@ class ChallengesTest {
                 "daily_classic_hard:2026-12-12" to time("me", 9000),
                 "daily_classic_easy:2026-12-12" to time("me", 5000),
                 "daily_classic_easy:2026-12-12" to time("ann", 4000),
-                "daily2_2026-12-12" to time("bob", 1000),
+                "practice_12" to time("bob", 1000),
             )
 
         // Act
