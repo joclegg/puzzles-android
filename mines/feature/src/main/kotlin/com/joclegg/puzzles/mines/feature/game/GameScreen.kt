@@ -287,7 +287,7 @@ private fun Lost(
         ) {
             Text(minesText(stringResource(R.string.boom)), style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
             onTryAgain?.let {
-                Button(onClick = it, modifier = Modifier.testTag("lost_try_again")) { Text(stringResource(R.string.try_again)) }
+                Button(onClick = it, modifier = Modifier.testTag("lost_try_again")) { Text(minesText(stringResource(R.string.try_again))) }
             }
             Button(onClick = onNewPuzzle, modifier = Modifier.testTag("lost_new_board")) { Text(stringResource(R.string.new_board)) }
             TextButton(onClick = onHome, modifier = Modifier.testTag("lost_home")) { Text(stringResource(R.string.home)) }
