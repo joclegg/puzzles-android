@@ -40,6 +40,7 @@ object AlternativeNames {
 
     private val oopsquaresRules =
         listOf(
+            "boom" to "oops",
             "every cell that is not a mine" to "every noopsquare",
             "it is safe to open" to "it is a noopsquare",
             "this flag is not on a mine" to "this is not an oopsquare",
