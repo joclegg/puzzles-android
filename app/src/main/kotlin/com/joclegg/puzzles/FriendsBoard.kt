@@ -30,6 +30,7 @@ import com.joclegg.puzzles.core.sync.BoardTab
 import com.joclegg.puzzles.core.sync.Challenges
 import com.joclegg.puzzles.core.ui.MenuFilterChip
 import com.joclegg.puzzles.core.ui.MenuIcons
+import com.joclegg.puzzles.core.ui.gameName
 import java.time.LocalDate
 
 data class BoardUiState(
@@ -56,7 +57,7 @@ fun FriendsBoardSection(
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             PuzzleGame.entries.forEach { game ->
                 MenuFilterChip(
-                    label = SettingsTab.valueOf(game.name).label,
+                    label = gameName(SettingsTab.valueOf(game.name).label),
                     selected = game == board.game,
                     accent = MaterialTheme.colorScheme.primary,
                     onClick = { onGame(game) },

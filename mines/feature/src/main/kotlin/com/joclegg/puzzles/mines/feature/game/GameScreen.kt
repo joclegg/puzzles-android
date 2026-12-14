@@ -41,6 +41,7 @@ import com.joclegg.puzzles.core.ui.HelpersHint
 import com.joclegg.puzzles.core.ui.WinDialog
 import com.joclegg.puzzles.core.ui.WinStat
 import com.joclegg.puzzles.core.ui.formatDuration
+import com.joclegg.puzzles.core.ui.minesText
 import com.joclegg.puzzles.mines.feature.R
 import com.joclegg.puzzles.mines.ui.HowToPlayButton
 import com.joclegg.puzzles.mines.ui.LocalMinesColors
@@ -115,6 +116,7 @@ fun GameScreen(
             BackButton(onHome)
             Column(Modifier.weight(1f)) {
                 Text(state.title, style = MaterialTheme.typography.titleMedium, maxLines = 1, modifier = Modifier.testTag("game_title"))
+                val minesLeft = minesText(if (state.flagsLeft == 1) "1 mine left" else "${state.flagsLeft} mines left")
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(MinesIcons.Flag, null, tint = colors.flag, modifier = Modifier.size(14.dp))
                     Text(
@@ -122,11 +124,7 @@ fun GameScreen(
                         modifier =
                             Modifier.padding(start = 2.dp).testTag("flags_left").semantics {
                                 contentDescription =
-                                    if (state.flagsLeft == 1) {
-                                        "1 mine left"
-                                    } else {
-                                        "${state.flagsLeft} mines left"
-                                    }
+                                    minesLeft
                             },
                     )
                     if (state.showTimer) {
@@ -143,7 +141,7 @@ fun GameScreen(
             ToolButton(MinesIcons.Undo, stringResource(R.string.undo_the_last_move), onUndo, tag = "undo", enabled = state.canUndo)
             ToolButton(
                 MinesIcons.Flag,
-                stringResource(R.string.flag_mode),
+                minesText(stringResource(R.string.flag_mode)),
                 onFlagModeToggle,
                 tag = "flag_mode",
                 modifier = Modifier.tourTarget(tour, "flag_mode"),
@@ -174,7 +172,7 @@ fun GameScreen(
                 ToolButton(MinesIcons.Hint, stringResource(R.string.show_a_hint), onHint, tag = "hint", enabled = !state.over)
             }
             if (state.showTutorial) {
-                HowToPlayButton(RULES, TUTORIAL, tour)
+                HowToPlayButton(RULES.map { minesText(it) }, TUTORIAL.map { it.copy(text = minesText(it.text)) }, tour)
             }
             Column {
                 IconButton(onClick = { menuOpen = true }, modifier = Modifier.testTag("game_menu").tourTarget(tour, "menu")) {
@@ -200,7 +198,7 @@ fun GameScreen(
                     )
                     if (state.allowReveal && !state.over) {
                         DropdownMenuItem(
-                            text = { Text(stringResource(R.string.show_the_mines)) },
+                            text = { Text(minesText(stringResource(R.string.show_the_mines))) },
                             onClick = {
                                 menuOpen = false
                                 revealing = true
@@ -222,7 +220,7 @@ fun GameScreen(
         HelpersHint(onSettings)
         Spacer(Modifier.height(8.dp))
         state.hintMessage?.let {
-            Text(it, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(horizontal = 24.dp).testTag("hint_message"))
+            Text(minesText(it), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(horizontal = 24.dp).testTag("hint_message"))
             Spacer(Modifier.height(8.dp))
         }
         if (state.lost) {
@@ -249,7 +247,7 @@ fun GameScreen(
         AlertDialog(
             onDismissRequest = { revealing = false },
             modifier = Modifier.dialogTestTags(),
-            title = { Text(stringResource(R.string.show_the_mines_question)) },
+            title = { Text(minesText(stringResource(R.string.show_the_mines_question))) },
             text = { Text(stringResource(R.string.this_ends_the_game_it_won_t_count)) },
             confirmButton = {
                 TextButton(
@@ -258,7 +256,7 @@ fun GameScreen(
                         onRevealSolution()
                     },
                     modifier = Modifier.testTag("confirm_reveal"),
-                ) { Text(stringResource(R.string.show_the_mines)) }
+                ) { Text(minesText(stringResource(R.string.show_the_mines))) }
             },
             dismissButton = { TextButton(onClick = { revealing = false }) { Text(stringResource(R.string.cancel)) } },
         )
@@ -279,7 +277,7 @@ private fun Lost(
     OutlinedCard(modifier.padding(horizontal = 16.dp, vertical = 8.dp).testTag("lost")) {
         onShowMines?.let {
             TextButton(onClick = it, modifier = Modifier.padding(horizontal = 8.dp).testTag("lost_show_mines")) {
-                Text(stringResource(R.string.show_mines))
+                Text(minesText(stringResource(R.string.show_mines)))
             }
         }
         Row(
@@ -287,7 +285,7 @@ private fun Lost(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Text(stringResource(R.string.boom), style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+            Text(minesText(stringResource(R.string.boom)), style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
             onTryAgain?.let {
                 Button(onClick = it, modifier = Modifier.testTag("lost_try_again")) { Text(stringResource(R.string.try_again)) }
             }
