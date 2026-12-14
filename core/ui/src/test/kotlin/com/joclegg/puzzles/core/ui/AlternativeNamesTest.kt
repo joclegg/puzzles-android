@@ -36,6 +36,8 @@ class AlternativeNamesTest {
         assertEquals("Open every noopsquare.", AlternativeNames.oopsquaresText("Open every cell that is not a mine."))
         assertEquals("These 3 are not oopsquares.", AlternativeNames.oopsquaresText("These 3 flags are not on mines."))
         assertEquals("Un-oops me", AlternativeNames.oopsquaresText("Try again"))
+        assertEquals("Fresh oopsquares", AlternativeNames.oopsquaresText("New board"))
+        assertEquals("Noop", AlternativeNames.oopsquaresText("Home"))
         assertEquals("Oopsquare mode", AlternativeNames.oopsquaresText("Flag mode"))
     }
 }

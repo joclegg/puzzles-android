@@ -42,6 +42,8 @@ object AlternativeNames {
         listOf(
             "boom" to "oops",
             "try again" to "un-oops me",
+            "new board" to "fresh oopsquares",
+            "home" to "noop",
             "every cell that is not a mine" to "every noopsquare",
             "it is safe to open" to "it is a noopsquare",
             "this flag is not on a mine" to "this is not an oopsquare",
