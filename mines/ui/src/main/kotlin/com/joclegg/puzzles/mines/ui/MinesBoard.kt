@@ -56,18 +56,17 @@ data class BoardUi(
 fun GameState.toBoardUi(
     showMines: Boolean,
     flagTargets: Set<Int> = emptySet(),
-) =
-    BoardUi(
-        columns = board.columns,
-        rows = board.rows,
-        opened = opened,
-        flagged = flagged,
-        mines = board.mines,
-        numbers = List(board.cells) { board.mineCount(it) },
-        exploded = exploded,
-        hinted = hint?.cells.orEmpty().toSet() + flagTargets,
-        showMines = showMines,
-    )
+) = BoardUi(
+    columns = board.columns,
+    rows = board.rows,
+    opened = opened,
+    flagged = flagged,
+    mines = board.mines,
+    numbers = List(board.cells) { board.mineCount(it) },
+    exploded = exploded,
+    hinted = hint?.cells.orEmpty().toSet() + flagTargets,
+    showMines = showMines,
+)
 
 private val Gap = 1.dp
 private val ZoomedCell = 40.dp
