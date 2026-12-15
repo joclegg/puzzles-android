@@ -53,7 +53,10 @@ data class BoardUi(
     val showMines: Boolean,
 )
 
-fun GameState.toBoardUi(showMines: Boolean) =
+fun GameState.toBoardUi(
+    showMines: Boolean,
+    flagTargets: Set<Int> = emptySet(),
+) =
     BoardUi(
         columns = board.columns,
         rows = board.rows,
@@ -62,7 +65,7 @@ fun GameState.toBoardUi(showMines: Boolean) =
         mines = board.mines,
         numbers = List(board.cells) { board.mineCount(it) },
         exploded = exploded,
-        hinted = hint?.cells.orEmpty().toSet(),
+        hinted = hint?.cells.orEmpty().toSet() + flagTargets,
         showMines = showMines,
     )
 

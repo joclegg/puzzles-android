@@ -66,6 +66,7 @@ class GameViewModel(
     private var game: GameState? = null
     private var hints = 0
     private var flagMode = false
+    private var flagFrom: Int? = null
     private var zoomed = false
     private val session =
         GameSession(
@@ -101,8 +102,22 @@ class GameViewModel(
 
     fun onCellClick(cell: Int) {
         val current = game ?: return
+        val from = flagFrom
+        if (from != null) {
+            flagFrom = null
+            if (cell in current.flagTargets(from)) {
+                move { it.flag(cell) }
+            } else {
+                publish()
+            }
+            return
+        }
         when {
             flagMode || current.flagged[cell] -> move { it.flag(cell) }
+            current.flagTargets(cell).isNotEmpty() -> {
+                flagFrom = cell
+                publish()
+            }
             current.opened[cell] && !display.chordOpen -> Unit
             else -> move { it.open(cell) }
         }
@@ -253,7 +268,11 @@ class GameViewModel(
                 title = ref.title(),
                 levelLabel = ref.level.label(),
                 canZoom = ref.level != Level.EASY,
-                board = current.toBoardUi(showMines = (current.isOver && (!canRetry || minesShown)) || revealed),
+                board =
+                    current.toBoardUi(
+                        showMines = (current.isOver && (!canRetry || minesShown)) || revealed,
+                        flagTargets = flagFrom?.let { current.flagTargets(it).toSet() }.orEmpty(),
+                    ),
                 focusCell = current.moves.lastOrNull()?.cell ?: current.board.start,
                 flagsLeft = current.flagsLeft,
                 elapsedMs = session.elapsedMs(),

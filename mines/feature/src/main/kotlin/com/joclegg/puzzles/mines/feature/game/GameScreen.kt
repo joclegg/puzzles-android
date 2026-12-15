@@ -354,7 +354,8 @@ private val TUTORIAL =
     listOf(
         TourStep(
             "board",
-            "Tap a cell to open it. Each number counts the mines in the eight cells around it. Long press to flag a mine.",
+            "Tap a cell to open it. Each number counts the mines in the eight cells around it. Long press to flag a mine, " +
+                "or tap a number and then a square next to it.",
         ),
         TourStep("flag_mode", "Or turn on flag mode, and taps place flags instead."),
         TourStep("menu", "Restart, a new board and settings live in this menu."),
