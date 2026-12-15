@@ -47,7 +47,6 @@ import com.joclegg.puzzles.codebreaker.ui.dialogTestTags
 import com.joclegg.puzzles.codebreaker.ui.rememberTourState
 import com.joclegg.puzzles.codebreaker.ui.tourTarget
 import com.joclegg.puzzles.core.ui.BackButton
-import com.joclegg.puzzles.core.ui.HelpersHint
 import com.joclegg.puzzles.core.ui.WinDialog
 import com.joclegg.puzzles.core.ui.WinStat
 import com.joclegg.puzzles.core.ui.formatDuration
@@ -167,7 +166,6 @@ fun GameScreen(
                 }
             }
         }
-        HelpersHint(onSettings)
         Spacer(Modifier.height(8.dp))
         Text(
             if (state.over) {

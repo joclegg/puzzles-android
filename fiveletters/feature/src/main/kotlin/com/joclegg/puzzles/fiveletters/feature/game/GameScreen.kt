@@ -31,7 +31,6 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.joclegg.puzzles.core.ui.AlternativeNames
 import com.joclegg.puzzles.core.ui.BackButton
-import com.joclegg.puzzles.core.ui.HelpersHint
 import com.joclegg.puzzles.core.ui.LocalAlternativeNames
 import com.joclegg.puzzles.core.ui.WinDialog
 import com.joclegg.puzzles.fiveletters.feature.R
@@ -150,7 +149,6 @@ fun GameScreen(
                 }
             }
         }
-        HelpersHint(onSettings)
         Spacer(Modifier.height(12.dp))
         WordBoard(
             state.board,

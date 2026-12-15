@@ -13,12 +13,14 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -38,7 +40,6 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.joclegg.puzzles.core.ui.BackButton
-import com.joclegg.puzzles.core.ui.HelpersHint
 import com.joclegg.puzzles.core.ui.WinDialog
 import com.joclegg.puzzles.core.ui.WinStat
 import com.joclegg.puzzles.core.ui.formatDuration
@@ -225,7 +226,6 @@ fun GameScreen(
                 }
             }
         }
-        HelpersHint(onSettings)
         Spacer(Modifier.height(8.dp))
         state.hintMessage?.let {
             Text(
@@ -253,6 +253,7 @@ fun GameScreen(
                     .padding(horizontal = 12.dp)
                     .tourTarget(tour, "board"),
         )
+        FlagModeButton(state.flagMode, onFlagModeToggle)
         Spacer(Modifier.height(12.dp))
     }
     if (revealing) {
@@ -275,6 +276,28 @@ fun GameScreen(
     }
     if (state.solved && state.resultSaved) {
         SolvedDialog(state, onNewPuzzle, onHome)
+    }
+}
+
+@Composable
+private fun FlagModeButton(
+    on: Boolean,
+    onToggle: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    OutlinedButton(
+        onClick = onToggle,
+        colors =
+            if (on) {
+                ButtonDefaults.buttonColors()
+            } else {
+                ButtonDefaults.outlinedButtonColors()
+            },
+        modifier = modifier.padding(top = 8.dp).testTag("flag_mode_bottom"),
+    ) {
+        Icon(MinesIcons.Flag, contentDescription = null, modifier = Modifier.size(18.dp))
+        Spacer(Modifier.width(8.dp))
+        Text(minesText(stringResource(R.string.flag_mode)))
     }
 }
 

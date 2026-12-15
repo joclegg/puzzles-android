@@ -1,5 +1,5 @@
 appId: com.joclegg.puzzles
-name: Two Tone - a new player starts with helpers off and Customise helpers opens Settings
+name: Two Tone - a new player starts with helpers off
 tags:
   - fast
 ---
@@ -14,11 +14,3 @@ tags:
     id: "hint"
 - assertVisible:
     id: "input_mode"
-- tapOn:
-    id: "customise_helpers"
-- waitForAnimationToEnd:
-    timeout: 1500
-- assertVisible:
-    id: "helpers_note"
-- assertVisible:
-    id: "setting_show_hints"
