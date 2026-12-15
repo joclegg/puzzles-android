@@ -31,7 +31,7 @@ class AlternativeNamesTest {
     }
 
     @Test
-    fun oopsquaresTextNamesMinesAndSafeCells() {
+    fun `given Mines copy when alternative names are on then mines are oopsquares and safe cells noopsquares`() {
         assertEquals("Oops! That was an oopsquare.", AlternativeNames.oopsquaresText("Boom! That was a mine."))
         assertEquals("Open every noopsquare.", AlternativeNames.oopsquaresText("Open every cell that is not a mine."))
         assertEquals("These 3 are not oopsquares.", AlternativeNames.oopsquaresText("These 3 flags are not on mines."))

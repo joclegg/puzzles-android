@@ -56,11 +56,14 @@ object AlternativeNames {
             "mine" to "oopsquare",
         ).map { (pattern, replacement) -> Regex("\\b$pattern\\b", RegexOption.IGNORE_CASE) to replacement }
 
-    /** Mines copy in alternative names mode: mines and flags are oopsquares, safe cells are noopsquares. */
     fun oopsquaresText(text: String): String =
         oopsquaresRules.fold(text) { current, (pattern, replacement) ->
             pattern.replace(current) { match ->
-                if (match.value.first().isUpperCase()) replacement.replaceFirstChar { it.uppercase() } else replacement
+                if (match.value.first().isUpperCase()) {
+                    replacement.replaceFirstChar { it.uppercase() }
+                } else {
+                    replacement
+                }
             }
         }
 
@@ -82,7 +85,12 @@ object AlternativeNames {
 }
 
 @Composable
-fun minesText(text: String): String = if (LocalAlternativeNames.current) AlternativeNames.oopsquaresText(text) else text
+fun minesText(text: String): String =
+    if (LocalAlternativeNames.current) {
+        AlternativeNames.oopsquaresText(text)
+    } else {
+        text
+    }
 
 @Composable
 fun gameName(title: String): String = AlternativeNames.name(LocalContext.current, title, LocalAlternativeNames.current)

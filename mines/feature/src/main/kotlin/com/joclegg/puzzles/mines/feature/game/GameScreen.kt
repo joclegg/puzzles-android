@@ -116,7 +116,14 @@ fun GameScreen(
             BackButton(onHome)
             Column(Modifier.weight(1f)) {
                 Text(state.title, style = MaterialTheme.typography.titleMedium, maxLines = 1, modifier = Modifier.testTag("game_title"))
-                val minesLeft = minesText(if (state.flagsLeft == 1) "1 mine left" else "${state.flagsLeft} mines left")
+                val minesLeft =
+                    minesText(
+                        if (state.flagsLeft == 1) {
+                            "1 mine left"
+                        } else {
+                            "${state.flagsLeft} mines left"
+                        },
+                    )
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(MinesIcons.Flag, null, tint = colors.flag, modifier = Modifier.size(14.dp))
                     Text(
