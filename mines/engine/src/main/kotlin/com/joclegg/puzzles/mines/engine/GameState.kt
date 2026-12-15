@@ -127,6 +127,17 @@ data class GameState(
         )
     }
 
+    fun flagTargets(cell: Int): List<Int> {
+        if (isOver || !opened[cell]) {
+            return emptyList()
+        }
+        val around = board.neighbours(cell)
+        if (around.count { flagged[it] } >= board.mineCount(cell)) {
+            return emptyList()
+        }
+        return around.filter { !opened[it] && !flagged[it] }
+    }
+
     private fun chordTargets(cell: Int): List<Int> {
         val around = board.neighbours(cell)
         if (around.count { flagged[it] } != board.mineCount(cell)) {

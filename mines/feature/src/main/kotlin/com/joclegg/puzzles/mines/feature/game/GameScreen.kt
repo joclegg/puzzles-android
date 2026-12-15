@@ -2,6 +2,7 @@ package com.joclegg.puzzles.mines.feature.game
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -12,12 +13,14 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -37,7 +40,6 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.joclegg.puzzles.core.ui.BackButton
-import com.joclegg.puzzles.core.ui.HelpersHint
 import com.joclegg.puzzles.core.ui.WinDialog
 import com.joclegg.puzzles.core.ui.WinStat
 import com.joclegg.puzzles.core.ui.formatDuration
@@ -146,19 +148,21 @@ fun GameScreen(
                 }
             }
             ToolButton(MinesIcons.Undo, stringResource(R.string.undo_the_last_move), onUndo, tag = "undo", enabled = state.canUndo)
-            ToolButton(
-                MinesIcons.Flag,
-                minesText(stringResource(R.string.flag_mode)),
-                onFlagModeToggle,
-                tag = "flag_mode",
-                modifier = Modifier.tourTarget(tour, "flag_mode"),
-                colors =
-                    if (state.flagMode) {
-                        IconButtonDefaults.filledTonalIconButtonColors()
-                    } else {
-                        IconButtonDefaults.iconButtonColors()
-                    },
-            )
+            if (state.showFlagButton) {
+                ToolButton(
+                    MinesIcons.Flag,
+                    minesText(stringResource(R.string.flag_mode)),
+                    onFlagModeToggle,
+                    tag = "flag_mode",
+                    modifier = Modifier.tourTarget(tour, "flag_mode"),
+                    colors =
+                        if (state.flagMode) {
+                            IconButtonDefaults.filledTonalIconButtonColors()
+                        } else {
+                            IconButtonDefaults.iconButtonColors()
+                        },
+                )
+            }
             if (state.canZoom) {
                 ToolButton(
                     if (state.zoomed) {
@@ -179,7 +183,13 @@ fun GameScreen(
                 ToolButton(MinesIcons.Hint, stringResource(R.string.show_a_hint), onHint, tag = "hint", enabled = !state.over)
             }
             if (state.showTutorial) {
-                HowToPlayButton(RULES.map { minesText(it) }, TUTORIAL.map { it.copy(text = minesText(it.text)) }, tour)
+                HowToPlayButton(
+                    RULES.map { minesText(it) },
+                    TUTORIAL
+                        .filter { state.showFlagButton || it.target != "flag_mode" }
+                        .map { it.copy(text = minesText(it.text)) },
+                    tour,
+                )
             }
             Column {
                 IconButton(onClick = { menuOpen = true }, modifier = Modifier.testTag("game_menu").tourTarget(tour, "menu")) {
@@ -224,7 +234,6 @@ fun GameScreen(
                 }
             }
         }
-        HelpersHint(onSettings)
         Spacer(Modifier.height(8.dp))
         state.hintMessage?.let {
             Text(
@@ -252,6 +261,9 @@ fun GameScreen(
                     .padding(horizontal = 12.dp)
                     .tourTarget(tour, "board"),
         )
+        if (state.showFlagButton) {
+            FlagModeButton(state.flagMode, onFlagModeToggle)
+        }
         Spacer(Modifier.height(12.dp))
     }
     if (revealing) {
@@ -278,6 +290,28 @@ fun GameScreen(
 }
 
 @Composable
+private fun FlagModeButton(
+    on: Boolean,
+    onToggle: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    OutlinedButton(
+        onClick = onToggle,
+        colors =
+            if (on) {
+                ButtonDefaults.buttonColors()
+            } else {
+                ButtonDefaults.outlinedButtonColors()
+            },
+        modifier = modifier.padding(top = 8.dp).testTag("flag_mode_bottom"),
+    ) {
+        Icon(MinesIcons.Flag, contentDescription = null, modifier = Modifier.size(18.dp))
+        Spacer(Modifier.width(8.dp))
+        Text(minesText(stringResource(R.string.flag_mode)))
+    }
+}
+
+@Composable
 private fun Lost(
     onNewPuzzle: () -> Unit,
     onTryAgain: (() -> Unit)?,
@@ -291,12 +325,16 @@ private fun Lost(
                 Text(minesText(stringResource(R.string.show_mines)))
             }
         }
-        Row(
-            Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
+        Text(
+            minesText(stringResource(R.string.boom)),
+            style = MaterialTheme.typography.titleSmall,
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+        )
+        FlowRow(
+            Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            Text(minesText(stringResource(R.string.boom)), style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
             onTryAgain?.let {
                 Button(onClick = it, modifier = Modifier.testTag("lost_try_again")) { Text(minesText(stringResource(R.string.try_again))) }
             }
@@ -349,7 +387,8 @@ private val TUTORIAL =
     listOf(
         TourStep(
             "board",
-            "Tap a cell to open it. Each number counts the mines in the eight cells around it. Long press to flag a mine.",
+            "Tap a cell to open it. Each number counts the mines in the eight cells around it. Long press to flag a mine, " +
+                "or tap a number and then a square next to it.",
         ),
         TourStep("flag_mode", "Or turn on flag mode, and taps place flags instead."),
         TourStep("menu", "Restart, a new board and settings live in this menu."),

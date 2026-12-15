@@ -134,4 +134,32 @@ class GameStateTest {
         assertEquals("f3,f11,o6", MoveCodec.encode(state.moves))
         assertEquals(state, restored)
     }
+
+    @Test
+    fun `given a number missing flags when asked for flag targets then its hidden neighbours are offered`() {
+        // Act
+        val targets = GameState(board).flagTargets(2)
+
+        // Assert
+        assertEquals(listOf(3, 7), targets)
+    }
+
+    @Test
+    fun `given a number with all its flags when asked for flag targets then nothing is offered`() {
+        // Act
+        val targets = GameState(board).flag(3).flagTargets(2)
+
+        // Assert
+        assertEquals(emptyList(), targets)
+    }
+
+    @Test
+    fun `given an empty or hidden cell when asked for flag targets then nothing is offered`() {
+        // Act
+        val state = GameState(board)
+
+        // Assert
+        assertEquals(emptyList(), state.flagTargets(0))
+        assertEquals(emptyList(), state.flagTargets(3))
+    }
 }

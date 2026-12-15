@@ -54,7 +54,6 @@ import com.joclegg.puzzles.chess.ui.promotionTag
 import com.joclegg.puzzles.chess.ui.rememberTourState
 import com.joclegg.puzzles.chess.ui.tourTarget
 import com.joclegg.puzzles.core.ui.BackButton
-import com.joclegg.puzzles.core.ui.HelpersHint
 import com.joclegg.puzzles.core.ui.WinDialog
 import com.joclegg.puzzles.core.ui.WinStat
 import com.joclegg.puzzles.core.ui.formatDuration
@@ -180,7 +179,6 @@ fun GameScreen(
                 }
             }
         }
-        HelpersHint(onSettings)
         Spacer(Modifier.height(16.dp))
         Text(
             state.status,

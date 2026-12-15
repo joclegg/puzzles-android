@@ -57,6 +57,27 @@ fun SettingsScreen(
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 ToggleRow(
                     settings,
+                    Toggle.SHOW_FLAG_BUTTON,
+                    onToggle,
+                    stringResource(R.string.flag_button),
+                    detail = stringResource(R.string.show_the_flag_mode_button),
+                )
+                ToggleRow(
+                    settings,
+                    Toggle.HOLD_TO_FLAG,
+                    onToggle,
+                    stringResource(R.string.hold_to_flag),
+                    detail = stringResource(R.string.long_press_a_cell_to_place_a_flag),
+                )
+                ToggleRow(
+                    settings,
+                    Toggle.FLAG_FROM_NUMBER,
+                    onToggle,
+                    stringResource(R.string.tap_a_number_to_flag),
+                    detail = minesText(stringResource(R.string.tap_a_number_then_a_cell_next_to_it)),
+                )
+                ToggleRow(
+                    settings,
                     Toggle.CHORD_OPEN,
                     onToggle,
                     stringResource(R.string.open_around_a_number),
