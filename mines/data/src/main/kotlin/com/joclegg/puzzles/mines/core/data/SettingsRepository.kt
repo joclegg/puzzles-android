@@ -12,6 +12,7 @@ enum class Toggle(
 ) {
     SHOW_TIMER(Settings::showTimer),
     CHORD_OPEN(Settings::chordOpen),
+    FLAG_FROM_NUMBER(Settings::flagFromNumber),
     SHOW_HINTS(Settings::showHints),
     SHOW_TUTORIAL(Settings::showTutorial),
     ALLOW_REVEAL(Settings::allowReveal),
@@ -20,6 +21,7 @@ enum class Toggle(
 data class Settings(
     val showTimer: Boolean = true,
     val chordOpen: Boolean = true,
+    val flagFromNumber: Boolean = true,
     val showHints: Boolean = false,
     val showTutorial: Boolean = true,
     val allowReveal: Boolean = false,
@@ -33,6 +35,7 @@ class SettingsRepository(
             Settings(
                 showTimer = prefs[Toggle.SHOW_TIMER.key] ?: true,
                 chordOpen = prefs[Toggle.CHORD_OPEN.key] ?: true,
+                flagFromNumber = prefs[Toggle.FLAG_FROM_NUMBER.key] ?: true,
                 showHints = prefs[Toggle.SHOW_HINTS.key] ?: false,
                 showTutorial = prefs[Toggle.SHOW_TUTORIAL.key] ?: true,
                 allowReveal = prefs[Toggle.ALLOW_REVEAL.key] ?: false,

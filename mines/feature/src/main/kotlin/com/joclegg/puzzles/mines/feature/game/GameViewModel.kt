@@ -117,7 +117,7 @@ class GameViewModel(
                 move { it.flag(cell) }
             }
 
-            current.flagTargets(cell).isNotEmpty() -> {
+            display.flagFromNumber && current.flagTargets(cell).isNotEmpty() -> {
                 flagFrom = cell
                 publish()
             }
