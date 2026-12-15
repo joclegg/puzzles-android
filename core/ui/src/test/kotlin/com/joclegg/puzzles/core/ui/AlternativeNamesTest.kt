@@ -23,10 +23,21 @@ class AlternativeNamesTest {
             setOf(R.string.alternative_words_1, R.string.alternative_words_2, R.string.alternative_words_3),
             setOf(names["Five Letters"], names["Word Wheel"], names["Crossword"]),
         )
-        assertTrue(names["Mines"] in setOf(R.string.alternative_shortsightedlines, R.string.alternative_oopsquares))
+        assertTrue(names["Mines"] in setOf(R.string.alternative_oopsquares, R.string.alternative_noopsquares))
         assertEquals(R.string.alternative_colour_words, names.getValue("Code Breaker"))
         assertEquals(R.string.alternative_rectangles, names.getValue("Slide Out"))
         assertEquals(R.string.alternative_horse_squares, names.getValue("Chess"))
         assertEquals(R.string.alternative_card_stacks, names.getValue("Solitaire"))
+    }
+
+    @Test
+    fun `given Mines copy when alternative names are on then mines are oopsquares and safe cells noopsquares`() {
+        assertEquals("Oops! That was an oopsquare.", AlternativeNames.oopsquaresText("Boom! That was a mine."))
+        assertEquals("Open every noopsquare.", AlternativeNames.oopsquaresText("Open every cell that is not a mine."))
+        assertEquals("These 3 are not oopsquares.", AlternativeNames.oopsquaresText("These 3 flags are not on mines."))
+        assertEquals("Un-oops me", AlternativeNames.oopsquaresText("Try again"))
+        assertEquals("Fresh oopsquares", AlternativeNames.oopsquaresText("New board"))
+        assertEquals("Noop", AlternativeNames.oopsquaresText("Home"))
+        assertEquals("Oopsquare mode", AlternativeNames.oopsquaresText("Flag mode"))
     }
 }

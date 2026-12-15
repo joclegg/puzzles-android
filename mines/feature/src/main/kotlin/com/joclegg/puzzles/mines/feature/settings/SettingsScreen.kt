@@ -21,6 +21,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.joclegg.puzzles.core.ui.BackButton
+import com.joclegg.puzzles.core.ui.minesText
 import com.joclegg.puzzles.mines.core.data.Settings
 import com.joclegg.puzzles.mines.core.data.Toggle
 import com.joclegg.puzzles.mines.feature.R
@@ -59,7 +60,7 @@ fun SettingsScreen(
                     Toggle.CHORD_OPEN,
                     onToggle,
                     stringResource(R.string.open_around_a_number),
-                    detail = stringResource(R.string.tap_a_number_whose_mines_are_all_flagged),
+                    detail = minesText(stringResource(R.string.tap_a_number_whose_mines_are_all_flagged)),
                 )
                 ToggleRow(settings, Toggle.SHOW_TIMER, onToggle, stringResource(R.string.show_the_timer))
                 ToggleRow(
@@ -80,8 +81,8 @@ fun SettingsScreen(
                     settings,
                     Toggle.ALLOW_REVEAL,
                     onToggle,
-                    stringResource(R.string.show_the_mines),
-                    detail = stringResource(R.string.offer_show_the_mines_in_the_game_menu),
+                    minesText(stringResource(R.string.show_the_mines)),
+                    detail = minesText(stringResource(R.string.offer_show_the_mines_in_the_game_menu)),
                 )
             }
         }

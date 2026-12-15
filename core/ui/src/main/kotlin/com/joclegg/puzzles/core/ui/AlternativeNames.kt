@@ -15,7 +15,7 @@ object AlternativeNames {
         val shapes = listOf(R.string.alternative_blocks, R.string.alternative_squares).shuffled(random)
         val numbers = listOf(R.string.alternative_number_blocks, R.string.alternative_number_squares).shuffled(random)
         val words = listOf(R.string.alternative_words_1, R.string.alternative_words_2, R.string.alternative_words_3).shuffled(random)
-        val mines = listOf(R.string.alternative_shortsightedlines, R.string.alternative_oopsquares).random(random)
+        val mines = listOf(R.string.alternative_oopsquares, R.string.alternative_noopsquares).random(random)
         return mapOf(
             "Two Tone" to shapes[0],
             "Sightlines" to shapes[1],
@@ -38,6 +38,35 @@ object AlternativeNames {
         enabled: Boolean,
     ): String = session[title]?.takeIf { enabled }?.let(context::getString) ?: title
 
+    private val oopsquaresRules =
+        listOf(
+            "boom" to "oops",
+            "try again" to "un-oops me",
+            "new board" to "fresh oopsquares",
+            "home" to "noop",
+            "every cell that is not a mine" to "every noopsquare",
+            "it is safe to open" to "it is a noopsquare",
+            "this flag is not on a mine" to "this is not an oopsquare",
+            "flags are not on mines" to "are not oopsquares",
+            "flag the cells you know are mines" to "flag the oopsquares you know",
+            "place flags" to "place oopsquares",
+            "flag mode" to "oopsquare mode",
+            "a mine" to "an oopsquare",
+            "mines" to "oopsquares",
+            "mine" to "oopsquare",
+        ).map { (pattern, replacement) -> Regex("\\b$pattern\\b", RegexOption.IGNORE_CASE) to replacement }
+
+    fun oopsquaresText(text: String): String =
+        oopsquaresRules.fold(text) { current, (pattern, replacement) ->
+            pattern.replace(current) { match ->
+                if (match.value.first().isUpperCase()) {
+                    replacement.replaceFirstChar { it.uppercase() }
+                } else {
+                    replacement
+                }
+            }
+        }
+
     fun fiveLettersText(
         context: Context,
         text: String,
@@ -54,6 +83,14 @@ object AlternativeNames {
         return context.getString(R.string.alternative_game_title, alias, text)
     }
 }
+
+@Composable
+fun minesText(text: String): String =
+    if (LocalAlternativeNames.current) {
+        AlternativeNames.oopsquaresText(text)
+    } else {
+        text
+    }
 
 @Composable
 fun gameName(title: String): String = AlternativeNames.name(LocalContext.current, title, LocalAlternativeNames.current)

@@ -78,7 +78,7 @@
     <string name="won">Won</string>
     <string name="word_wheel">Word Wheel</string>
     <string name="your_synced_scores_history_and">Your synced scores, history and settings are permanently deleted from the server, you are removed from your friends\' lists and times, and you are signed out. Games and settings on this phone stay.</string>
-    <string name="alternative_names">Alternative names</string>
+    <string name="alternative_names">Correct names</string>
     <string name="mines_lost_share">%1$s %2$d/%3$d</string>
     <string name="friends_title">Friends</string>
     <string name="friends_launcher">Friends: compare daily times</string>

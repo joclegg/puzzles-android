@@ -10,6 +10,7 @@ import com.joclegg.puzzles.core.ui.home.GameHomeScaffold
 import com.joclegg.puzzles.core.ui.home.HomeOptions
 import com.joclegg.puzzles.core.ui.home.StandardHomeSections
 import com.joclegg.puzzles.core.ui.home.rememberGameLauncher
+import com.joclegg.puzzles.core.ui.minesText
 import com.joclegg.puzzles.mines.core.data.SavedGame
 import com.joclegg.puzzles.mines.engine.Level
 import com.joclegg.puzzles.mines.feature.R
@@ -73,7 +74,7 @@ fun HomeScreen(
     GameHomeScaffold(
         title = gameName(stringResource(R.string.mines)),
         calendarGame = "MINES",
-        tagline = stringResource(R.string.clear_the_board_no_guessing),
+        tagline = minesText(stringResource(R.string.clear_the_board_no_guessing)),
         accent = accent,
         settingsIcon = MinesIcons.Settings,
         onStats = onStats,

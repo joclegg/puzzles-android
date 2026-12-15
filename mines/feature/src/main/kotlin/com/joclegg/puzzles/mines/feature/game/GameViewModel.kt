@@ -102,7 +102,7 @@ class GameViewModel(
     fun onCellClick(cell: Int) {
         val current = game ?: return
         when {
-            flagMode -> move { it.flag(cell) }
+            flagMode || current.flagged[cell] -> move { it.flag(cell) }
             current.opened[cell] && !display.chordOpen -> Unit
             else -> move { it.open(cell) }
         }
