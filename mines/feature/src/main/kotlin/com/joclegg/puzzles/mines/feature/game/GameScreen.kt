@@ -2,6 +2,7 @@ package com.joclegg.puzzles.mines.feature.game
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -291,12 +292,16 @@ private fun Lost(
                 Text(minesText(stringResource(R.string.show_mines)))
             }
         }
-        Row(
-            Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
+        Text(
+            minesText(stringResource(R.string.boom)),
+            style = MaterialTheme.typography.titleSmall,
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+        )
+        FlowRow(
+            Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            Text(minesText(stringResource(R.string.boom)), style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
             onTryAgain?.let {
                 Button(onClick = it, modifier = Modifier.testTag("lost_try_again")) { Text(minesText(stringResource(R.string.try_again))) }
             }
