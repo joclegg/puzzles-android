@@ -11,6 +11,8 @@ enum class Toggle(
     val read: (Settings) -> Boolean,
 ) {
     SHOW_TIMER(Settings::showTimer),
+    SHOW_FLAG_BUTTON(Settings::showFlagButton),
+    HOLD_TO_FLAG(Settings::holdToFlag),
     CHORD_OPEN(Settings::chordOpen),
     FLAG_FROM_NUMBER(Settings::flagFromNumber),
     SHOW_HINTS(Settings::showHints),
@@ -20,6 +22,8 @@ enum class Toggle(
 
 data class Settings(
     val showTimer: Boolean = true,
+    val showFlagButton: Boolean = true,
+    val holdToFlag: Boolean = true,
     val chordOpen: Boolean = true,
     val flagFromNumber: Boolean = true,
     val showHints: Boolean = false,
@@ -34,6 +38,8 @@ class SettingsRepository(
         store.data.map { prefs ->
             Settings(
                 showTimer = prefs[Toggle.SHOW_TIMER.key] ?: true,
+                showFlagButton = prefs[Toggle.SHOW_FLAG_BUTTON.key] ?: true,
+                holdToFlag = prefs[Toggle.HOLD_TO_FLAG.key] ?: true,
                 chordOpen = prefs[Toggle.CHORD_OPEN.key] ?: true,
                 flagFromNumber = prefs[Toggle.FLAG_FROM_NUMBER.key] ?: true,
                 showHints = prefs[Toggle.SHOW_HINTS.key] ?: false,

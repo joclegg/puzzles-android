@@ -39,6 +39,7 @@ data class GameUiState(
     val hints: Int,
     val showTimer: Boolean,
     val flagMode: Boolean,
+    val showFlagButton: Boolean,
     val zoomed: Boolean,
     val canUndo: Boolean,
     val solved: Boolean,
@@ -122,7 +123,7 @@ class GameViewModel(
                 publish()
             }
 
-            flagMode && !current.opened[cell] -> {
+            flagMode && display.showFlagButton && !current.opened[cell] -> {
                 move { it.flag(cell) }
             }
 
@@ -136,7 +137,11 @@ class GameViewModel(
         }
     }
 
-    fun onCellLongClick(cell: Int) = move { it.flag(cell) }
+    fun onCellLongClick(cell: Int) {
+        if (display.holdToFlag) {
+            move { it.flag(cell) }
+        }
+    }
 
     fun onUndo() = move { it.undo() }
 
@@ -293,6 +298,7 @@ class GameViewModel(
                 hints = hints,
                 showTimer = display.showTimer,
                 flagMode = flagMode,
+                showFlagButton = display.showFlagButton,
                 zoomed = zoomed,
                 canUndo = current.moves.isNotEmpty() && !current.isOver && !revealed,
                 solved = current.isSolved,

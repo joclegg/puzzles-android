@@ -148,19 +148,21 @@ fun GameScreen(
                 }
             }
             ToolButton(MinesIcons.Undo, stringResource(R.string.undo_the_last_move), onUndo, tag = "undo", enabled = state.canUndo)
-            ToolButton(
-                MinesIcons.Flag,
-                minesText(stringResource(R.string.flag_mode)),
-                onFlagModeToggle,
-                tag = "flag_mode",
-                modifier = Modifier.tourTarget(tour, "flag_mode"),
-                colors =
-                    if (state.flagMode) {
-                        IconButtonDefaults.filledTonalIconButtonColors()
-                    } else {
-                        IconButtonDefaults.iconButtonColors()
-                    },
-            )
+            if (state.showFlagButton) {
+                ToolButton(
+                    MinesIcons.Flag,
+                    minesText(stringResource(R.string.flag_mode)),
+                    onFlagModeToggle,
+                    tag = "flag_mode",
+                    modifier = Modifier.tourTarget(tour, "flag_mode"),
+                    colors =
+                        if (state.flagMode) {
+                            IconButtonDefaults.filledTonalIconButtonColors()
+                        } else {
+                            IconButtonDefaults.iconButtonColors()
+                        },
+                )
+            }
             if (state.canZoom) {
                 ToolButton(
                     if (state.zoomed) {
@@ -181,7 +183,13 @@ fun GameScreen(
                 ToolButton(MinesIcons.Hint, stringResource(R.string.show_a_hint), onHint, tag = "hint", enabled = !state.over)
             }
             if (state.showTutorial) {
-                HowToPlayButton(RULES.map { minesText(it) }, TUTORIAL.map { it.copy(text = minesText(it.text)) }, tour)
+                HowToPlayButton(
+                    RULES.map { minesText(it) },
+                    TUTORIAL
+                        .filter { state.showFlagButton || it.target != "flag_mode" }
+                        .map { it.copy(text = minesText(it.text)) },
+                    tour,
+                )
             }
             Column {
                 IconButton(onClick = { menuOpen = true }, modifier = Modifier.testTag("game_menu").tourTarget(tour, "menu")) {
@@ -253,7 +261,9 @@ fun GameScreen(
                     .padding(horizontal = 12.dp)
                     .tourTarget(tour, "board"),
         )
-        FlagModeButton(state.flagMode, onFlagModeToggle)
+        if (state.showFlagButton) {
+            FlagModeButton(state.flagMode, onFlagModeToggle)
+        }
         Spacer(Modifier.height(12.dp))
     }
     if (revealing) {
