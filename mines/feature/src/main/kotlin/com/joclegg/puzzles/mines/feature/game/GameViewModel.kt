@@ -113,13 +113,22 @@ class GameViewModel(
             return
         }
         when {
-            flagMode || current.flagged[cell] -> move { it.flag(cell) }
+            flagMode || current.flagged[cell] -> {
+                move { it.flag(cell) }
+            }
+
             current.flagTargets(cell).isNotEmpty() -> {
                 flagFrom = cell
                 publish()
             }
-            current.opened[cell] && !display.chordOpen -> Unit
-            else -> move { it.open(cell) }
+
+            current.opened[cell] && !display.chordOpen -> {
+                Unit
+            }
+
+            else -> {
+                move { it.open(cell) }
+            }
         }
     }
 
