@@ -227,7 +227,11 @@ fun GameScreen(
         HelpersHint(onSettings)
         Spacer(Modifier.height(8.dp))
         state.hintMessage?.let {
-            Text(minesText(it), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(horizontal = 24.dp).testTag("hint_message"))
+            Text(
+                minesText(it),
+                style = MaterialTheme.typography.bodyLarge,
+                modifier = Modifier.padding(horizontal = 24.dp).testTag("hint_message"),
+            )
             Spacer(Modifier.height(8.dp))
         }
         if (state.lost) {
@@ -296,7 +300,10 @@ private fun Lost(
             onTryAgain?.let {
                 Button(onClick = it, modifier = Modifier.testTag("lost_try_again")) { Text(minesText(stringResource(R.string.try_again))) }
             }
-            Button(onClick = onNewPuzzle, modifier = Modifier.testTag("lost_new_board")) { Text(minesText(stringResource(R.string.new_board))) }
+            Button(
+                onClick = onNewPuzzle,
+                modifier = Modifier.testTag("lost_new_board"),
+            ) { Text(minesText(stringResource(R.string.new_board))) }
             TextButton(onClick = onHome, modifier = Modifier.testTag("lost_home")) { Text(minesText(stringResource(R.string.home))) }
         }
     }
