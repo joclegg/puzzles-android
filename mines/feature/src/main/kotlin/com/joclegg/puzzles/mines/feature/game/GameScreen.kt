@@ -372,7 +372,16 @@ private fun NotesBar(
                 Modifier
                     .size(32.dp)
                     .clip(CircleShape)
-                    .background(color.copy(alpha = if (selected) 1f else UNSELECTED_ALPHA))
+                    .background(
+                        color.copy(
+                            alpha =
+                                if (selected) {
+                                    1f
+                                } else {
+                                    UNSELECTED_ALPHA
+                                },
+                        ),
+                    )
                     .then(
                         if (selected) {
                             Modifier.border(3.dp, MaterialTheme.colorScheme.onSurface, CircleShape)
