@@ -109,7 +109,7 @@ data class GameState(
         return copy(revealed = revealed + slot).withRevealed()
     }
 
-    fun restart(): GameState = GameState(puzzle, extraGuesses = extraGuesses)
+    fun restart(): GameState = GameState(puzzle)
 
     private fun withRevealed(): GameState =
         copy(

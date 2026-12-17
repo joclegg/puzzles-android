@@ -38,10 +38,10 @@ class GameRepository(
         return game.copy(id = dao.insert(game.toEntity(now())))
     }
 
-    suspend fun lossesBefore(game: SavedGame): Int = dao.lossesExcluding(game.ref.id, game.id)
+    suspend fun lossesBefore(game: SavedGame): Int = dao.lossesExcluding(game.ref.id, game.id, game.startedAt)
 
     suspend fun retry(from: SavedGame): SavedGame {
-        val game = from.copy(id = 0, status = GameStatus.IN_PROGRESS, startedAt = now(), finishedAt = null)
+        val game = from.copy(id = 0, status = GameStatus.IN_PROGRESS, finishedAt = null)
         return game.copy(id = dao.insert(game.toEntity(now())))
     }
 
