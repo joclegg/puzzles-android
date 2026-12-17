@@ -381,8 +381,7 @@ private fun NotesBar(
                                     UNSELECTED_ALPHA
                                 },
                         ),
-                    )
-                    .then(
+                    ).then(
                         if (selected) {
                             Modifier.border(3.dp, MaterialTheme.colorScheme.onSurface, CircleShape)
                         } else {
