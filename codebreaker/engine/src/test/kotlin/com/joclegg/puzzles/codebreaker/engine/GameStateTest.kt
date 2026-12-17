@@ -102,6 +102,18 @@ class GameStateTest {
     }
 
     @Test
+    fun `given an extra guess when restarted then only the usual guesses are left`() {
+        // Arrange
+        val retried = GameState(puzzle, extraGuesses = 1).guess(5, 5, 5, 5)
+
+        // Act
+        val restarted = retried.restart()
+
+        // Assert
+        assertEquals(GameState(puzzle), restarted)
+    }
+
+    @Test
     fun `given a hint when shown then the first wrong peg is revealed and kept`() {
         // Act
         val state = GameState(puzzle).placePeg(0).withHint()

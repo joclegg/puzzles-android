@@ -193,7 +193,7 @@ object Challenges {
                         save.number("moveCount")?.toInt() ?: guesses,
                         save.number("hints")?.toInt(),
                         save.number("mistakes")?.toInt(),
-                        losses.count { (id, at) -> id == puzzleId.lowercase() && at < finishedAt },
+                        losses.count { (id, at) -> id == puzzleId.lowercase() && at < finishedAt && (started == null || at >= started) },
                     ),
                 finishedAt = finishedAt,
             )

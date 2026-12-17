@@ -87,6 +87,13 @@ private class Solved(
     val size: String,
     val elapsedMs: Long,
     val moves: Int? = null,
+    val startedAt: Long = 0,
+)
+
+private class Lost(
+    val id: String,
+    val startedAt: Long,
+    val finishedAt: Long,
 )
 
 private class Played(
@@ -95,7 +102,7 @@ private class Played(
     val withMoves: Boolean = false,
     val pastBests: Map<String, Long> = emptyMap(),
     val failedLine: (String, String) -> String? = { _, _ -> null },
-    val lost: List<String> = emptyList(),
+    val lost: List<Lost> = emptyList(),
 ) {
     fun bestFor(size: String): Long? = (solved.filter { it.size == size }.map { it.elapsedMs } + listOfNotNull(pastBests[size])).minOrNull()
 }
@@ -186,7 +193,11 @@ private suspend fun dailyBody(
                     .first()
                     .filter { it.deal.id == DealRef.dailyId(date) }
             val won = mine.find { it.status == SolitaireStatus.WON }
-            listOf(solitaireDailyLine(won?.elapsedMs, mine.count { it.status == SolitaireStatus.LOST }))
+            val losses =
+                won?.let { shown ->
+                    mine.count { it.status == SolitaireStatus.LOST && (it.finishedAt ?: 0) >= shown.startedAt }
+                } ?: 0
+            listOf(solitaireDailyLine(won?.elapsedMs, losses))
         }
 
         SettingsTab.FIVE_LETTERS -> {
@@ -208,10 +219,9 @@ private suspend fun dailyBody(
                     withRetries(
                         GameState(it.ref.answer, it.guesses, hardMode = it.hardMode)
                             .shareText(AlternativeNames.fiveLettersText(app, it.ref.title(), alternativeNames)),
-                        retries(
-                            losses = attempts.count { game -> game.status == FiveLettersStatus.LOST },
-                            won = it.status == FiveLettersStatus.WON,
-                        ),
+                        attempts.count { game ->
+                            game.status == FiveLettersStatus.LOST && game.id != it.id && (game.finishedAt ?: 0) >= it.startedAt
+                        },
                     )
                 }
             }
@@ -233,10 +243,9 @@ private suspend fun dailyBody(
                 saved?.let {
                     withRetries(
                         CodeBreakerState.replay(it.ref.puzzle, it.progress).shareText(label, formatDuration(it.elapsedMs)),
-                        retries(
-                            losses = attempts.count { game -> game.status == CodeBreakerStatus.LOST },
-                            won = it.status == CodeBreakerStatus.SOLVED,
-                        ),
+                        attempts.count { game ->
+                            game.status == CodeBreakerStatus.LOST && game.id != it.id && (game.finishedAt ?: 0) >= it.startedAt
+                        },
                     )
                 }
                     ?: dailyLine(ShareDaily(label, null))
@@ -249,7 +258,9 @@ private suspend fun dailyBody(
                 val best = played.bestFor(slot.size)
                 val id = slot.dailyId(date)
                 val game = played.solved.find { it.id == id }
-                val losses = played.lost.count { it == id }
+                val lost = played.lost.filter { it.id == id }
+                val since = game?.startedAt ?: lost.firstOrNull()?.startedAt
+                val losses = lost.count { since != null && it.finishedAt >= since }
                 val failed =
                     if (game == null) {
                         played.failedLine(id, slot.label)
@@ -262,16 +273,6 @@ private suspend fun dailyBody(
                     )
             }
         }
-    }
-
-private fun retries(
-    losses: Int,
-    won: Boolean,
-): Int =
-    if (won) {
-        losses
-    } else {
-        losses - 1
     }
 
 private suspend fun played(
@@ -366,8 +367,13 @@ private suspend fun played(
                 MinesLevel.entries.map { level ->
                     Slot(level.minesLabel(), level.name) { MinesRef.dailyId(it, level) }
                 },
-                history.filter { it.status == MinesStatus.SOLVED }.map { Solved(it.ref.id, it.ref.level.name, it.elapsedMs) },
-                lost = history.filter { it.status == MinesStatus.LOST }.map { it.ref.id },
+                history.filter { it.status == MinesStatus.SOLVED }.map {
+                    Solved(it.ref.id, it.ref.level.name, it.elapsedMs, startedAt = it.startedAt)
+                },
+                lost =
+                    history.filter { it.status == MinesStatus.LOST }.map {
+                        Lost(it.ref.id, it.startedAt, it.finishedAt ?: 0)
+                    },
                 failedLine = { id, label ->
                     history
                         .firstOrNull { it.ref.id == id && it.status == MinesStatus.LOST }

@@ -177,6 +177,7 @@ class GameViewModel(
         game = current.restart()
         session.restart()
         hints = 0
+        saved = saved?.let(games::restarted)
         persistNow()
         publish()
     }

@@ -59,9 +59,11 @@ class GameRepository(
         from: SavedGame,
         moves: List<Move>,
     ): SavedGame {
-        val game = from.copy(id = 0, moves = moves, status = GameStatus.IN_PROGRESS, startedAt = now(), finishedAt = null)
+        val game = from.copy(id = 0, moves = moves, status = GameStatus.IN_PROGRESS, finishedAt = null)
         return game.copy(id = dao.insert(game.toEntity(now())))
     }
+
+    fun restarted(game: SavedGame): SavedGame = game.copy(startedAt = now())
 
     suspend fun save(game: SavedGame) = dao.save(withContext(background) { game.toEntity(now()) })
 
