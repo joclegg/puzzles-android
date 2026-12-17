@@ -12,6 +12,7 @@ import com.joclegg.puzzles.mines.core.data.Settings
 import com.joclegg.puzzles.mines.core.data.SettingsRepository
 import com.joclegg.puzzles.mines.engine.GameState
 import com.joclegg.puzzles.mines.engine.Level
+import com.joclegg.puzzles.mines.engine.Notes
 import com.joclegg.puzzles.mines.ui.BoardUi
 import com.joclegg.puzzles.mines.ui.label
 import com.joclegg.puzzles.mines.ui.message
@@ -52,6 +53,10 @@ data class GameUiState(
     val revealed: Boolean = false,
     val canRetry: Boolean = false,
     val minesHidden: Boolean = false,
+    val tapToFlag: Boolean = false,
+    val showNotes: Boolean = false,
+    val noting: Boolean = false,
+    val noteColour: Int = 0,
 ) {
     val over: Boolean get() = solved || lost || revealed
 }
@@ -68,6 +73,9 @@ class GameViewModel(
     private var hints = 0
     private var flagMode = false
     private var flagFrom: Int? = null
+    private var notes = Notes()
+    private var noting = false
+    private var noteColour = 0
     private var zoomed = false
     private val session =
         GameSession(
@@ -103,6 +111,11 @@ class GameViewModel(
 
     fun onCellClick(cell: Int) {
         val current = game ?: return
+        if (display.notes && noting) {
+            notes = notes.toggle(current, noteColour, cell)
+            publish()
+            return
+        }
         val from = flagFrom
         if (from != null) {
             flagFrom = null
@@ -123,7 +136,7 @@ class GameViewModel(
                 publish()
             }
 
-            flagMode && display.showFlagButton && !current.opened[cell] -> {
+            display.tapToFlag != (flagMode && display.showFlagButton) && !current.opened[cell] -> {
                 move { it.flag(cell) }
             }
 
@@ -138,9 +151,27 @@ class GameViewModel(
     }
 
     fun onCellLongClick(cell: Int) {
+        val current = game ?: return
+        if (display.tapToFlag && !current.flagged[cell]) {
+            if (!current.opened[cell]) {
+                move { it.open(cell) }
+            }
+            return
+        }
         if (display.holdToFlag) {
             move { it.flag(cell) }
         }
+    }
+
+    fun onNotingToggle() {
+        noting = !noting
+        publish()
+    }
+
+    fun onNoteColour(colour: Int) {
+        noteColour = colour
+        noting = true
+        publish()
     }
 
     fun onUndo() = move { it.undo() }
@@ -289,7 +320,7 @@ class GameViewModel(
                 board =
                     current.toBoardUi(
                         showMines = (current.isOver && (!canRetry || minesShown)) || revealed,
-                        flagTargets = flagFrom?.let { current.flagTargets(it).toSet() }.orEmpty(),
+                        notes = notes.takeIf { display.notes } ?: Notes(),
                     ),
                 focusCell = current.moves.lastOrNull()?.cell ?: current.board.start,
                 flagsLeft = current.flagsLeft,
@@ -307,6 +338,10 @@ class GameViewModel(
                 minesHidden = canRetry && !minesShown,
                 newBest = newBest,
                 resultSaved = resultSaved,
+                tapToFlag = display.tapToFlag,
+                showNotes = display.notes,
+                noting = noting,
+                noteColour = noteColour,
             )
         }
     }

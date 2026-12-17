@@ -1,6 +1,10 @@
 package com.joclegg.puzzles.mines.feature.game
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -11,6 +15,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -32,6 +37,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -77,6 +83,8 @@ fun GameRoute(
             onCellLongClick = viewModel::onCellLongClick,
             onUndo = viewModel::onUndo,
             onFlagModeToggle = viewModel::onFlagModeToggle,
+            onNotingToggle = viewModel::onNotingToggle,
+            onNoteColour = viewModel::onNoteColour,
             onZoom = viewModel::onZoom,
             onHint = viewModel::onHint,
             onRestart = viewModel::onRestart,
@@ -98,6 +106,8 @@ fun GameScreen(
     onCellLongClick: (Int) -> Unit,
     onUndo: () -> Unit,
     onFlagModeToggle: () -> Unit,
+    onNotingToggle: () -> Unit,
+    onNoteColour: (Int) -> Unit,
     onZoom: (Boolean) -> Unit,
     onHint: () -> Unit,
     onRestart: () -> Unit,
@@ -261,8 +271,11 @@ fun GameScreen(
                     .padding(horizontal = 12.dp)
                     .tourTarget(tour, "board"),
         )
+        if (state.showNotes && !state.over) {
+            NotesBar(state.noting, state.noteColour, onNotingToggle, onNoteColour)
+        }
         if (state.showFlagButton) {
-            FlagModeButton(state.flagMode, onFlagModeToggle)
+            FlagModeButton(state.flagMode, state.tapToFlag, onFlagModeToggle)
         }
         Spacer(Modifier.height(12.dp))
     }
@@ -292,6 +305,7 @@ fun GameScreen(
 @Composable
 private fun FlagModeButton(
     on: Boolean,
+    tapToFlag: Boolean,
     onToggle: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -307,9 +321,73 @@ private fun FlagModeButton(
     ) {
         Icon(MinesIcons.Flag, contentDescription = null, modifier = Modifier.size(18.dp))
         Spacer(Modifier.width(8.dp))
-        Text(minesText(stringResource(R.string.flag_mode)))
+        Text(
+            if (tapToFlag) {
+                stringResource(R.string.open_mode)
+            } else {
+                minesText(stringResource(R.string.flag_mode))
+            },
+        )
     }
 }
+
+@Composable
+private fun NotesBar(
+    noting: Boolean,
+    colour: Int,
+    onNotingToggle: () -> Unit,
+    onNoteColour: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val colors = LocalMinesColors.current.notes
+    val names =
+        listOf(
+            stringResource(R.string.note_red),
+            stringResource(R.string.note_blue),
+            stringResource(R.string.note_green),
+            stringResource(R.string.note_amber),
+            stringResource(R.string.note_purple),
+        )
+    Row(
+        modifier.padding(top = 8.dp).testTag("notes_bar"),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        OutlinedButton(
+            onClick = onNotingToggle,
+            colors =
+                if (noting) {
+                    ButtonDefaults.buttonColors()
+                } else {
+                    ButtonDefaults.outlinedButtonColors()
+                },
+            modifier = Modifier.testTag("notes_toggle"),
+        ) {
+            Text(stringResource(R.string.notes))
+        }
+        colors.forEachIndexed { index, color ->
+            val selected = noting && colour == index
+            val label = stringResource(R.string.note_colour, names[index])
+            Box(
+                Modifier
+                    .size(32.dp)
+                    .clip(CircleShape)
+                    .background(color.copy(alpha = if (selected) 1f else UNSELECTED_ALPHA))
+                    .then(
+                        if (selected) {
+                            Modifier.border(3.dp, MaterialTheme.colorScheme.onSurface, CircleShape)
+                        } else {
+                            Modifier
+                        },
+                    ).clickable { onNoteColour(index) }
+                    .testTag("note_colour_$index")
+                    .semantics { contentDescription = label },
+            )
+        }
+    }
+}
+
+private const val UNSELECTED_ALPHA = 0.6f
 
 @Composable
 private fun Lost(
