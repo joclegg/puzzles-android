@@ -321,6 +321,11 @@ class GameViewModel(
                 board =
                     current.toBoardUi(
                         showMines = (current.isOver && (!canRetry || minesShown)) || revealed,
+                        flagTargets =
+                            flagFrom
+                                ?.takeIf { display.flagHighlight }
+                                ?.let { current.flagTargets(it).toSet() }
+                                .orEmpty(),
                         notes = notes.takeIf { display.notes } ?: Notes(),
                     ),
                 focusCell = current.moves.lastOrNull()?.cell ?: current.board.start,

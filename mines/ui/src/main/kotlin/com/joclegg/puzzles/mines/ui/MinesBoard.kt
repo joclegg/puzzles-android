@@ -64,6 +64,7 @@ data class BoardUi(
 
 fun GameState.toBoardUi(
     showMines: Boolean,
+    flagTargets: Set<Int> = emptySet(),
     notes: Notes = Notes(),
 ) = BoardUi(
     columns = board.columns,
@@ -73,7 +74,7 @@ fun GameState.toBoardUi(
     mines = board.mines,
     numbers = List(board.cells) { board.mineCount(it) },
     exploded = exploded,
-    hinted = hint?.cells.orEmpty().toSet(),
+    hinted = hint?.cells.orEmpty().toSet() + flagTargets,
     showMines = showMines,
     marks = notes.marks,
     cages = notes.cages,
