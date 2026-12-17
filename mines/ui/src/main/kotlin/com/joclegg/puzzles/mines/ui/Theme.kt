@@ -20,6 +20,7 @@ data class MinesColors(
     val wrong: Color,
     val numbers: List<Color>,
     val accent: Color,
+    val notes: List<Color>,
 )
 
 private val LightCells =
@@ -45,6 +46,14 @@ private val LightCells =
                 Color(0xFF616161),
             ),
         accent = Color(0xFF5B7083),
+        notes =
+            listOf(
+                Color(0xFFE53935),
+                Color(0xFF1E88E5),
+                Color(0xFF43A047),
+                Color(0xFFFFB300),
+                Color(0xFF8E24AA),
+            ),
     )
 
 private val DarkCells =
@@ -70,6 +79,14 @@ private val DarkCells =
                 Color(0xFFBDBDBD),
             ),
         accent = Color(0xFF9FB4C8),
+        notes =
+            listOf(
+                Color(0xFFFF6B6B),
+                Color(0xFF64B5F6),
+                Color(0xFF81C784),
+                Color(0xFFFFD54F),
+                Color(0xFFCE93D8),
+            ),
     )
 
 val LocalMinesColors = staticCompositionLocalOf { LightCells }

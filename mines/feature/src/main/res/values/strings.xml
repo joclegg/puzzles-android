@@ -4,6 +4,17 @@
     <string name="clear_the_board_no_guessing">Clear the board without touching a mine, no guessing needed</string>
     <string name="cleared">Cleared!</string>
     <string name="flag_mode">Flag mode</string>
+    <string name="open_mode">Open mode</string>
+    <string name="tap_to_flag">Tap to flag</string>
+    <string name="tap_a_cell_to_flag_it">Tap a cell to flag it, and long press to open it.</string>
+    <string name="notes">Notes</string>
+    <string name="show_a_notes_button">Show a notes button. Mark a number in a colour, then draw a cage in that colour around the cells it could mean. Cages can overlap.</string>
+    <string name="note_colour">%1$s notes</string>
+    <string name="note_red">Red</string>
+    <string name="note_blue">Blue</string>
+    <string name="note_green">Green</string>
+    <string name="note_amber">Amber</string>
+    <string name="note_purple">Purple</string>
     <string name="hints">Hints</string>
     <string name="home">Home</string>
     <string name="how_to_play">How to play</string>

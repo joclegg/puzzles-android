@@ -28,6 +28,11 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
@@ -38,6 +43,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.joclegg.puzzles.mines.engine.GameState
+import com.joclegg.puzzles.mines.engine.Note
+import com.joclegg.puzzles.mines.engine.Notes
 import kotlin.math.roundToInt
 
 @Immutable
@@ -51,11 +58,13 @@ data class BoardUi(
     val exploded: Int?,
     val hinted: Set<Int>,
     val showMines: Boolean,
+    val marks: Set<Note> = emptySet(),
+    val cages: Set<Note> = emptySet(),
 )
 
 fun GameState.toBoardUi(
     showMines: Boolean,
-    flagTargets: Set<Int> = emptySet(),
+    notes: Notes = Notes(),
 ) = BoardUi(
     columns = board.columns,
     rows = board.rows,
@@ -64,8 +73,10 @@ fun GameState.toBoardUi(
     mines = board.mines,
     numbers = List(board.cells) { board.mineCount(it) },
     exploded = exploded,
-    hinted = hint?.cells.orEmpty().toSet() + flagTargets,
+    hinted = hint?.cells.orEmpty().toSet(),
     showMines = showMines,
+    marks = notes.marks,
+    cages = notes.cages,
 )
 
 private val Gap = 1.dp
@@ -217,7 +228,8 @@ private fun CellView(
                 } else {
                     Modifier
                 },
-            ).combinedClickable(onLongClick = { onFlag(cell) }, onClick = { onOpen(cell) })
+            ).notes(board, cell)
+            .combinedClickable(onLongClick = { onFlag(cell) }, onClick = { onOpen(cell) })
             .testTag(cellTag(cell, board.columns))
             .semantics { contentDescription = "Row ${cell / board.columns + 1}, column ${cell % board.columns + 1}, $state" },
         contentAlignment = Alignment.Center,
@@ -238,5 +250,52 @@ private fun CellView(
     }
 }
 
+@Composable
+private fun Modifier.notes(
+    board: BoardUi,
+    cell: Int,
+): Modifier {
+    if (board.marks.none { it.cell == cell } && board.cages.none { it.cell == cell }) {
+        return this
+    }
+    val colors = LocalMinesColors.current.notes
+    val column = cell % board.columns
+    return drawWithContent {
+        val stroke = 3.dp.toPx()
+        val dash = PathEffect.dashPathEffect(floatArrayOf(stroke * 1.5f, stroke))
+        val firstMark = colors.indices.firstOrNull { Note(it, cell) in board.marks }
+        if (firstMark != null) {
+            drawRect(colors[firstMark].copy(alpha = MARK_ALPHA))
+        }
+        drawContent()
+        colors.forEachIndexed { colour, color ->
+            val inset = stroke * colour + stroke / 2
+            val left = inset
+            val top = inset
+            val right = size.width - inset
+            val bottom = size.height - inset
+            if (Note(colour, cell) in board.marks) {
+                drawRect(color, Offset(left, top), Size(right - left, bottom - top), style = Stroke(stroke))
+            } else if (Note(colour, cell) in board.cages) {
+                fun caged(other: Int) = Note(colour, other) in board.cages
+
+                if (!caged(cell - board.columns)) {
+                    drawLine(color, Offset(left, top), Offset(right, top), stroke, pathEffect = dash)
+                }
+                if (!caged(cell + board.columns)) {
+                    drawLine(color, Offset(left, bottom), Offset(right, bottom), stroke, pathEffect = dash)
+                }
+                if (column == 0 || !caged(cell - 1)) {
+                    drawLine(color, Offset(left, top), Offset(left, bottom), stroke, pathEffect = dash)
+                }
+                if (column == board.columns - 1 || !caged(cell + 1)) {
+                    drawLine(color, Offset(right, top), Offset(right, bottom), stroke, pathEffect = dash)
+                }
+            }
+        }
+    }
+}
+
+private const val MARK_ALPHA = 0.35f
 private const val TEXT_FRACTION = 0.55f
 private const val ICON_FRACTION = 0.6f

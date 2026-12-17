@@ -64,6 +64,13 @@ fun SettingsScreen(
                 )
                 ToggleRow(
                     settings,
+                    Toggle.TAP_TO_FLAG,
+                    onToggle,
+                    stringResource(R.string.tap_to_flag),
+                    detail = stringResource(R.string.tap_a_cell_to_flag_it),
+                )
+                ToggleRow(
+                    settings,
                     Toggle.HOLD_TO_FLAG,
                     onToggle,
                     stringResource(R.string.hold_to_flag),
@@ -82,6 +89,13 @@ fun SettingsScreen(
                     onToggle,
                     stringResource(R.string.open_around_a_number),
                     detail = minesText(stringResource(R.string.tap_a_number_whose_mines_are_all_flagged)),
+                )
+                ToggleRow(
+                    settings,
+                    Toggle.NOTES,
+                    onToggle,
+                    stringResource(R.string.notes),
+                    detail = minesText(stringResource(R.string.show_a_notes_button)),
                 )
                 ToggleRow(settings, Toggle.SHOW_TIMER, onToggle, stringResource(R.string.show_the_timer))
                 ToggleRow(
