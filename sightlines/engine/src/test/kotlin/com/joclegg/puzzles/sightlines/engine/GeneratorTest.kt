@@ -1,12 +1,13 @@
 package com.joclegg.puzzles.sightlines.engine
 
+import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.ValueSource
 import kotlin.test.assertEquals
 
 class GeneratorTest {
     @ParameterizedTest
-    @ValueSource(ints = [4, 5, 6, 7, 8, 9])
+    @ValueSource(ints = [4, 5, 6, 7, 8, 9, HEX_SIZE])
     fun `given a size when a puzzle is generated then numbers are right and at most the grid size, and logic solves it`(size: Int) {
         // Act
         val puzzle = Generator.generate(size, seed = size.toLong())
@@ -41,5 +42,20 @@ class GeneratorTest {
 
         // Assert
         assertEquals(puzzle, decoded)
+    }
+
+    @Test
+    fun `given the hex size and its seed when a puzzle is generated then it matches the web and iOS board`() {
+        // Act
+        val encoded = Generator.generate(HEX_SIZE, seed = HEX_SIZE.toLong()).encode()
+
+        // Assert
+        assertEquals(HEX_FIXED, encoded)
+    }
+
+    private companion object {
+        const val HEX_FIXED =
+            "7h;X.X.....XX.5.21.X..3X......12..53......2..X.57....7..X.31....4.5654..4....4...2.....;" +
+                "RRRRRBRRRRRBBBBRRRRBRBRRRRBBBRBBBRRBRBRBBRRRBBRRRRBBBRRBBRBRRBBBBBBRBBBRRRBBBRBBBRBB"
     }
 }

@@ -99,7 +99,7 @@ data class GameState(
             return copy(hint = Hint.Mistake(mistakes))
         }
         val deduction = Solver.next(grid, puzzle.numbers) ?: return copy(hint = null)
-        val sight = Direction.entries.flatMap { grid.ray(deduction.source, it) } + deduction.source
+        val sight = grid.directions.flatMap { grid.ray(deduction.source, it) } + deduction.source
         return copy(hint = Hint.Next(deduction, sight))
     }
 

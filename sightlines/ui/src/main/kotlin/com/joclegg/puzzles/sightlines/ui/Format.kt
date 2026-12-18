@@ -2,12 +2,13 @@ package com.joclegg.puzzles.sightlines.ui
 
 import androidx.compose.ui.res.stringResource
 import com.joclegg.puzzles.sightlines.core.data.PuzzleRef
+import com.joclegg.puzzles.sightlines.engine.HEX_SIZE
 import com.joclegg.puzzles.sightlines.engine.Hint
 import com.joclegg.puzzles.sightlines.engine.Reason
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
-fun sizeLabel(size: Int) = "$size x $size"
+fun sizeLabel(size: Int) = if (size == HEX_SIZE) "Hex" else "$size x $size"
 
 fun PuzzleRef.title(): String =
     if (isDaily) {

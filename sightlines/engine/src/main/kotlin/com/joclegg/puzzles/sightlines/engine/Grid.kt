@@ -21,7 +21,12 @@ enum class Dot(
     }
 }
 
-val SIZES = (4..9).toList()
+const val HEX_SIZE = 10
+const val HEX_COLUMNS = 7
+const val HEX_ROWS = 12
+private const val HEX_SHAPE = "h"
+
+val SIZES = (4..9).toList() + HEX_SIZE
 
 enum class Direction(
     val rowStep: Int,
@@ -31,15 +36,30 @@ enum class Direction(
     DOWN(1, 0),
     LEFT(0, -1),
     RIGHT(0, 1),
+    HEX_EAST(0, 1),
+    HEX_WEST(0, -1),
+    HEX_SOUTH_EAST(1, 0),
+    HEX_NORTH_WEST(-1, 0),
+    HEX_NORTH_EAST(-1, 1),
+    HEX_SOUTH_WEST(1, -1),
+    ;
+
+    companion object {
+        val SQUARE = listOf(UP, DOWN, LEFT, RIGHT)
+        val HEX = listOf(HEX_EAST, HEX_WEST, HEX_SOUTH_EAST, HEX_NORTH_WEST, HEX_NORTH_EAST, HEX_SOUTH_WEST)
+    }
 }
 
 data class Grid(
     val size: Int,
     val dots: List<Dot>,
+    val hex: Boolean = false,
 ) {
     init {
-        require(dots.size == size * size) { "A grid needs size x size dots" }
+        require(if (hex) dots.size % size == 0 else dots.size == size * size) { "A grid needs size x size dots" }
     }
+
+    val directions: List<Direction> get() = if (hex) Direction.HEX else Direction.SQUARE
 
     val isFull: Boolean get() = Dot.EMPTY !in dots
 
@@ -52,6 +72,9 @@ data class Grid(
         cell: Int,
         direction: Direction,
     ): List<Int> {
+        if (hex) {
+            return hexRay(cell, direction)
+        }
         val cells = mutableListOf<Int>()
         var row = cell / size + direction.rowStep
         var col = cell % size + direction.colStep
@@ -68,7 +91,26 @@ data class Grid(
         direction: Direction,
     ) = ray(cell, direction).takeWhile { dots[it] == Dot.BLUE }.size
 
-    fun seen(cell: Int) = Direction.entries.sumOf { seen(cell, it) }
+    private fun hexRay(
+        cell: Int,
+        direction: Direction,
+    ): List<Int> {
+        val rows = dots.size / size
+        val cells = mutableListOf<Int>()
+        var row = cell / size
+        var axial = cell % size - Math.floorDiv(row, 2)
+        while (true) {
+            row += direction.rowStep
+            axial += direction.colStep
+            val col = axial + Math.floorDiv(row, 2)
+            if (row !in 0 until rows || col !in 0 until size) {
+                return cells
+            }
+            cells += row * size + col
+        }
+    }
+
+    fun seen(cell: Int) = directions.sumOf { seen(cell, it) }
 
     fun reach(
         cell: Int,
@@ -83,7 +125,8 @@ data class Grid(
         fun parse(
             size: Int,
             text: String,
-        ) = Grid(size, text.filterNot { it.isWhitespace() }.map(Dot::of))
+            hex: Boolean = false,
+        ) = Grid(size, text.filterNot { it.isWhitespace() }.map(Dot::of), hex)
     }
 }
 
@@ -105,6 +148,7 @@ data class Puzzle(
                         else -> Dot.EMPTY
                     }
                 },
+                solution.hex,
             )
 
     fun isGiven(cell: Int) = cell in numbers || cell in walls
@@ -113,7 +157,7 @@ data class Puzzle(
         grid.dots.indices
             .filter { cell ->
                 val number = numbers[cell]
-                val reach = Direction.entries.sumOf { grid.reach(cell, it) }
+                val reach = grid.directions.sumOf { grid.reach(cell, it) }
                 when {
                     number != null -> grid.seen(cell) > number || reach < number
                     grid.dots[cell] == Dot.BLUE -> reach == 0
@@ -130,7 +174,8 @@ data class Puzzle(
                     else -> "."
                 }
             }
-        return "$size;$clues;${solution.encode()}"
+        val shape = if (solution.hex) HEX_SHAPE else ""
+        return "$size$shape;$clues;${solution.encode()}"
     }
 
     companion object {
@@ -148,7 +193,7 @@ data class Puzzle(
                     else -> numbers[cell] = code.digitToInt(RADIX)
                 }
             }
-            return Puzzle(Grid.parse(size.toInt(), solution), numbers, walls)
+            return Puzzle(Grid.parse(size.removeSuffix(HEX_SHAPE).toInt(), solution, size.endsWith(HEX_SHAPE)), numbers, walls)
         }
     }
 }

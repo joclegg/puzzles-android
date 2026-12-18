@@ -12,6 +12,8 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -19,6 +21,7 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.semantics
@@ -86,6 +89,10 @@ fun SightlinesBoard(
     modifier: Modifier = Modifier,
 ) {
     val size = board.grid.size
+    if (board.grid.hex) {
+        HexBoard(board, onDotClick, modifier)
+        return
+    }
     Column(modifier.aspectRatio(1f), verticalArrangement = Arrangement.spacedBy(DotGap)) {
         for (row in 0 until size) {
             Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(DotGap)) {
@@ -98,11 +105,40 @@ fun SightlinesBoard(
 }
 
 @Composable
+private fun HexBoard(
+    board: BoardUi,
+    onDotClick: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val columns = board.grid.size
+    val rows = board.grid.dots.size / columns
+    BoxWithConstraints(modifier.aspectRatio((columns + HALF) / rows)) {
+        val cell = maxWidth / (columns + HALF)
+        Column {
+            for (row in 0 until rows) {
+                Row(Modifier.padding(start = if (row % 2 == 1) cell * HALF else 0.dp)) {
+                    for (col in 0 until columns) {
+                        DotView(
+                            board,
+                            row * columns + col,
+                            onDotClick,
+                            Modifier.size(cell).padding(DotGap / 2),
+                            CircleShape,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
 private fun DotView(
     board: BoardUi,
     cell: Int,
     onDotClick: (Int) -> Unit,
     modifier: Modifier = Modifier,
+    shape: Shape = DotShape,
 ) {
     val colors = LocalSightlinesColors.current
     val dot = board.grid.dots[cell]
@@ -130,12 +166,12 @@ private fun DotView(
         }
     BoxWithConstraints(
         modifier
-            .clip(DotShape)
+            .clip(shape)
             .background(edge)
             .then(
                 when {
-                    hinted -> Modifier.border(3.dp, colors.hintTarget, DotShape)
-                    broken -> Modifier.border(3.dp, colors.broken, DotShape)
+                    hinted -> Modifier.border(3.dp, colors.hintTarget, shape)
+                    broken -> Modifier.border(3.dp, colors.broken, shape)
                     else -> Modifier
                 },
             ).clickable { onDotClick(cell) }
@@ -153,7 +189,7 @@ private fun DotView(
                 .fillMaxWidth()
                 .fillMaxHeight(EDGE_FACE_FRACTION)
                 .align(Alignment.TopCenter)
-                .clip(DotShape)
+                .clip(shape)
                 .background(face),
         ) {
             if (number != null) {
@@ -182,6 +218,7 @@ private fun DotView(
     }
 }
 
+private const val HALF = 0.5f
 private const val EDGE_FACE_FRACTION = 0.9f
 private const val NUMBER_FRACTION = 0.42f
 private const val SEEN_SCALE = 0.42f
