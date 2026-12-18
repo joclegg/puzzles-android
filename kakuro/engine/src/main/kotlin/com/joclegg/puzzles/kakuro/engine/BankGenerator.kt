@@ -7,7 +7,7 @@ fun main(args: Array<String>) {
     val directory = File(args[0]).apply { mkdirs() }
     val counts = args.drop(1).map(String::toInt)
     val pool = Executors.newFixedThreadPool(Runtime.getRuntime().availableProcessors())
-    SIZES.zip(counts).forEach { (size, count) ->
+    SQUARE_SIZES.zip(counts).forEach { (size, count) ->
         val puzzles =
             (1..count)
                 .map { index ->
