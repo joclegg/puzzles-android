@@ -10,6 +10,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -55,19 +58,75 @@ fun SettingsScreen(
         }
         OutlinedCard(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(stringResource(R.string.tapping), style = MaterialTheme.typography.titleLarge)
+                Text(stringResource(R.string.tap_a_cell))
+                Choice(
+                    options = TapCell.entries,
+                    selected =
+                        if (settings.tapToFlag) {
+                            TapCell.FLAG
+                        } else {
+                            TapCell.OPEN
+                        },
+                    label = { stringResource(it.label) },
+                    tag = { "tap_cell_${it.name.lowercase()}" },
+                    onSelect = { onToggle(Toggle.TAP_TO_FLAG, it == TapCell.FLAG) },
+                )
+                Hint(
+                    stringResource(
+                        if (settings.tapToFlag) {
+                            R.string.tap_a_cell_to_flag_it
+                        } else {
+                            R.string.tap_a_cell_to_open_it
+                        },
+                    ),
+                )
+                Text(stringResource(R.string.tap_a_number))
+                val tapNumber =
+                    when {
+                        !settings.flagFromNumber -> TapNumber.OFF
+                        settings.flagHighlight -> TapNumber.HIGHLIGHT
+                        else -> TapNumber.FLAG
+                    }
+                Choice(
+                    options = TapNumber.entries,
+                    selected = tapNumber,
+                    label = { stringResource(it.label) },
+                    tag = { "tap_number_${it.name.lowercase()}" },
+                    onSelect = {
+                        onToggle(Toggle.FLAG_FROM_NUMBER, it != TapNumber.OFF)
+                        onToggle(Toggle.FLAG_HIGHLIGHT, it != TapNumber.FLAG)
+                    },
+                )
+                Hint(
+                    minesText(
+                        stringResource(
+                            when (tapNumber) {
+                                TapNumber.OFF -> R.string.tapping_a_number_does_not_place_flags
+                                TapNumber.FLAG -> R.string.tap_a_number_then_a_cell_next_to_it
+                                TapNumber.HIGHLIGHT -> R.string.tap_a_number_and_the_cells_light_up
+                            },
+                        ),
+                    ),
+                )
+            }
+        }
+        OutlinedCard(Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(stringResource(R.string.more), style = MaterialTheme.typography.titleLarge)
+                ToggleRow(
+                    settings,
+                    Toggle.NOTES,
+                    onToggle,
+                    stringResource(R.string.notes),
+                    detail = minesText(stringResource(R.string.show_a_notes_button)),
+                )
                 ToggleRow(
                     settings,
                     Toggle.SHOW_FLAG_BUTTON,
                     onToggle,
                     stringResource(R.string.flag_button),
                     detail = stringResource(R.string.show_the_flag_mode_button),
-                )
-                ToggleRow(
-                    settings,
-                    Toggle.TAP_TO_FLAG,
-                    onToggle,
-                    stringResource(R.string.tap_to_flag),
-                    detail = stringResource(R.string.tap_a_cell_to_flag_it),
                 )
                 ToggleRow(
                     settings,
@@ -78,24 +137,10 @@ fun SettingsScreen(
                 )
                 ToggleRow(
                     settings,
-                    Toggle.FLAG_FROM_NUMBER,
-                    onToggle,
-                    stringResource(R.string.tap_a_number_to_flag),
-                    detail = minesText(stringResource(R.string.tap_a_number_then_a_cell_next_to_it)),
-                )
-                ToggleRow(
-                    settings,
                     Toggle.CHORD_OPEN,
                     onToggle,
                     stringResource(R.string.open_around_a_number),
                     detail = minesText(stringResource(R.string.tap_a_number_whose_mines_are_all_flagged)),
-                )
-                ToggleRow(
-                    settings,
-                    Toggle.NOTES,
-                    onToggle,
-                    stringResource(R.string.notes),
-                    detail = minesText(stringResource(R.string.show_a_notes_button)),
                 )
                 ToggleRow(settings, Toggle.SHOW_TIMER, onToggle, stringResource(R.string.show_the_timer))
                 ToggleRow(
@@ -146,4 +191,49 @@ private fun ToggleRow(
             modifier = Modifier.testTag("setting_${toggle.name.lowercase()}"),
         )
     }
+}
+
+private enum class TapCell(
+    val label: Int,
+) {
+    OPEN(R.string.tap_open),
+    FLAG(R.string.tap_flag),
+}
+
+private enum class TapNumber(
+    val label: Int,
+) {
+    OFF(R.string.tap_number_off),
+    FLAG(R.string.tap_number_flag),
+    HIGHLIGHT(R.string.tap_number_highlight),
+}
+
+@Composable
+private fun <T> Choice(
+    options: List<T>,
+    selected: T,
+    label: @Composable (T) -> String,
+    tag: (T) -> String,
+    onSelect: (T) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    SingleChoiceSegmentedButtonRow(modifier.fillMaxWidth()) {
+        options.forEachIndexed { index, option ->
+            SegmentedButton(
+                selected = selected == option,
+                onClick = { onSelect(option) },
+                shape = SegmentedButtonDefaults.itemShape(index, options.size),
+                modifier = Modifier.testTag(tag(option)),
+                icon = {},
+            ) { Text(label(option), maxLines = 2) }
+        }
+    }
+}
+
+@Composable
+private fun Hint(
+    text: String,
+    modifier: Modifier = Modifier,
+) {
+    Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = modifier)
 }
