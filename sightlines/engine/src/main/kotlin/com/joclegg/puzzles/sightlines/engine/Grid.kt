@@ -56,10 +56,16 @@ data class Grid(
     val hex: Boolean = false,
 ) {
     init {
-        require(if (hex) dots.size % size == 0 else dots.size == size * size) { "A grid needs size x size dots" }
+        require(dots.size % size == 0 && (hex || dots.size == size * size)) { "A grid needs size x size dots" }
     }
 
-    val directions: List<Direction> get() = if (hex) Direction.HEX else Direction.SQUARE
+    val directions: List<Direction>
+        get() =
+            if (hex) {
+                Direction.HEX
+            } else {
+                Direction.SQUARE
+            }
 
     val isFull: Boolean get() = Dot.EMPTY !in dots
 
@@ -174,7 +180,12 @@ data class Puzzle(
                     else -> "."
                 }
             }
-        val shape = if (solution.hex) HEX_SHAPE else ""
+        val shape =
+            if (solution.hex) {
+                HEX_SHAPE
+            } else {
+                ""
+            }
         return "$size$shape;$clues;${solution.encode()}"
     }
 

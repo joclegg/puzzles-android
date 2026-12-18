@@ -11,8 +11,18 @@ object Generator {
     ): Puzzle {
         val random = Random(seed)
         val hex = size == HEX_SIZE
-        val columns = if (hex) HEX_COLUMNS else size
-        val rows = if (hex) HEX_ROWS else size
+        val columns =
+            if (hex) {
+                HEX_COLUMNS
+            } else {
+                size
+            }
+        val rows =
+            if (hex) {
+                HEX_ROWS
+            } else {
+                size
+            }
         val solution = solution(columns, rows, hex, random)
         var numbers =
             solution.dots.indices
