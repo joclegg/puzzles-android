@@ -4,6 +4,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -12,12 +13,15 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.GenericShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
@@ -71,6 +75,10 @@ fun KakuroBoard(
     onCellClick: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    if (board.puzzle.hex) {
+        HexBoard(board, onCellClick, modifier)
+        return
+    }
     val colors = LocalKakuroColors.current
     val size = board.puzzle.size
     Column(modifier.aspectRatio(1f).background(colors.line).border(1.dp, colors.line)) {
@@ -89,6 +97,81 @@ fun KakuroBoard(
         }
     }
 }
+
+@Composable
+private fun HexBoard(
+    board: BoardUi,
+    onCellClick: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val colors = LocalKakuroColors.current
+    val columns = board.puzzle.size
+    val rows = board.puzzle.solution.size / columns
+    val across = columns + HALF
+    val down = rows * HEX_HEIGHT - (rows - 1) * HEX_OVERLAP
+    BoxWithConstraints(modifier.aspectRatio(across / down)) {
+        val width = maxWidth / across
+        Column(verticalArrangement = Arrangement.spacedBy(-width * HEX_OVERLAP)) {
+            for (row in 0 until rows) {
+                val shift =
+                    if (row % 2 == 1) {
+                        width * HALF
+                    } else {
+                        0.dp
+                    }
+                Row(Modifier.padding(start = shift)) {
+                    for (col in 0 until columns) {
+                        val cell = row * columns + col
+                        val cellModifier =
+                            Modifier
+                                .size(width, width * HEX_HEIGHT)
+                                .clip(HexagonShape)
+                                .background(colors.line)
+                                .padding(1.dp)
+                                .clip(HexagonShape)
+                        if (board.puzzle.isWhite[cell]) {
+                            WhiteCell(board, cell, onCellClick, cellModifier)
+                        } else {
+                            HexBlockCell(board.puzzle, cell, cellModifier)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun HexBlockCell(
+    puzzle: Puzzle,
+    cell: Int,
+    modifier: Modifier = Modifier,
+) {
+    val colors = LocalKakuroColors.current
+    BoxWithConstraints(modifier.background(colors.block)) {
+        val clueSize = with(LocalDensity.current) { (maxWidth * HEX_CLUE_FRACTION).toSp() }
+        listOf(
+            puzzle.acrossClues[cell] to Modifier.align(Alignment.CenterEnd).padding(end = maxWidth * EDGE),
+            puzzle.downClues[cell] to Modifier.align(Alignment.BottomEnd).padding(end = maxWidth * SIDE, bottom = maxHeight * EDGE),
+            puzzle.slantClues[cell] to Modifier.align(Alignment.BottomStart).padding(start = maxWidth * SIDE, bottom = maxHeight * EDGE),
+        ).forEach { (clue, place) ->
+            if (clue != null) {
+                Text(clue.toString(), fontSize = clueSize, fontWeight = FontWeight.SemiBold, color = colors.clue, modifier = place)
+            }
+        }
+    }
+}
+
+private val HexagonShape =
+    GenericShape { size, _ ->
+        moveTo(size.width / 2, 0f)
+        lineTo(size.width, size.height * QUARTER)
+        lineTo(size.width, size.height * (1 - QUARTER))
+        lineTo(size.width / 2, size.height)
+        lineTo(0f, size.height * (1 - QUARTER))
+        lineTo(0f, size.height * QUARTER)
+        close()
+    }
 
 @Composable
 private fun WhiteCell(
@@ -206,3 +289,10 @@ private const val DIGIT_FRACTION = 0.55f
 private const val NOTE_FRACTION = 0.2f
 private const val CLUE_FRACTION = 0.3f
 private const val NOTE_GRID = 3
+private const val HALF = 0.5f
+private const val QUARTER = 0.25f
+private const val HEX_HEIGHT = 1.1547f
+private const val HEX_OVERLAP = 0.2887f
+private const val HEX_CLUE_FRACTION = 0.22f
+private const val EDGE = 0.08f
+private const val SIDE = 0.12f

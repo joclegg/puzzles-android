@@ -1,6 +1,8 @@
 package com.joclegg.puzzles.kakuro.core.data
 
 import com.joclegg.puzzles.kakuro.engine.Change
+import com.joclegg.puzzles.kakuro.engine.HEX_SIZE
+import com.joclegg.puzzles.kakuro.engine.Hex
 import com.joclegg.puzzles.kakuro.engine.Puzzle
 import java.time.LocalDate
 import kotlin.random.Random
@@ -25,6 +27,7 @@ data class PuzzleRef(
 
     companion object {
         const val DAILY_PREFIX = "daily_"
+        private const val DAILY_SEED_SPREAD = 7919L
         private val FIRST_DAY: LocalDate = LocalDate.of(2026, 10, 25)
 
         fun random(
@@ -32,6 +35,9 @@ data class PuzzleRef(
             size: Int,
             seed: Long,
         ): PuzzleRef {
+            if (size == HEX_SIZE) {
+                return PuzzleRef("random_$seed", Hex.generate(seed))
+            }
             val puzzles = bank.puzzles(size)
             val index = Random(seed).nextInt(puzzles.size)
             return PuzzleRef("bank_${size}_$index", puzzles[index])
@@ -47,6 +53,9 @@ data class PuzzleRef(
             date: LocalDate,
             size: Int,
         ): PuzzleRef {
+            if (size == HEX_SIZE) {
+                return PuzzleRef(dailyId(date, size), Hex.generate(date.toEpochDay() * DAILY_SEED_SPREAD + size))
+            }
             val puzzles = bank.puzzles(size)
             val order = bank.shuffledOrder(size, size.toLong())
             val day = (date.toEpochDay() - FIRST_DAY.toEpochDay()).toInt()

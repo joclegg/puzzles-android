@@ -2,10 +2,16 @@ package com.joclegg.puzzles.kakuro.ui
 
 import androidx.compose.ui.res.stringResource
 import com.joclegg.puzzles.kakuro.core.data.PuzzleRef
+import com.joclegg.puzzles.kakuro.engine.HEX_SIZE
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
-fun sizeLabel(size: Int) = "$size x $size"
+fun sizeLabel(size: Int) =
+    if (size == HEX_SIZE) {
+        "Hex"
+    } else {
+        "$size x $size"
+    }
 
 fun PuzzleRef.title(): String =
     if (isDaily) {

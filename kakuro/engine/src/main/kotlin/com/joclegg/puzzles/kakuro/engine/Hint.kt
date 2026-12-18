@@ -59,13 +59,7 @@ fun GameState.fewestCandidatesHint(): Hint? {
     val digits = Combinations.digitsOf(runCandidates(cell))
     val runs =
         puzzle.runsOf.getValue(cell).sortedByDescending { it.isAcross }.joinToString(" and ") { run ->
-            val direction =
-                if (run.isAcross) {
-                    "across"
-                } else {
-                    "down"
-                }
-            "$direction run (${run.sum} in ${run.cells.size})"
+            "${run.direction.label} run (${run.sum} in ${run.cells.size})"
         }
     val allowed =
         if (digits.size <= 1) {
@@ -127,13 +121,7 @@ private fun assign(
     }
 }
 
-private fun Run.label() =
-    "$sum in ${cells.size} " +
-        if (isAcross) {
-            "across"
-        } else {
-            "down"
-        }
+private fun Run.label() = "$sum in ${cells.size} ${direction.label}"
 
 private fun GameState.runNames(cell: Int) = puzzle.runsOf.getValue(cell).joinToString(" and ") { it.label() }
 
