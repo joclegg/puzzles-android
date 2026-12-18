@@ -18,11 +18,13 @@ data class Board(
             val shift = row % 2
             return HEX_STEPS.mapNotNull { (dr, dc) ->
                 val r = row + dr
-                val c = column + dc + if (dr == 0) {
-                    0
-                } else {
-                    shift
-                }
+                val offset =
+                    if (dr == 0) {
+                        0
+                    } else {
+                        shift
+                    }
+                val c = column + dc + offset
                 if (r in 0 until rows && c in 0 until columns) {
                     r * columns + c
                 } else {
