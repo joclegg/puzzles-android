@@ -24,7 +24,13 @@ class HexTest {
 
         // Assert
         assertEquals(37, puzzle.runs.size)
-        assertEquals(3, puzzle.runs.map { it.direction }.toSet().size)
+        assertEquals(
+            3,
+            puzzle.runs
+                .map { it.direction }
+                .toSet()
+                .size,
+        )
         assertEquals(true, puzzle.runs.all { it.cells.size in 2..MAX_DIGIT })
     }
 }
