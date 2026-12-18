@@ -45,7 +45,14 @@ object Hex {
     fun generate(seed: Long): Puzzle {
         val random = Random(seed)
         val isWhite = LAYOUT.map { it == '1' }
-        val shape = isWhite.map { if (it) 1 else 0 }
+        val shape =
+            isWhite.map {
+                if (it) {
+                    1
+                } else {
+                    0
+                }
+            }
         val runs = runs(HEX_COLUMNS, shape)
         val runsOf = List(isWhite.size) { cell -> runs.filter { cell in it.cells }.map { it.cells } }
         val whites = isWhite.indices.filter { isWhite[it] }
@@ -58,7 +65,14 @@ object Hex {
         var givens = whites.toSet()
         for (cell in whites.shuffled(random)) {
             val fewer = givens - cell
-            val start = isWhite.indices.map { if (it in fewer) filled[it] else 0 }
+            val start =
+                isWhite.indices.map {
+                    if (it in fewer) {
+                        filled[it]
+                    } else {
+                        0
+                    }
+                }
             if (solve(start, whites, sums, runsOf) == filled) {
                 givens = fewer
             }
