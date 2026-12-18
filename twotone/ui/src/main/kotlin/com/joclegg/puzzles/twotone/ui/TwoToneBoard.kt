@@ -5,13 +5,16 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.GenericShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
@@ -19,6 +22,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -81,6 +85,10 @@ fun TwoToneBoard(
     onTileClick: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    if (board.grid.hex) {
+        HexBoard(board, onTileClick, modifier)
+        return
+    }
     val size = board.grid.size
     Column(modifier.aspectRatio(1f), verticalArrangement = Arrangement.spacedBy(TileGap)) {
         for (row in 0 until size) {
@@ -95,11 +103,53 @@ fun TwoToneBoard(
 }
 
 @Composable
+private fun HexBoard(
+    board: BoardUi,
+    onTileClick: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val columns = board.grid.size
+    val rows = board.grid.tiles.size / columns
+    val across = columns + HALF
+    val down = rows * HEX_HEIGHT - (rows - 1) * HEX_OVERLAP
+    BoxWithConstraints(modifier.aspectRatio(across / down)) {
+        val cell = maxWidth / across
+        Column(verticalArrangement = Arrangement.spacedBy(-cell * HEX_OVERLAP)) {
+            for (row in 0 until rows) {
+                Row(Modifier.padding(start = if (row % 2 == 1) cell * HALF else 0.dp)) {
+                    for (col in 0 until columns) {
+                        TileView(
+                            board,
+                            row * columns + col,
+                            onTileClick,
+                            Modifier.size(cell, cell * HEX_HEIGHT).padding(horizontal = TileGap / 4),
+                            HexagonShape,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+private val HexagonShape =
+    GenericShape { size, _ ->
+        moveTo(size.width / 2, 0f)
+        lineTo(size.width, size.height * QUARTER)
+        lineTo(size.width, size.height * (1 - QUARTER))
+        lineTo(size.width / 2, size.height)
+        lineTo(0f, size.height * (1 - QUARTER))
+        lineTo(0f, size.height * QUARTER)
+        close()
+    }
+
+@Composable
 private fun TileView(
     board: BoardUi,
     cell: Int,
     onTileClick: (Int) -> Unit,
     modifier: Modifier = Modifier,
+    shape: Shape = TileShape,
 ) {
     val colors = LocalTwoToneColors.current
     val tile = board.grid.tiles[cell]
@@ -116,6 +166,10 @@ private fun TileView(
                 colors.blue to colors.blueEdge
             }
 
+            Tile.YELLOW -> {
+                colors.yellow to colors.yellowEdge
+            }
+
             Tile.EMPTY -> {
                 if (cell in board.hintLine) {
                     colors.hintLine to colors.hintLine
@@ -126,13 +180,13 @@ private fun TileView(
         }
     Box(
         modifier
-            .clip(TileShape)
+            .clip(shape)
             .background(edge)
             .then(
                 when {
-                    hinted -> Modifier.border(3.dp, colors.hintTarget, TileShape)
-                    cell in board.hintTwin -> Modifier.border(3.dp, colors.hintTarget, TileShape)
-                    broken -> Modifier.border(3.dp, colors.broken, TileShape)
+                    hinted -> Modifier.border(3.dp, colors.hintTarget, shape)
+                    cell in board.hintTwin -> Modifier.border(3.dp, colors.hintTarget, shape)
+                    broken -> Modifier.border(3.dp, colors.broken, shape)
                     else -> Modifier
                 },
             ).clickable { onTileClick(cell) }
@@ -149,7 +203,7 @@ private fun TileView(
                 .fillMaxWidth()
                 .fillMaxHeight(EDGE_FACE_FRACTION)
                 .align(Alignment.TopCenter)
-                .clip(TileShape)
+                .clip(shape)
                 .background(face),
         ) {
             if (given && board.showGivens) {
@@ -167,3 +221,7 @@ private fun TileView(
 }
 
 private const val EDGE_FACE_FRACTION = 0.9f
+private const val HALF = 0.5f
+private const val QUARTER = 0.25f
+private const val HEX_HEIGHT = 1.1547f
+private const val HEX_OVERLAP = 0.2887f

@@ -199,7 +199,7 @@ fun GameScreen(
         )
         Spacer(Modifier.height(16.dp))
         if (state.pickColour) {
-            ColourPicker(state.colour, onColourClick)
+            ColourPicker(state.colour, onColourClick, hex = state.board.grid.hex)
             Spacer(Modifier.height(16.dp))
         }
         state.hintMessage?.let {

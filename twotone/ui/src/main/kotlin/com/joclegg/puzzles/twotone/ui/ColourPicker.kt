@@ -27,13 +27,15 @@ fun ColourPicker(
     colour: Tile,
     onColourClick: (Tile) -> Unit,
     modifier: Modifier = Modifier,
+    hex: Boolean = false,
 ) {
     val colors = LocalTwoToneColors.current
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(20.dp)) {
         listOf(
             Tile.RED to colors.red to stringResource(R.string.red),
             Tile.BLUE to colors.blue to stringResource(R.string.blue),
-        ).forEach { (choice, name) ->
+            Tile.YELLOW to colors.yellow to stringResource(R.string.yellow),
+        ).take(if (hex) HEX_CHOICES else 2).forEach { (choice, name) ->
             val (option, fill) = choice
             val picked = option == colour
             Box(
@@ -57,3 +59,5 @@ fun ColourPicker(
         }
     }
 }
+
+private const val HEX_CHOICES = 3
