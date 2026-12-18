@@ -10,12 +10,22 @@ data class Puzzle(
 
     fun isGiven(cell: Int) = givens.tiles[cell] != Tile.EMPTY
 
-    fun encode() = "$size;${givens.encode()};${solution.encode()}"
+    fun encode(): String {
+        val shape =
+            if (givens.hex) {
+                HEX_SHAPE
+            } else {
+                ""
+            }
+        return "$size$shape;${givens.encode()};${solution.encode()}"
+    }
 
     companion object {
         fun decode(text: String): Puzzle {
-            val (size, givens, solution) = text.split(';')
-            return Puzzle(Grid.parse(size.toInt(), givens), Grid.parse(size.toInt(), solution))
+            val (shape, givens, solution) = text.split(';')
+            val hex = shape.endsWith(HEX_SHAPE)
+            val size = shape.removeSuffix(HEX_SHAPE).toInt()
+            return Puzzle(Grid.parse(size, givens, hex), Grid.parse(size, solution, hex))
         }
     }
 }
@@ -26,6 +36,9 @@ object Generator {
         seed: Long,
         legacy: Boolean = false,
     ): Puzzle {
+        if (size == HEX_SIZE) {
+            return Hex.generate(seed)
+        }
         val random = Random(seed)
         val solution = fill(Grid.empty(size), 0, random, legacy) ?: error("No $size x $size grid could be filled")
         var givens = solution

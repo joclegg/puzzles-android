@@ -6,6 +6,7 @@ enum class Tile(
     EMPTY('.'),
     RED('R'),
     BLUE('B'),
+    YELLOW('Y'),
     ;
 
     val other: Tile
@@ -13,6 +14,7 @@ enum class Tile(
             when (this) {
                 RED -> BLUE
                 BLUE -> RED
+                YELLOW -> YELLOW
                 EMPTY -> EMPTY
             }
 
@@ -22,6 +24,16 @@ enum class Tile(
                 EMPTY -> RED
                 RED -> BLUE
                 BLUE -> EMPTY
+                YELLOW -> EMPTY
+            }
+
+    val hexNext: Tile
+        get() =
+            when (this) {
+                EMPTY -> RED
+                RED -> BLUE
+                BLUE -> YELLOW
+                YELLOW -> EMPTY
             }
 
     companion object {
@@ -29,7 +41,7 @@ enum class Tile(
     }
 }
 
-val SIZES = listOf(4, 6, 8, 10, 12)
+val SIZES = listOf(4, 6, 8, 10, 12, HEX_SIZE)
 
 data class Line(
     val isRow: Boolean,
@@ -39,9 +51,10 @@ data class Line(
 data class Grid(
     val size: Int,
     val tiles: List<Tile>,
+    val hex: Boolean = false,
 ) {
     init {
-        require(size % 2 == 0 && tiles.size == size * size) { "A grid needs an even size and size x size tiles" }
+        require(hex || (size % 2 == 0 && tiles.size == size * size)) { "A grid needs an even size and size x size tiles" }
     }
 
     val lines: List<Line> get() = (0 until size).flatMap { listOf(Line(true, it), Line(false, it)) }
@@ -65,6 +78,13 @@ data class Grid(
     ) = copy(tiles = tiles.toMutableList().also { it[cell] = tile })
 
     fun brokenCells(): Set<Int> =
+        if (hex) {
+            Hex.broken(this)
+        } else {
+            squareBrokenCells()
+        }
+
+    private fun squareBrokenCells(): Set<Int> =
         lines.flatMapTo(mutableSetOf()) { line ->
             val cells = cellsOf(line)
             val lineTiles = tilesOf(line)
@@ -99,7 +119,8 @@ data class Grid(
         fun parse(
             size: Int,
             text: String,
-        ) = Grid(size, text.filterNot { it.isWhitespace() }.map(Tile::of))
+            hex: Boolean = false,
+        ) = Grid(size, text.filterNot { it.isWhitespace() }.map(Tile::of), hex)
     }
 
     fun encode() = tiles.joinToString("") { it.code.toString() }
