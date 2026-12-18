@@ -317,7 +317,7 @@ class GameViewModel(
                 revealed = revealed,
                 title = ref.title(),
                 levelLabel = ref.level.label(),
-                canZoom = ref.level != Level.EASY,
+                canZoom = ref.level != Level.EASY && ref.level != Level.HEX,
                 board =
                     current.toBoardUi(
                         showMines = (current.isOver && (!canRetry || minesShown)) || revealed,

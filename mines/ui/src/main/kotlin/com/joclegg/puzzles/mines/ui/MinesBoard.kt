@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.GenericShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
@@ -60,6 +61,7 @@ data class BoardUi(
     val showMines: Boolean,
     val marks: Set<Note> = emptySet(),
     val cages: Set<Note> = emptySet(),
+    val hex: Boolean = false,
 )
 
 fun GameState.toBoardUi(
@@ -78,6 +80,7 @@ fun GameState.toBoardUi(
     showMines = showMines,
     marks = notes.marks,
     cages = notes.cages,
+    hex = board.hex,
 )
 
 private val Gap = 1.dp
@@ -130,7 +133,13 @@ fun MinesBoard(
             Modifier
         }
     BoxWithConstraints(modifier) {
-        val fitted = ((maxWidth - Gap * (board.columns + 1)) / board.columns).coerceAtMost(MaxCell)
+        val across =
+            if (board.hex) {
+                board.columns + 0.5f
+            } else {
+                board.columns.toFloat()
+            }
+        val fitted = ((maxWidth - Gap * (board.columns + 1)) / across).coerceAtMost(MaxCell)
         val cell =
             if (zoomed) {
                 ZoomedCell
@@ -174,9 +183,21 @@ fun MinesBoard(
                 Modifier.verticalScroll(fittedVertical)
             }
         Box(Modifier.align(Alignment.TopCenter).then(pinch).then(scrolling)) {
-            Column(grid.testTag("board"), verticalArrangement = Arrangement.spacedBy(Gap)) {
+            val overlap =
+                if (board.hex) {
+                    Gap - cell * HEX_OVERLAP
+                } else {
+                    Gap
+                }
+            Column(grid.testTag("board"), verticalArrangement = Arrangement.spacedBy(overlap)) {
                 for (row in 0 until board.rows) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(Gap)) {
+                    val shift =
+                        if (board.hex && row % 2 == 1) {
+                            Modifier.padding(start = cell / 2)
+                        } else {
+                            Modifier
+                        }
+                    Row(shift, horizontalArrangement = Arrangement.spacedBy(Gap)) {
                         for (column in 0 until board.columns) {
                             CellView(board, row * board.columns + column, cell, onOpen, onFlag)
                         }
@@ -218,14 +239,26 @@ private fun CellView(
             else -> colors.hidden
         }
     val fontSize = with(LocalDensity.current) { (size * TEXT_FRACTION).toSp() }
+    val shape =
+        if (board.hex) {
+            HexagonShape
+        } else {
+            RoundedCornerShape(3.dp)
+        }
+    val height =
+        if (board.hex) {
+            size * HEX_HEIGHT
+        } else {
+            size
+        }
     Box(
         modifier
-            .size(size)
-            .clip(RoundedCornerShape(3.dp))
+            .size(size, height)
+            .clip(shape)
             .background(background)
             .then(
                 if (cell in board.hinted) {
-                    Modifier.border(3.dp, colors.hint, RoundedCornerShape(3.dp))
+                    Modifier.border(3.dp, colors.hint, shape)
                 } else {
                     Modifier
                 },
@@ -299,4 +332,17 @@ private fun Modifier.notes(
 
 private const val MARK_ALPHA = 0.35f
 private const val TEXT_FRACTION = 0.55f
+private const val HEX_HEIGHT = 1.1547f
+private const val HEX_OVERLAP = 0.2887f
+
+private val HexagonShape =
+    GenericShape { size, _ ->
+        moveTo(size.width / 2, 0f)
+        lineTo(size.width, size.height / 4)
+        lineTo(size.width, size.height * 3 / 4)
+        lineTo(size.width / 2, size.height)
+        lineTo(0f, size.height * 3 / 4)
+        lineTo(0f, size.height / 4)
+        close()
+    }
 private const val ICON_FRACTION = 0.6f
