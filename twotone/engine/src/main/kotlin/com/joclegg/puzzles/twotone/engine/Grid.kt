@@ -54,7 +54,7 @@ data class Grid(
     val hex: Boolean = false,
 ) {
     init {
-        require(hex || size % 2 == 0 && tiles.size == size * size) { "A grid needs an even size and size x size tiles" }
+        require(hex || (size % 2 == 0 && tiles.size == size * size)) { "A grid needs an even size and size x size tiles" }
     }
 
     val lines: List<Line> get() = (0 until size).flatMap { listOf(Line(true, it), Line(false, it)) }
