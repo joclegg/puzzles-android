@@ -14,34 +14,40 @@ class Grid private constructor(
     val size: Int,
     val boxRows: Int,
     val boxCols: Int,
+    val rows: List<IntArray>,
+    val cols: List<IntArray>,
+    val boxes: List<IntArray>,
+    slants: List<IntArray>,
+    val slots: List<IntArray>,
 ) {
-    val cells = size * size
+    val cells = rows.sumOf { it.size }
     val digits = 1..size
     val allDigits = digits.fold(0) { mask, digit -> mask or digitBit(digit) }
-    private val boxesPerRow = size / boxCols
+    val isHex get() = slots.isNotEmpty()
+    private val rowIndex = indexOf(rows, cells)
+    private val colIndex = indexOf(cols, cells)
+    private val boxIndex = indexOf(boxes, cells)
 
-    fun rowOf(cell: Int) = cell / size
+    fun rowOf(cell: Int) = rowIndex[cell]
 
-    fun colOf(cell: Int) = cell % size
+    fun colOf(cell: Int) = colIndex[cell]
 
-    fun boxOf(cell: Int) = (rowOf(cell) / boxRows) * boxesPerRow + colOf(cell) / boxCols
+    fun boxOf(cell: Int) = boxIndex[cell]
 
     fun cellAt(
         row: Int,
         col: Int,
     ) = row * size + col
 
-    val rows: List<IntArray> by lazy { List(size) { r -> IntArray(size) { c -> cellAt(r, c) } } }
-    val cols: List<IntArray> by lazy { List(size) { c -> IntArray(size) { r -> cellAt(r, c) } } }
-    val boxes: List<IntArray> by lazy {
-        List(size) { box -> (0 until cells).filter { boxOf(it) == box }.toIntArray() }
-    }
-    val houses: List<IntArray> by lazy { rows + cols + boxes }
+    val houses: List<IntArray> = (rows + cols + slants + boxes).filter { it.size > 1 }
+
+    val housesOf: List<IntArray> =
+        List(cells) { cell -> houses.indices.filter { cell in houses[it] }.toIntArray() }
 
     val peers: List<IntArray> by lazy {
         List(cells) { cell ->
             (0 until cells)
-                .filter { it != cell && (rowOf(it) == rowOf(cell) || colOf(it) == colOf(cell) || boxOf(it) == boxOf(cell)) }
+                .filter { other -> other != cell && housesOf[cell].any { other in houses[it] } }
                 .toIntArray()
         }
     }
@@ -49,7 +55,7 @@ class Grid private constructor(
     fun sharesHouse(
         a: Int,
         b: Int,
-    ) = rowOf(a) == rowOf(b) || colOf(a) == colOf(b) || boxOf(a) == boxOf(b)
+    ) = b in peers[a]
 
     fun neighbours(cell: Int): List<Int> {
         val last = size - 1
@@ -65,10 +71,80 @@ class Grid private constructor(
     fun emptyValues(): List<Int> = List(cells) { 0 }
 
     companion object {
-        val STANDARD = Grid(size = 9, boxRows = 3, boxCols = 3)
-        val FAST = Grid(size = 6, boxRows = 2, boxCols = 3)
+        val STANDARD = square(size = 9, boxRows = 3, boxCols = 3)
+        val FAST = square(size = 6, boxRows = 2, boxCols = 3)
+        val HEX = hex()
 
-        fun forCellCount(cells: Int): Grid = listOf(STANDARD, FAST).first { it.cells == cells }
+        fun forCellCount(cells: Int): Grid = listOf(STANDARD, FAST, HEX).first { it.cells == cells }
+
+        private fun square(
+            size: Int,
+            boxRows: Int,
+            boxCols: Int,
+        ): Grid {
+            val all = 0 until size * size
+            val boxesPerRow = size / boxCols
+            return Grid(
+                size = size,
+                boxRows = boxRows,
+                boxCols = boxCols,
+                rows = List(size) { r -> IntArray(size) { c -> r * size + c } },
+                cols = List(size) { c -> IntArray(size) { r -> r * size + c } },
+                boxes =
+                    List(size) { box ->
+                        all
+                            .filter { (it / size / boxRows) * boxesPerRow + (it % size) / boxCols == box }
+                            .toIntArray()
+                    },
+                slants = emptyList(),
+                slots = emptyList(),
+            )
+        }
+
+        private fun hex(): Grid {
+            val centres = listOf(0 to 0, 2 to 1, -1 to 3, -3 to 2, -2 to -1, 1 to -3, 3 to -2)
+            val around = listOf(1 to 0, -1 to 0, 0 to 1, 0 to -1, 1 to -1, -1 to 1)
+            val flowers =
+                centres.map { (q, r) -> listOf(q to r) + around.map { (dq, dr) -> (q + dq) to (r + dr) } }
+            val hexes = flowers.flatten().sortedWith(compareBy({ it.second }, { it.first }))
+            val cellOf = hexes.withIndex().associate { (cell, hex) -> hex to cell }
+            val top = hexes.first().second
+            val offsetCol = hexes.map { (q, r) -> q + Math.floorDiv(r - top, 2) }
+            val left = offsetCol.min()
+            val slots =
+                List(hexes.last().second - top + 1) { IntArray(offsetCol.max() - left + 1) { -1 } }
+            hexes.forEachIndexed { cell, (_, r) -> slots[r - top][offsetCol[cell] - left] = cell }
+            val (rows, cols, slants) =
+                listOf(1 to 0, 0 to 1, -1 to 1).map { (dq, dr) ->
+                    hexes
+                        .filter { (q, r) -> (q - dq) to (r - dr) !in cellOf }
+                        .map { start ->
+                            generateSequence(start) { (q, r) -> (q + dq) to (r + dr) }
+                                .takeWhile { it in cellOf }
+                                .map { cellOf.getValue(it) }
+                                .toList()
+                                .toIntArray()
+                        }
+                }
+            return Grid(
+                size = 7,
+                boxRows = 0,
+                boxCols = 0,
+                rows = rows,
+                cols = cols,
+                boxes = flowers.map { flower -> flower.map { cellOf.getValue(it) }.sorted().toIntArray() },
+                slants = slants,
+                slots = slots,
+            )
+        }
+
+        private fun indexOf(
+            lists: List<IntArray>,
+            cells: Int,
+        ): IntArray =
+            IntArray(cells).also { index ->
+                lists.forEachIndexed { list, it -> it.forEach { cell -> index[cell] = list } }
+            }
     }
 }
 

@@ -41,9 +41,7 @@ class Solver(
 ) {
     private val grid = Grid.forCellCount(givens.size)
     private val values = IntArray(grid.cells)
-    private val rowUsed = IntArray(grid.size)
-    private val colUsed = IntArray(grid.size)
-    private val boxUsed = IntArray(grid.size)
+    private val houseUsed = IntArray(grid.houses.size)
     private val cageOf = IntArray(grid.cells) { NO_CAGE }
     private val cageUsed = IntArray(cages.size)
     private val cageRemaining = IntArray(cages.size) { cages[it].sum }
@@ -161,7 +159,11 @@ class Solver(
     }
 
     private fun candidates(cell: Int): Int {
-        var mask = grid.allDigits and (rowUsed[grid.rowOf(cell)] or colUsed[grid.colOf(cell)] or boxUsed[grid.boxOf(cell)]).inv()
+        var used = 0
+        for (house in grid.housesOf[cell]) {
+            used = used or houseUsed[house]
+        }
+        var mask = grid.allDigits and used.inv()
         val cage = cageOf[cell]
         if (cage != NO_CAGE) {
             var allowed = 0
@@ -181,9 +183,9 @@ class Solver(
     ) {
         val bit = digitBit(digit)
         values[cell] = digit
-        rowUsed[grid.rowOf(cell)] = rowUsed[grid.rowOf(cell)] or bit
-        colUsed[grid.colOf(cell)] = colUsed[grid.colOf(cell)] or bit
-        boxUsed[grid.boxOf(cell)] = boxUsed[grid.boxOf(cell)] or bit
+        for (house in grid.housesOf[cell]) {
+            houseUsed[house] = houseUsed[house] or bit
+        }
         val cage = cageOf[cell]
         if (cage != NO_CAGE) {
             cageUsed[cage] = cageUsed[cage] or bit
@@ -198,9 +200,9 @@ class Solver(
     ) {
         val bit = digitBit(digit).inv()
         values[cell] = 0
-        rowUsed[grid.rowOf(cell)] = rowUsed[grid.rowOf(cell)] and bit
-        colUsed[grid.colOf(cell)] = colUsed[grid.colOf(cell)] and bit
-        boxUsed[grid.boxOf(cell)] = boxUsed[grid.boxOf(cell)] and bit
+        for (house in grid.housesOf[cell]) {
+            houseUsed[house] = houseUsed[house] and bit
+        }
         val cage = cageOf[cell]
         if (cage != NO_CAGE) {
             cageUsed[cage] = cageUsed[cage] and bit
