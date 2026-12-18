@@ -116,7 +116,13 @@ private fun HexBoard(
         val cell = maxWidth / across
         Column(verticalArrangement = Arrangement.spacedBy(-cell * HEX_OVERLAP)) {
             for (row in 0 until rows) {
-                Row(Modifier.padding(start = if (row % 2 == 1) cell * HALF else 0.dp)) {
+                val shift =
+                    if (row % 2 == 1) {
+                        cell * HALF
+                    } else {
+                        0.dp
+                    }
+                Row(Modifier.padding(start = shift)) {
                     for (col in 0 until columns) {
                         TileView(
                             board,

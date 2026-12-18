@@ -8,7 +8,12 @@ import com.joclegg.puzzles.twotone.engine.Reason
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
-fun sizeLabel(size: Int) = if (size == HEX_SIZE) "Hex" else "$size x $size"
+fun sizeLabel(size: Int) =
+    if (size == HEX_SIZE) {
+        "Hex"
+    } else {
+        "$size x $size"
+    }
 
 fun PuzzleRef.title(): String =
     if (isDaily) {

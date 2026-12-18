@@ -77,7 +77,12 @@ data class Grid(
         tile: Tile,
     ) = copy(tiles = tiles.toMutableList().also { it[cell] = tile })
 
-    fun brokenCells(): Set<Int> = if (hex) Hex.broken(this) else squareBrokenCells()
+    fun brokenCells(): Set<Int> =
+        if (hex) {
+            Hex.broken(this)
+        } else {
+            squareBrokenCells()
+        }
 
     private fun squareBrokenCells(): Set<Int> =
         lines.flatMapTo(mutableSetOf()) { line ->

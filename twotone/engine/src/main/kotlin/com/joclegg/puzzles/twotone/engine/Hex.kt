@@ -100,7 +100,11 @@ object Hex {
     ): Int {
         val col = axial + Math.floorDiv(row, 2)
         val rows = grid.tiles.size / grid.size
-        return if (row < 0 || row >= rows || col < 0 || col >= grid.size) -1 else row * grid.size + col
+        return if (row < 0 || row >= rows || col < 0 || col >= grid.size) {
+            -1
+        } else {
+            row * grid.size + col
+        }
     }
 
     private fun linesByCell(grid: Grid): List<List<List<Int>>> {

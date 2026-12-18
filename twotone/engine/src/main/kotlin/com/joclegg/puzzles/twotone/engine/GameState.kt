@@ -49,7 +49,14 @@ data class GameState(
 
     val brokenCells: Set<Int> get() = grid.brokenCells()
 
-    fun tap(cell: Int): GameState = set(cell) { if (grid.hex) it.hexNext else it.next }
+    fun tap(cell: Int): GameState =
+        set(cell) {
+            if (grid.hex) {
+                it.hexNext
+            } else {
+                it.next
+            }
+        }
 
     fun paint(
         cell: Int,

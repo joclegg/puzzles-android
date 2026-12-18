@@ -10,7 +10,15 @@ data class Puzzle(
 
     fun isGiven(cell: Int) = givens.tiles[cell] != Tile.EMPTY
 
-    fun encode() = "$size${if (givens.hex) HEX_SHAPE else ""};${givens.encode()};${solution.encode()}"
+    fun encode(): String {
+        val shape =
+            if (givens.hex) {
+                HEX_SHAPE
+            } else {
+                ""
+            }
+        return "$size$shape;${givens.encode()};${solution.encode()}"
+    }
 
     companion object {
         fun decode(text: String): Puzzle {
