@@ -29,7 +29,7 @@ private val homeOptions =
         label = ::sizeLabel,
         modes =
             listOf(
-                HomeMode("Classic", SQUARE_SIZES, ::modeSizeLabel, dailyColumns = 4),
+                HomeMode("Classic", SQUARE_SIZES, ::modeSizeLabel, dailyColumns = 3),
                 HomeMode("Hex", HEX_SIZES, ::modeSizeLabel),
             ),
         dailyTag = { "daily_$it" },
