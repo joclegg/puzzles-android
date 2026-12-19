@@ -18,7 +18,7 @@ object DailyIds {
         val gameMode =
             GameMode.entries
                 .sortedByDescending { it.name.length }
-                .find { kind.startsWith("${it.name.lowercase()}_") } ?: return null
+                .find { kind == it.name.lowercase() || kind.startsWith("${it.name.lowercase()}_") } ?: return null
         return runCatching { gameMode to LocalDate.parse(date) }.getOrNull()
     }
 }

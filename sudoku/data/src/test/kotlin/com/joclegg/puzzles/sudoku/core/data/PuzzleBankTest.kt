@@ -70,6 +70,6 @@ class PuzzleBankTest(
     companion object {
         @JvmStatic
         @Parameterized.Parameters(name = "{0}")
-        fun modes() = GameMode.entries.map { arrayOf<Any>(it) }
+        fun modes() = SQUARE_MODES.map { arrayOf<Any>(it) }
     }
 }
