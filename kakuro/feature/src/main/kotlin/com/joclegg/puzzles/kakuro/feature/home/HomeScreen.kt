@@ -2,15 +2,18 @@ package com.joclegg.puzzles.kakuro.feature.home
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.joclegg.puzzles.core.ui.gameName
 import com.joclegg.puzzles.core.ui.home.GameHomeScaffold
 import com.joclegg.puzzles.core.ui.home.HomeMode
 import com.joclegg.puzzles.core.ui.home.HomeOptions
 import com.joclegg.puzzles.core.ui.home.StandardHomeSections
 import com.joclegg.puzzles.core.ui.home.rememberGameLauncher
+import com.joclegg.puzzles.core.ui.homeTitle
 import com.joclegg.puzzles.kakuro.core.data.SavedGame
 import com.joclegg.puzzles.kakuro.engine.HEX_SIZES
 import com.joclegg.puzzles.kakuro.engine.SIZES
@@ -23,6 +26,8 @@ import com.joclegg.puzzles.kakuro.ui.modeSizeLabel
 import com.joclegg.puzzles.kakuro.ui.sizeLabel
 import com.joclegg.puzzles.kakuro.ui.title
 
+private const val HEX_MODE = "Hex"
+
 private val homeOptions =
     HomeOptions<Int, SavedGame>(
         options = SIZES,
@@ -30,7 +35,7 @@ private val homeOptions =
         modes =
             listOf(
                 HomeMode("Classic", SQUARE_SIZES, ::modeSizeLabel, dailyColumns = 3),
-                HomeMode("Hex", HEX_SIZES, ::modeSizeLabel),
+                HomeMode(HEX_MODE, HEX_SIZES, ::modeSizeLabel),
             ),
         dailyTag = { "daily_$it" },
         newTag = { "size_$it" },
@@ -79,8 +84,9 @@ fun HomeScreen(
     modifier: Modifier = Modifier,
 ) {
     val accent = LocalKakuroColors.current.accent
+    var mode by rememberSaveable { mutableIntStateOf(0) }
     GameHomeScaffold(
-        title = gameName(stringResource(R.string.kakuro)),
+        title = homeTitle(stringResource(R.string.kakuro), hex = homeOptions.modes[mode].name == HEX_MODE),
         calendarGame = "KAKURO",
         tagline = stringResource(R.string.cross_sums_runs_of_different_digits),
         accent = accent,
@@ -101,6 +107,8 @@ fun HomeScreen(
             onResume = onResume,
             onStart = onStart,
             onDaily = onDaily,
+            selectedMode = mode,
+            onModeChange = { mode = it },
         )
     }
 }

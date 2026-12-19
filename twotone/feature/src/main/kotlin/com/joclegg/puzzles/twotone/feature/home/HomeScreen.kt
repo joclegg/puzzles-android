@@ -8,12 +8,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.joclegg.puzzles.core.ui.gameName
 import com.joclegg.puzzles.core.ui.home.GameHomeScaffold
 import com.joclegg.puzzles.core.ui.home.HomeMode
 import com.joclegg.puzzles.core.ui.home.HomeOptions
 import com.joclegg.puzzles.core.ui.home.StandardHomeSections
 import com.joclegg.puzzles.core.ui.home.rememberGameLauncher
+import com.joclegg.puzzles.core.ui.homeTitle
 import com.joclegg.puzzles.twotone.core.data.SavedGame
 import com.joclegg.puzzles.twotone.engine.HEX_SIZES
 import com.joclegg.puzzles.twotone.engine.SIZES
@@ -85,14 +85,13 @@ fun HomeScreen(
 ) {
     val accent = LocalTwoToneColors.current.accent
     var mode by rememberSaveable { mutableIntStateOf(0) }
-    val name =
-        if (homeOptions.modes[mode].name == HEX_MODE) {
-            R.string.three_tone
-        } else {
-            R.string.two_tone
-        }
     GameHomeScaffold(
-        title = gameName(stringResource(name)),
+        title =
+            homeTitle(
+                stringResource(R.string.two_tone),
+                hex = homeOptions.modes[mode].name == HEX_MODE,
+                hexTitle = stringResource(R.string.three_tone),
+            ),
         calendarGame = "TWO_TONE",
         tagline = stringResource(R.string.fill_the_grid_red_and_blue_three),
         accent = accent,
