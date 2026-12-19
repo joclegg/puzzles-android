@@ -12,8 +12,13 @@ object AlternativeNames {
     private val session = assignments(Random.Default)
 
     fun assignments(random: Random): Map<String, Int> {
-        val shapes = listOf(R.string.alternative_blocks, R.string.alternative_squares).shuffled(random)
-        val numbers = listOf(R.string.alternative_number_blocks, R.string.alternative_number_squares).shuffled(random)
+        val shapes = listOf(R.string.alternative_blocks, R.string.alternative_squares, R.string.alternative_hexes).shuffled(random)
+        val numbers =
+            listOf(
+                R.string.alternative_number_blocks,
+                R.string.alternative_number_squares,
+                R.string.alternative_number_hexes,
+            ).shuffled(random)
         val words = listOf(R.string.alternative_words_1, R.string.alternative_words_2, R.string.alternative_words_3).shuffled(random)
         val mines = listOf(R.string.alternative_oopsquares, R.string.alternative_noopsquares).random(random)
         return mapOf(
@@ -102,7 +107,6 @@ fun homeTitle(
     hexTitle: String? = null,
 ): String =
     when {
-        hex && LocalAlternativeNames.current -> "Hex ${gameName(title)}"
-        hex && hexTitle != null -> hexTitle
+        hex && hexTitle != null && !LocalAlternativeNames.current -> hexTitle
         else -> gameName(title)
     }

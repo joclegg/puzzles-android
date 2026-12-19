@@ -107,7 +107,9 @@ data class GameState(
         }
         if (grid.hex) {
             val (cell, tile) = Hex.next(grid) ?: return copy(hint = null)
-            return copy(hint = Hint.Next(Deduction(listOf(cell), tile, Reason.HEX, Line(true, 0)), listOf(cell)))
+            val ruledOut = Hex.ruledOut(grid, cell, tile)
+            val deduction = Deduction(listOf(cell), tile, Reason.HEX, Line(true, 0), ruledOut = ruledOut)
+            return copy(hint = Hint.Next(deduction, (ruledOut.flatMap { it.line } + cell).distinct()))
         }
         val deduction = Solver.next(grid) ?: return copy(hint = null)
         return copy(hint = Hint.Next(deduction, grid.cellsOf(deduction.line)))

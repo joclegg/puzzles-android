@@ -152,9 +152,6 @@ fun FriendsBoardSection(
                         Text(scoreText(syncGame, time.score))
                     }
                 }
-                if (tab.times.none { it.isMe }) {
-                    Text(stringResource(R.string.friends_board_solve), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
             }
         }
     }

@@ -106,7 +106,6 @@
     <string name="friends_previous_day">Previous day</string>
     <string name="friends_next_day">Next day</string>
     <string name="friends_loading">Loading…</string>
-    <string name="friends_board_empty">No times yet. Solve this game\'s daily to see your friends\' times.</string>
-    <string name="friends_board_solve">Solve this daily to see your friends\' times.</string>
+    <string name="friends_board_empty">No times yet.</string>
     <string name="friends_share_daily">Can you beat me at this puzzle?</string>
 </resources>
