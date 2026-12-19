@@ -31,14 +31,16 @@ data class GameState(
     val changes: List<Change> = emptyList(),
     val undone: List<Change> = emptyList(),
     val selected: Int? = firstOpen(puzzle, entries)?.let { word -> word.cells.firstOrNull { entries[it] == EMPTY } ?: word.cells.first() },
-    val isAcross: Boolean = firstOpen(puzzle, entries)?.isAcross ?: true,
+    val direction: Direction = firstOpen(puzzle, entries)?.direction ?: Direction.ACROSS,
     val skipFilledCells: Boolean = true,
     val countMistakes: Boolean = false,
     val mistakes: Int = 0,
     val reveals: Int = 0,
     val jumpedFrom: Int? = null,
-    val jumpedAcross: Boolean = true,
+    val jumpedDirection: Direction = Direction.ACROSS,
 ) {
+    val isAcross: Boolean get() = direction == Direction.ACROSS
+
     val isSolved: Boolean get() = entries == puzzle.solution
 
     val isFull: Boolean get() = EMPTY !in entries
@@ -49,7 +51,7 @@ data class GameState(
     val currentWord: Word?
         get() {
             val cell = selected ?: return null
-            return puzzle.wordAt(cell, isAcross) ?: puzzle.wordAt(cell, !isAcross)
+            return puzzle.wordAt(cell, direction) ?: puzzle.directions.firstNotNullOfOrNull { puzzle.wordAt(cell, it) }
         }
 
     fun isWordFilled(word: Word) = word.cells.all { entries[it] != EMPTY }
@@ -68,13 +70,7 @@ data class GameState(
         if (cell == selected) {
             return toggleDirection()
         }
-        val direction =
-            if (puzzle.wordAt(cell, isAcross) != null) {
-                isAcross
-            } else {
-                !isAcross
-            }
-        return copy(selected = cell, isAcross = direction)
+        return copy(selected = cell, direction = directionAt(cell, direction))
     }
 
     fun toggleDirection(): GameState =
@@ -86,13 +82,15 @@ data class GameState(
 
     private fun toggleDirectionNow(): GameState {
         val cell = selected ?: return this
-        if (puzzle.wordAt(cell, !isAcross) == null) {
-            return this
-        }
-        return copy(isAcross = !isAcross)
+        val start = puzzle.directions.indexOf(direction)
+        val other =
+            (1 until puzzle.directions.size)
+                .map { puzzle.directions[(start + it).mod(puzzle.directions.size)] }
+                .firstOrNull { puzzle.wordAt(cell, it) != null } ?: return this
+        return copy(direction = other)
     }
 
-    fun selectWord(word: Word): GameState = copy(selected = firstEmptyOrFirst(word), isAcross = word.isAcross, jumpedFrom = null)
+    fun selectWord(word: Word): GameState = copy(selected = firstEmptyOrFirst(word), direction = word.direction, jumpedFrom = null)
 
     fun arrow(arrow: Arrow): GameState =
         if (jumpedFrom != null) {
@@ -103,29 +101,25 @@ data class GameState(
 
     private fun arrowNow(arrow: Arrow): GameState {
         val cell = selected ?: return this
-        if (arrow.isAcross != isAcross && puzzle.wordAt(cell, arrow.isAcross) != null) {
-            return copy(isAcross = arrow.isAcross)
-        }
-        val step =
+        val target =
             if (arrow.isAcross) {
-                arrow.step
+                Direction.ACROSS
+            } else if (puzzle.isHex && direction != Direction.ACROSS) {
+                direction
             } else {
-                arrow.step * puzzle.size
+                Direction.DOWN
             }
-        var next = cell + step
-        while (inLine(cell, next, arrow.isAcross) && !puzzle.isWhite[next]) {
-            next += step
+        if (target != direction && puzzle.wordAt(cell, target) != null) {
+            return copy(direction = target)
         }
-        if (!inLine(cell, next, arrow.isAcross)) {
+        var next = puzzle.step(cell, target, arrow.step)
+        while (next != null && !puzzle.isWhite[next]) {
+            next = puzzle.step(next, target, arrow.step)
+        }
+        if (next == null) {
             return this
         }
-        val direction =
-            if (puzzle.wordAt(next, arrow.isAcross) != null) {
-                arrow.isAcross
-            } else {
-                !arrow.isAcross
-            }
-        return copy(selected = next, isAcross = direction)
+        return copy(selected = next, direction = directionAt(next, target))
     }
 
     fun nextClue(): GameState = copy(jumpedFrom = null).moveClue(1)
@@ -152,7 +146,7 @@ data class GameState(
             } else {
                 0
             }
-        val typed = record(listOf(Change(cell, entries[cell], upper))).copy(mistakes = mistakes + wrong, isAcross = word.isAcross)
+        val typed = record(listOf(Change(cell, entries[cell], upper))).copy(mistakes = mistakes + wrong, direction = word.direction)
         return typed.advanceAfterTyping(word, cell)
     }
 
@@ -163,7 +157,7 @@ data class GameState(
         }
         val jumped = jumpedFrom
         if (jumped != null) {
-            return copy(selected = jumped, isAcross = jumpedAcross, jumpedFrom = null).clear(jumped)
+            return copy(selected = jumped, direction = jumpedDirection, jumpedFrom = null).clear(jumped)
         }
         val word = currentWord ?: return this
         if (entries[cell] != EMPTY) {
@@ -171,10 +165,10 @@ data class GameState(
         }
         val index = word.cells.indexOf(cell)
         if (index > 0) {
-            return copy(selected = word.cells[index - 1], isAcross = word.isAcross).clear(word.cells[index - 1])
+            return copy(selected = word.cells[index - 1], direction = word.direction).clear(word.cells[index - 1])
         }
         val previous = puzzle.words[(puzzle.words.indexOf(word) - 1).mod(puzzle.words.size)]
-        return copy(selected = previous.cells.last(), isAcross = previous.isAcross).clear(previous.cells.last())
+        return copy(selected = previous.cells.last(), direction = previous.direction).clear(previous.cells.last())
     }
 
     fun revealLetter(): GameState =
@@ -243,15 +237,8 @@ data class GameState(
         ).keepDirection()
     }
 
-    fun pointAt(hint: Hint): GameState {
-        val direction =
-            if (puzzle.wordAt(hint.cell, isAcross) != null) {
-                isAcross
-            } else {
-                !isAcross
-            }
-        return copy(selected = hint.cell, isAcross = direction, jumpedFrom = null, reveals = reveals + 1)
-    }
+    fun pointAt(hint: Hint): GameState =
+        copy(selected = hint.cell, direction = directionAt(hint.cell, direction), jumpedFrom = null, reveals = reveals + 1)
 
     fun placeHint(hint: Hint): GameState {
         if (isSolved) {
@@ -294,7 +281,7 @@ data class GameState(
                     .map { puzzle.words[(start + it).mod(puzzle.words.size)] }
                     .firstOrNull { !isWordFilled(it) }
             if (next != null) {
-                return selectWord(next).copy(jumpedFrom = cell, jumpedAcross = word.isAcross)
+                return selectWord(next).copy(jumpedFrom = cell, jumpedDirection = word.direction)
             }
         }
         return copy(selected = word.cells.last())
@@ -331,22 +318,17 @@ data class GameState(
 
     private fun keepDirection(): GameState {
         val cell = selected ?: return this
-        return if (puzzle.wordAt(cell, isAcross) == null) {
-            copy(isAcross = !isAcross)
-        } else {
-            this
-        }
+        return copy(direction = directionAt(cell, direction))
     }
 
-    private fun inLine(
-        from: Int,
-        to: Int,
-        isAcross: Boolean,
-    ): Boolean =
-        if (isAcross) {
-            to >= 0 && to < puzzle.solution.length && to / puzzle.size == from / puzzle.size
+    private fun directionAt(
+        cell: Int,
+        preferred: Direction,
+    ): Direction =
+        if (puzzle.wordAt(cell, preferred) != null) {
+            preferred
         } else {
-            to >= 0 && to < puzzle.solution.length
+            puzzle.directions.firstOrNull { puzzle.wordAt(cell, it) != null } ?: preferred
         }
 
     companion object {
@@ -383,7 +365,7 @@ data class GameState(
             } else {
                 replay(puzzle, changes).let { replayed ->
                     val fresh = GameState(puzzle, replayed.entries)
-                    replayed.copy(selected = fresh.selected, isAcross = fresh.isAcross)
+                    replayed.copy(selected = fresh.selected, direction = fresh.direction)
                 }
             }
     }

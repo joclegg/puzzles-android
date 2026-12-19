@@ -16,6 +16,9 @@ class PuzzleBank(
             when (size) {
                 11 -> "small"
                 13 -> "medium"
+                4 -> "hex-small"
+                5 -> "hex-medium"
+                6 -> "hex-large"
                 else -> "large"
             }
     }

@@ -239,7 +239,7 @@ fun GameScreen(
             val wide = window.width > window.height && maxWidth >= WIDE_MIN_WIDTH
             val clueBar =
                 @Composable { barModifier: Modifier ->
-                    ClueBar(state.currentClue, onPreviousClue, onNextClue, barModifier.tourTarget(tour, "clue"))
+                    ClueBar(state.currentClue, state.isHex, onPreviousClue, onNextClue, barModifier.tourTarget(tour, "clue"))
                 }
             if (wide) {
                 val boardWidth = boardSide(maxWidth / 2, maxHeight - 16.dp, state.board.puzzle.size)
@@ -248,14 +248,14 @@ fun GameScreen(
                     Spacer(Modifier.width(8.dp))
                     Column(Modifier.weight(1f)) {
                         clueBar(Modifier.fillMaxWidth())
-                        ClueLists(state.acrossClues, state.downClues, state.currentClue, onClue, Modifier.weight(1f))
+                        ClueLists(state.clues, state.isHex, state.currentClue, onClue, Modifier.weight(1f))
                     }
                 }
             } else if (maxHeight > maxWidth + CLUE_LISTS_MIN_HEIGHT) {
                 Column(Modifier.fillMaxSize().padding(horizontal = 8.dp)) {
                     CrosswordBoard(state.board, onCell, Modifier.tourTarget(tour, "board").fillMaxWidth())
                     clueBar(Modifier.fillMaxWidth().padding(vertical = 4.dp))
-                    ClueLists(state.acrossClues, state.downClues, state.currentClue, onClue, Modifier.weight(1f))
+                    ClueLists(state.clues, state.isHex, state.currentClue, onClue, Modifier.weight(1f))
                 }
             } else {
                 Column(Modifier.fillMaxSize().padding(horizontal = 8.dp)) {
@@ -291,13 +291,13 @@ fun GameScreen(
 private val RULES =
     listOf(
         "Fill the grid with the answers to the clues.",
-        "Tap a cell to pick it. Tap it again to switch between across and down.",
+        "Tap a cell to pick it. Tap it again to switch direction.",
         "Type the answer with the keyboard.",
     )
 
 private val TUTORIAL =
     listOf(
-        TourStep("board", "Tap a cell to pick it. Tap it again to switch between across and down, then type the answer."),
+        TourStep("board", "Tap a cell to pick it. Tap it again to switch direction, then type the answer."),
         TourStep("clue", "This is the clue for the word you're on. The arrows move to the previous or next clue."),
         TourStep("hint", "Stuck? The bulb tells you one letter and where it goes."),
         TourStep("menu", "Restart, new puzzle, reveal a letter, word or the puzzle, and settings live in this menu."),

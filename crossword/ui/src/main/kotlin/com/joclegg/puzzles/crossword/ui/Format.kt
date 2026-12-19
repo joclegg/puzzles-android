@@ -9,6 +9,9 @@ fun sizeLabel(size: Int) =
         11 -> "Small"
         13 -> "Medium"
         15 -> "Large"
+        4 -> "Hex small"
+        5 -> "Hex medium"
+        6 -> "Hex large"
         else -> "$size x $size"
     }
 

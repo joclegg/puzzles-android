@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.max
 import androidx.compose.ui.unit.min
+import com.joclegg.puzzles.crossword.engine.Direction
 import com.joclegg.puzzles.crossword.engine.EMPTY
 import com.joclegg.puzzles.crossword.engine.GameState
 import com.joclegg.puzzles.crossword.engine.Puzzle
@@ -61,11 +62,13 @@ data class BoardUi(
 @Immutable
 data class ClueUi(
     val number: Int,
-    val isAcross: Boolean,
+    val direction: Direction,
     val text: String,
     val enumeration: String,
     val filled: Boolean,
-)
+) {
+    val isAcross: Boolean get() = direction == Direction.ACROSS
+}
 
 fun GameState.toBoardUi(showMistakes: Boolean): BoardUi =
     BoardUi(
@@ -87,7 +90,7 @@ fun GameState.clueUi(
 ): ClueUi =
     ClueUi(
         number = word.number,
-        isAcross = word.isAcross,
+        direction = word.direction,
         text = clueFor(word.cells.map { puzzle.solution[it] }.joinToString("")),
         enumeration = enumeration(word),
         filled = isWordFilled(word),
@@ -99,6 +102,10 @@ fun CrosswordBoard(
     onCellClick: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    if (board.puzzle.isHex) {
+        HexBoard(board, onCellClick, modifier)
+        return
+    }
     val colors = LocalCrosswordColors.current
     val size = board.puzzle.size
     Column(
@@ -130,6 +137,12 @@ fun BoardViewport(
     onCellClick: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    if (board.puzzle.isHex) {
+        Box(modifier, contentAlignment = Alignment.Center) {
+            HexBoard(board, onCellClick, Modifier.fillMaxSize())
+        }
+        return
+    }
     BoxWithConstraints(modifier, contentAlignment = Alignment.Center) {
         val size = board.puzzle.size
         val side = boardSide(maxWidth, maxHeight, size)
@@ -254,6 +267,7 @@ fun clueLabel(clue: ClueUi) = "${clue.text} ${clue.enumeration}"
 @Composable
 fun ClueBar(
     clue: ClueUi?,
+    isHex: Boolean,
     onPrevious: () -> Unit,
     onNext: () -> Unit,
     modifier: Modifier = Modifier,
@@ -267,12 +281,7 @@ fun ClueBar(
             Text(
                 clue
                     ?.let {
-                        val direction =
-                            if (it.isAcross) {
-                                stringResource(R.string.across_short)
-                            } else {
-                                stringResource(R.string.down_short)
-                            }
+                        val direction = stringResource(directionShort(it.direction, isHex))
                         "${it.number}$direction  ${clueLabel(it)}"
                     }.orEmpty(),
                 style = MaterialTheme.typography.bodyLarge,
@@ -288,21 +297,51 @@ fun ClueBar(
 
 @Composable
 fun ClueLists(
-    across: List<ClueUi>,
-    down: List<ClueUi>,
+    clues: List<ClueUi>,
+    isHex: Boolean,
     current: ClueUi?,
     onClueClick: (ClueUi) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val acrossTitle = stringResource(R.string.across)
-    val downTitle = stringResource(R.string.down)
+    val groups = clues.groupBy { it.direction }
+    val titles = Direction.entries.associateWith { stringResource(directionTitle(it, isHex)) }
     LazyColumn(modifier.testTag("clue_lists"), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        item { ClueHeading(acrossTitle) }
-        items(across, key = { "a${it.number}" }) { ClueRow(it, it == current, onClueClick) }
-        item { ClueHeading(downTitle) }
-        items(down, key = { "d${it.number}" }) { ClueRow(it, it == current, onClueClick) }
+        groups.forEach { (direction, list) ->
+            item(key = "h${direction.name}") { ClueHeading(titles.getValue(direction)) }
+            items(list, key = { "${direction.name}${it.number}" }) { ClueRow(it, it == current, onClueClick) }
+        }
     }
 }
+
+fun directionTitle(
+    direction: Direction,
+    isHex: Boolean,
+): Int =
+    when (direction) {
+        Direction.ACROSS -> R.string.across
+        Direction.DOWN ->
+            if (isHex) {
+                R.string.down_right
+            } else {
+                R.string.down
+            }
+        Direction.DOWN_LEFT -> R.string.down_left
+    }
+
+fun directionShort(
+    direction: Direction,
+    isHex: Boolean,
+): Int =
+    when (direction) {
+        Direction.ACROSS -> R.string.across_short
+        Direction.DOWN ->
+            if (isHex) {
+                R.string.down_right_short
+            } else {
+                R.string.down_short
+            }
+        Direction.DOWN_LEFT -> R.string.down_left_short
+    }
 
 @Composable
 private fun ClueHeading(
@@ -331,7 +370,7 @@ private fun ClueRow(
                 },
             ).clickable { onClueClick(clue) }
             .padding(horizontal = 8.dp, vertical = 4.dp)
-            .testTag(clueTag(clue.number, clue.isAcross))
+            .testTag(clueTag(clue.number, clue.direction))
             .semantics { selected = current },
     ) {
         Text("${clue.number}", fontWeight = FontWeight.Bold, modifier = Modifier.padding(end = 8.dp))

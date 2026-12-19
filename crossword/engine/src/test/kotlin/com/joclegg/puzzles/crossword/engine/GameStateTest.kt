@@ -184,7 +184,7 @@ class GameStateTest {
         expectedAcross: Boolean,
     ) {
         // Arrange
-        val game = GameState(small).copy(selected = cell, isAcross = across)
+        val game = GameState(small).copy(selected = cell, direction = directionOf(across))
 
         // Act
         val moved = game.arrow(arrow)

@@ -20,7 +20,7 @@ class HintTest {
     @Test
     fun `given two wrong letters when a hint is found then it points at the first in reading order`() {
         // Arrange
-        val game = GameState(small, entries = "CAX.#..Y.", selected = 6, isAcross = true)
+        val game = GameState(small, entries = "CAX.#..Y.", selected = 6, direction = Direction.ACROSS)
 
         // Act
         val hint = game.findHint()
@@ -44,7 +44,7 @@ class HintTest {
     @Test
     fun `given the current word is full when a hint is found then it suggests the next clue's first empty cell`() {
         // Arrange
-        val game = GameState(small, entries = "CAT.#....", selected = 0, isAcross = true)
+        val game = GameState(small, entries = "CAT.#....", selected = 0, direction = Direction.ACROSS)
 
         // Act
         val hint = game.findHint()
@@ -56,7 +56,7 @@ class HintTest {
     @Test
     fun `given the last clue is full when a hint is found then it wraps round to the first clue`() {
         // Arrange
-        val game = GameState(small, entries = "..T.#A..T", selected = 2, isAcross = false)
+        val game = GameState(small, entries = "..T.#A..T", selected = 2, direction = Direction.DOWN)
 
         // Act
         val hint = game.findHint()
@@ -80,7 +80,7 @@ class HintTest {
     @Test
     fun `given a hint when it points at its cell then the cell is selected and the hints count goes up`() {
         // Arrange
-        val game = GameState(small, entries = "CAT.#....", selected = 0, isAcross = true)
+        val game = GameState(small, entries = "CAT.#....", selected = 0, direction = Direction.ACROSS)
 
         // Act
         val pointed = game.pointAt(Hint(3, 'O', "Try O here."))

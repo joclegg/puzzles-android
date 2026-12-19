@@ -29,7 +29,7 @@ private val homeOptions =
         gameTitle = { it.ref.title() },
         gameElapsedMs = { it.elapsedMs },
         gameOption = { it.ref.size },
-        dailyColumns = SIZES.size,
+        dailyColumns = 3,
     )
 
 @Composable
