@@ -311,5 +311,4 @@ class ChallengesTest {
         // Assert
         assertEquals(DailyPlay("2026-12-12", "killer_hex_easy"), play)
     }
-
 }
