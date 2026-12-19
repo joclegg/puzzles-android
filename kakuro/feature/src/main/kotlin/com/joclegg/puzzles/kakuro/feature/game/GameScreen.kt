@@ -171,17 +171,30 @@ fun GameScreen(
             }
         }
         Spacer(Modifier.height(24.dp))
-        KakuroBoard(state.board, onCellClick, Modifier.tourTarget(tour, "board").fillMaxWidth().padding(horizontal = 8.dp))
-        Text(
-            state.hintMessage.orEmpty(),
-            style = MaterialTheme.typography.titleSmall,
-            modifier = Modifier.padding(horizontal = 16.dp).testTag("hint_message"),
-        )
-        Spacer(Modifier.height(12.dp))
-        state.combinations.forEach {
-            Text(it, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(horizontal = 16.dp).testTag("combinations"))
+        Column(Modifier.weight(1f).fillMaxWidth()) {
+            KakuroBoard(
+                state.board,
+                onCellClick,
+                Modifier
+                    .weight(1f, fill = false)
+                    .align(Alignment.CenterHorizontally)
+                    .tourTarget(tour, "board")
+                    .padding(horizontal = 8.dp),
+            )
+            Text(
+                state.hintMessage.orEmpty(),
+                style = MaterialTheme.typography.titleSmall,
+                modifier = Modifier.padding(horizontal = 16.dp).testTag("hint_message"),
+            )
+            Spacer(Modifier.height(12.dp))
+            state.combinations.forEach {
+                Text(
+                    it,
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.padding(horizontal = 16.dp).testTag("combinations"),
+                )
+            }
         }
-        Spacer(Modifier.weight(1f))
         NumberPad(
             onDigitClick,
             Modifier.padding(start = 8.dp, end = 8.dp, top = 8.dp, bottom = 16.dp).tourTarget(tour, "pad"),
