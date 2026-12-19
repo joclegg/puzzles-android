@@ -146,7 +146,7 @@ fun GameScreen(
                 )
             }
             if (state.showTutorial) {
-                HowToPlayButton(rules(state.pickColour), tutorial(state.pickColour), tour)
+                HowToPlayButton(rules(state.pickColour, state.board.grid.hex), tutorial(state.pickColour), tour)
             }
             Column {
                 IconButton(onClick = { menuOpen = true }, modifier = Modifier.testTag("game_menu").tourTarget(tour, "menu")) {
@@ -262,17 +262,32 @@ private fun SolvedDialog(
     }
 }
 
-private fun rules(pickColour: Boolean): List<String> =
-    listOf(
-        if (pickColour) {
-            "Fill every tile red or blue. Choose a colour under the board, then tap tiles to paint them."
-        } else {
-            "Fill every tile red or blue. Tap a tile to cycle it: red, blue, empty."
-        },
-        "No three tiles of the same colour next to each other in a row or column.",
-        "Every row and column has as many red tiles as blue.",
-        "No two rows are the same, and no two columns are the same.",
-    )
+private fun rules(
+    pickColour: Boolean,
+    hex: Boolean,
+): List<String> =
+    if (hex) {
+        listOf(
+            if (pickColour) {
+                "Fill every tile red, blue or yellow. Choose a colour under the board, then tap tiles to paint them."
+            } else {
+                "Fill every tile red, blue or yellow. Tap a tile to cycle it: red, blue, yellow, empty."
+            },
+            "No three tiles of the same colour next to each other along a line, in any of the three directions.",
+            "Every line shares its tiles as evenly as it can between the three colours.",
+        )
+    } else {
+        listOf(
+            if (pickColour) {
+                "Fill every tile red or blue. Choose a colour under the board, then tap tiles to paint them."
+            } else {
+                "Fill every tile red or blue. Tap a tile to cycle it: red, blue, empty."
+            },
+            "No three tiles of the same colour next to each other in a row or column.",
+            "Every row and column has as many red tiles as blue.",
+            "No two rows are the same, and no two columns are the same.",
+        )
+    }
 
 private fun tutorial(pickColour: Boolean): List<TourStep> =
     listOf(

@@ -196,7 +196,7 @@ fun GameScreen(
             }
             if (state.showTutorial) {
                 HowToPlayButton(
-                    RULES.map { minesText(it) },
+                    rules(state.board.hex).map { minesText(it) },
                     TUTORIAL
                         .filter { state.showFlagButton || it.target != "flag_mode" }
                         .map { it.copy(text = minesText(it.text)) },
@@ -468,10 +468,10 @@ private fun SolvedDialog(
     }
 }
 
-private val RULES =
+private fun rules(hex: Boolean): List<String> =
     listOf(
         "Open every cell that is not a mine.",
-        "A number tells you how many of the eight cells around it hide a mine. Flag the cells you know are mines.",
+        "A number tells you how many of the ${if (hex) "six" else "eight"} cells around it hide a mine. Flag the cells you know are mines.",
         "Every board can be cleared by reasoning alone, starting from the open area. You never have to guess.",
     )
 

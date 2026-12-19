@@ -244,6 +244,64 @@ class ChallengesTest {
     }
 
     @Test
+    fun `given every sudoku mode when the board is built then classic, killer, hex and killer hex go in difficulty order`() {
+        // Arrange
+        val time = FriendTime("me", "me", Score(1000, null), true)
+        val plays =
+            listOf(
+                "killer_hex_easy",
+                "hex_hard",
+                "killer_evil",
+                "classic_expert",
+                "hex_easy",
+                "killer_beginner",
+                "classic_fast",
+                "killer_hex_medium",
+                "classic_easy",
+            )
+
+        // Act
+        val tabs = Challenges.boardTabs("sudoku", plays.map { "daily_$it:2026-12-12" to time })
+
+        // Assert
+        assertEquals(
+            listOf(
+                "classic_fast",
+                "classic_easy",
+                "classic_expert",
+                "killer_beginner",
+                "killer_evil",
+                "hex_easy",
+                "hex_hard",
+                "killer_hex_easy",
+                "killer_hex_medium",
+            ),
+            tabs.map { it.play },
+        )
+    }
+
+    @Test
+    fun `given square and hex boards when the board is built then hex comes last, each in difficulty order`() {
+        // Arrange
+        val time = FriendTime("me", "me", Score(1000, null), true)
+
+        fun plays(
+            game: String,
+            list: List<String>,
+        ) = Challenges.boardTabs(game, list.map { "daily_2026-12-12_$it" to time }).map { it.play }
+
+        // Act
+        val twoTone = plays("twoTone", listOf("9", "6", "5", "10", "7", "4"))
+        val sightlines = plays("sightlines", listOf("12", "7", "10", "11", "5"))
+        val mines = plays("mines", listOf("hexhard", "hard", "hex", "easy", "hexeasy", "medium"))
+
+        // Assert
+        assertEquals(listOf("4", "6", "10", "5", "7", "9"), twoTone)
+        assertEquals(listOf("5", "7", "11", "10", "12"), sightlines)
+        assertEquals(listOf("easy", "medium", "hard", "hexeasy", "hex", "hexhard"), mines)
+    }
+
+    @Test
     fun `given a day of friends' sudoku times when the board is built then each difficulty is a tab ranked by time`() {
         // Arrange
         fun time(
