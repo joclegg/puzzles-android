@@ -1,6 +1,5 @@
 package com.joclegg.puzzles.sudoku.ui
 
-import com.joclegg.puzzles.core.ui.HexNotes
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -39,6 +38,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
+import com.joclegg.puzzles.core.ui.HexNotes
 import com.joclegg.puzzles.sudoku.engine.Cage
 import com.joclegg.puzzles.sudoku.engine.GameState
 import com.joclegg.puzzles.sudoku.engine.Grid
