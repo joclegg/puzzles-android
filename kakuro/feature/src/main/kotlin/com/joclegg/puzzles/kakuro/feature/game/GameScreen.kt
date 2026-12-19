@@ -188,7 +188,11 @@ fun GameScreen(
             )
             Spacer(Modifier.height(12.dp))
             state.combinations.forEach {
-                Text(it, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(horizontal = 16.dp).testTag("combinations"))
+                Text(
+                    it,
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.padding(horizontal = 16.dp).testTag("combinations"),
+                )
             }
         }
         NumberPad(
