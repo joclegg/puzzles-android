@@ -30,6 +30,7 @@ private const val HEX_WIDTH_RATIO = 0.866f
 private const val HEX_OVERLAP = 0.25f
 private const val HEX_DIGIT_FRACTION = 0.5f
 private const val HEX_SUM_FRACTION = 0.18f
+private const val HEX_CAGE_INSET = 0.2f
 
 private val HexagonShape =
     GenericShape { size, _ ->
@@ -102,7 +103,7 @@ internal fun HexBoard(
                                         "$sum",
                                         color = colors.cageSum,
                                         fontSize = with(LocalDensity.current) { (tileWidth * HEX_SUM_FRACTION).toSp() },
-                                        modifier = Modifier.align(Alignment.TopStart).padding(start = tileWidth * 0.2f, top = tileHeight * 0.2f),
+                                        modifier = Modifier.align(Alignment.TopStart).padding(start = tileWidth * 0.26f, top = tileHeight * 0.24f),
                                     )
                                 }
                             }
@@ -122,7 +123,7 @@ private fun DrawScope.drawHexEdges(
     thick: Color,
     cage: Color,
 ) {
-    val dashes = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 3.dp.toPx()))
+    val dashes = PathEffect.dashPathEffect(floatArrayOf(3.dp.toPx(), 3.dp.toPx()))
     val tileHeight = tileWidth / HEX_WIDTH_RATIO
     val flowerEdges = mutableListOf<Pair<Offset, Offset>>()
     grid.slots.forEachIndexed { row, slots ->
@@ -151,7 +152,14 @@ private fun DrawScope.drawHexEdges(
                     slotAt(grid, row, col - 1),
                     slotAt(grid, row - 1, col + shift - 1),
                 )
+            val ownCage = cageOf[cell]
             across.forEachIndexed { side, other ->
+                if (ownCage != -1 && (other == -1 || cageOf[other] != ownCage)) {
+                    val centre = Offset(x, y)
+                    val from = corners[side] + (centre - corners[side]) * HEX_CAGE_INSET
+                    val to = corners[(side + 1) % 6] + (centre - corners[(side + 1) % 6]) * HEX_CAGE_INSET
+                    drawLine(cage, from, to, strokeWidth = 1.dp.toPx(), pathEffect = dashes)
+                }
                 if (other != -1 && other < cell) {
                     return@forEachIndexed
                 }
@@ -160,9 +168,6 @@ private fun DrawScope.drawHexEdges(
                     flowerEdges.add(edge)
                 } else {
                     drawLine(thin, edge.first, edge.second, strokeWidth = 1.dp.toPx())
-                    if (cageOf[other] != cageOf[cell]) {
-                        drawLine(cage, edge.first, edge.second, strokeWidth = 1.5.dp.toPx(), pathEffect = dashes)
-                    }
                 }
             }
         }
