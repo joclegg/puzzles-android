@@ -169,8 +169,8 @@ class GameViewModel(
     }
 
     fun onNoteColour(colour: Int) {
+        noting = !(noting && noteColour == colour)
         noteColour = colour
-        noting = true
         publish()
     }
 
@@ -327,6 +327,7 @@ class GameViewModel(
                                 ?.let { current.flagTargets(it).toSet() }
                                 .orEmpty(),
                         notes = notes.takeIf { display.notes } ?: Notes(),
+                        selected = flagFrom,
                     ),
                 focusCell = current.moves.lastOrNull()?.cell ?: current.board.start,
                 flagsLeft = current.flagsLeft,

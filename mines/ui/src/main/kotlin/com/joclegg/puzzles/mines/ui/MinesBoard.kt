@@ -21,6 +21,7 @@ import androidx.compose.foundation.shape.GenericShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
@@ -32,7 +33,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
@@ -62,12 +66,14 @@ data class BoardUi(
     val marks: Set<Note> = emptySet(),
     val cages: Set<Note> = emptySet(),
     val hex: Boolean = false,
+    val selected: Int? = null,
 )
 
 fun GameState.toBoardUi(
     showMines: Boolean,
     flagTargets: Set<Int> = emptySet(),
     notes: Notes = Notes(),
+    selected: Int? = null,
 ) = BoardUi(
     columns = board.columns,
     rows = board.rows,
@@ -81,6 +87,7 @@ fun GameState.toBoardUi(
     marks = notes.marks,
     cages = notes.cages,
     hex = board.hex,
+    selected = selected,
 )
 
 private val Gap = 1.dp
@@ -259,6 +266,8 @@ private fun CellView(
             .then(
                 if (cell in board.hinted) {
                     Modifier.border(3.dp, colors.hint, shape)
+                } else if (cell == board.selected) {
+                    Modifier.border(3.dp, MaterialTheme.colorScheme.onSurface, shape)
                 } else {
                     Modifier
                 },
@@ -302,8 +311,15 @@ private fun Modifier.notes(
             drawRect(colors[firstMark].copy(alpha = MARK_ALPHA))
         }
         drawContent()
-        colors.forEachIndexed { colour, color ->
-            val inset = stroke * colour + stroke / 2
+        val present = colors.indices.filter { Note(it, cell) in board.marks || Note(it, cell) in board.cages }
+        present.forEach { colour ->
+            val color = colors[colour]
+            val depth = present.indexOf(colour)
+            if (board.hex) {
+                drawHexNote(board, cell, colour, color, depth, stroke, dash)
+                return@forEach
+            }
+            val inset = stroke * depth + stroke / 2
             val left = inset
             val top = inset
             val right = size.width - inset
@@ -326,6 +342,53 @@ private fun Modifier.notes(
                     drawLine(color, Offset(right, top), Offset(right, bottom), stroke, pathEffect = dash)
                 }
             }
+        }
+    }
+}
+
+private fun DrawScope.drawHexNote(
+    board: BoardUi,
+    cell: Int,
+    colour: Int,
+    color: Color,
+    depth: Int,
+    stroke: Float,
+    dash: PathEffect,
+) {
+    val scale = 1f - (stroke * (depth + 0.5f) * 2f) / size.width
+    val cx = size.width / 2
+    val cy = size.height / 2
+    val points =
+        listOf(
+            0.5f to 0f,
+            1f to 0.25f,
+            1f to 0.75f,
+            0.5f to 1f,
+            0f to 0.75f,
+            0f to 0.25f,
+        ).map { (x, y) -> Offset(cx + (x * size.width - cx) * scale, cy + (y * size.height - cy) * scale) }
+    if (Note(colour, cell) in board.marks) {
+        val path = Path()
+        path.moveTo(points[0].x, points[0].y)
+        points.drop(1).forEach { path.lineTo(it.x, it.y) }
+        path.close()
+        drawPath(path, color, style = Stroke(stroke))
+        return
+    }
+    val row = cell / board.columns
+    val column = cell % board.columns
+    val shift = row % 2
+    listOf(
+        row - 1 to column + shift,
+        row to column + 1,
+        row + 1 to column + shift,
+        row + 1 to column + shift - 1,
+        row to column - 1,
+        row - 1 to column + shift - 1,
+    ).forEachIndexed { index, (r, c) ->
+        val open = r < 0 || r >= board.rows || c < 0 || c >= board.columns || Note(colour, r * board.columns + c) !in board.cages
+        if (open) {
+            drawLine(color, points[index], points[(index + 1) % 6], stroke, pathEffect = dash)
         }
     }
 }
