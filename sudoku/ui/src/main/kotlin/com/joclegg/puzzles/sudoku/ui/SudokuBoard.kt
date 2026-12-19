@@ -1,5 +1,6 @@
 package com.joclegg.puzzles.sudoku.ui
 
+import com.joclegg.puzzles.core.ui.HexNotes
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -254,6 +255,7 @@ internal fun SudokuCell(
     cageWrong: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    hexNotes: Boolean = false,
 ) {
     val colors = LocalSudokuColors.current
 
@@ -295,6 +297,10 @@ internal fun SudokuCell(
                         else -> colors.enteredDigit
                     },
             )
+        } else if (cell.notes != 0 && hexNotes) {
+            HexNotes(noteDigits.last) { digit ->
+                NoteDigit(digit, cell.notes, highlightDigit, cellSize.toSp(HEX_NOTE_FONT_FRACTION))
+            }
         } else if (cell.notes != 0) {
             NotesGrid(
                 cell.notes,
@@ -383,6 +389,33 @@ private fun NotesGrid(
     }
 }
 
+@Composable
+private fun NoteDigit(
+    digit: Int,
+    notes: Int,
+    highlightDigit: Int?,
+    fontSize: TextUnit,
+) {
+    if (notes and digitBit(digit) == 0) {
+        return
+    }
+    val colors = LocalSudokuColors.current
+    Text(
+        text = digit.toString(),
+        style =
+            TextStyle(
+                fontSize = fontSize,
+                lineHeight = fontSize,
+                textAlign = TextAlign.Center,
+                platformStyle = PlatformTextStyle(includeFontPadding = false),
+                lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.Both),
+            ),
+        color = if (digit == highlightDigit) colors.highlightedNote else colors.noteDigit,
+        fontWeight = if (digit == highlightDigit) FontWeight.Bold else FontWeight.Normal,
+    )
+}
+
+private const val HEX_NOTE_FONT_FRACTION = 0.22f
 private const val NOTE_FONT_FRACTION = 0.26f
 private const val NOTE_INSET_FRACTION = 0.06f
 private const val STANDARD_DIGIT_FRACTION = 0.72f
