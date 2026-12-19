@@ -173,9 +173,12 @@ fun <O, G : Any> ColumnScope.StandardHomeSections(
     onResume: (Long) -> Unit,
     onStart: (O) -> Unit,
     onDaily: (O) -> Unit,
+    selectedMode: Int? = null,
+    onModeChange: (Int) -> Unit = {},
 ) {
     var resumeChoice by remember { mutableStateOf<G?>(null) }
-    var modeIndex by rememberSaveable { mutableIntStateOf(0) }
+    var ownMode by rememberSaveable { mutableIntStateOf(0) }
+    val modeIndex = selectedMode ?: ownMode
     val mode = config.modes.getOrNull(modeIndex)
     val options = mode?.options ?: config.options
     val label = mode?.label ?: config.label
@@ -193,7 +196,10 @@ fun <O, G : Any> ColumnScope.StandardHomeSections(
             config.modes.forEachIndexed { index, each ->
                 SegmentedButton(
                     selected = index == modeIndex,
-                    onClick = { modeIndex = index },
+                    onClick = {
+                        ownMode = index
+                        onModeChange(index)
+                    },
                     shape = SegmentedButtonDefaults.itemShape(index, config.modes.size),
                     modifier = Modifier.testTag("mode_${each.name.lowercase()}"),
                 ) {

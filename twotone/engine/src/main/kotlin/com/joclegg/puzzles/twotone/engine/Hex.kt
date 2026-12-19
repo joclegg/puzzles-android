@@ -71,11 +71,12 @@ object Hex {
 
     fun next(grid: Grid): Pair<Int, Tile>? {
         val linesOf = linesByCell(grid)
-        for (cell in grid.tiles.indices) {
-            if (grid.tiles[cell] != Tile.EMPTY) {
+        val tiles = grid.tiles.toMutableList()
+        for (cell in tiles.indices) {
+            if (tiles[cell] != Tile.EMPTY) {
                 continue
             }
-            val options = optionsAt(grid.tiles, cell, linesOf)
+            val options = optionsAt(tiles, cell, linesOf)
             if (options.size == 1) {
                 return cell to options[0]
             }
@@ -137,13 +138,19 @@ object Hex {
     ) = linesOf[cell].all { lineOk(tiles, it) }
 
     private fun optionsAt(
-        tiles: List<Tile>,
+        tiles: MutableList<Tile>,
         cell: Int,
         linesOf: List<List<List<Int>>>,
-    ): List<Tile> =
-        COLOURS.filter { tile ->
-            fitsAt(tiles.toMutableList().also { it[cell] = tile }, cell, linesOf)
-        }
+    ): List<Tile> {
+        val before = tiles[cell]
+        val options =
+            COLOURS.filter { tile ->
+                tiles[cell] = tile
+                fitsAt(tiles, cell, linesOf)
+            }
+        tiles[cell] = before
+        return options
+    }
 
     private fun fill(
         tiles: MutableList<Tile>,
@@ -170,7 +177,7 @@ object Hex {
     }
 
     private fun live(
-        tiles: List<Tile>,
+        tiles: MutableList<Tile>,
         cell: Int,
         linesOf: List<List<List<Int>>>,
     ) = linesOf[cell].all { line ->

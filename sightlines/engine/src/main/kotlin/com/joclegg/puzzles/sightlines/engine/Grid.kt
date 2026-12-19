@@ -1,5 +1,7 @@
 package com.joclegg.puzzles.sightlines.engine
 
+import java.util.concurrent.ConcurrentHashMap
+
 enum class Dot(
     val code: Char,
 ) {
@@ -87,6 +89,45 @@ data class Grid(
     fun ray(
         cell: Int,
         direction: Direction,
+    ): List<Int> = RAYS.getOrPut(Triple(size, dots.size, hex)) { rays() }[cell][direction.ordinal]
+
+    fun seen(
+        cell: Int,
+        direction: Direction,
+    ) = count(ray(cell, direction)) { it == Dot.BLUE }
+
+    fun seen(cell: Int) = directions.sumOf { seen(cell, it) }
+
+    fun reach(
+        cell: Int,
+        direction: Direction,
+    ) = count(ray(cell, direction)) { it != Dot.RED }
+
+    private inline fun count(
+        ray: List<Int>,
+        keep: (Dot) -> Boolean,
+    ): Int {
+        var count = 0
+        while (count < ray.size && keep(dots[ray[count]])) {
+            count++
+        }
+        return count
+    }
+
+    private fun rays(): List<List<List<Int>>> =
+        dots.indices.map { cell ->
+            Direction.entries.map { direction ->
+                if (direction in directions) {
+                    computeRay(cell, direction)
+                } else {
+                    emptyList()
+                }
+            }
+        }
+
+    private fun computeRay(
+        cell: Int,
+        direction: Direction,
     ): List<Int> {
         if (hex) {
             return hexRay(cell, direction)
@@ -101,11 +142,6 @@ data class Grid(
         }
         return cells
     }
-
-    fun seen(
-        cell: Int,
-        direction: Direction,
-    ) = ray(cell, direction).takeWhile { dots[it] == Dot.BLUE }.size
 
     private fun hexRay(
         cell: Int,
@@ -126,16 +162,11 @@ data class Grid(
         }
     }
 
-    fun seen(cell: Int) = directions.sumOf { seen(cell, it) }
-
-    fun reach(
-        cell: Int,
-        direction: Direction,
-    ) = ray(cell, direction).takeWhile { dots[it] != Dot.RED }.size
-
     fun encode() = dots.joinToString("") { it.code.toString() }
 
     companion object {
+        private val RAYS = ConcurrentHashMap<Triple<Int, Int, Boolean>, List<List<List<Int>>>>()
+
         fun empty(size: Int) = Grid(size, List(size * size) { Dot.EMPTY })
 
         fun parse(

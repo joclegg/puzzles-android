@@ -46,8 +46,7 @@ object Solver {
     ): Int? =
         grid
             .ray(cell, direction)
-            .drop(grid.seen(cell, direction))
-            .firstOrNull()
+            .getOrNull(grid.seen(cell, direction))
             ?.takeIf { grid.dots[it] == Dot.EMPTY }
 
     private fun satisfied(

@@ -27,6 +27,7 @@
     <string name="tap_to_cycle_steps_a_spot_through_the">Tap to cycle steps a spot through the colours. Pick a colour shows colour buttons under the board: pick one, then tap spots to fill them.</string>
     <string name="this_ends_the_puzzle_it_won_t_count">This ends the puzzle. It won\'t count towards best times.</string>
     <string name="time">Time</string>
+    <string name="three_tone">Three Tone</string>
     <string name="two_tone">Two Tone</string>
     <string name="undo_the_last_tap">Undo the last tap</string>
 </resources>

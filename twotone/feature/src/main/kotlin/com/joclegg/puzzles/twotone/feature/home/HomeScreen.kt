@@ -2,6 +2,9 @@ package com.joclegg.puzzles.twotone.feature.home
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -23,6 +26,8 @@ import com.joclegg.puzzles.twotone.ui.modeSizeLabel
 import com.joclegg.puzzles.twotone.ui.sizeLabel
 import com.joclegg.puzzles.twotone.ui.title
 
+private const val HEX_MODE = "Hex"
+
 private val homeOptions =
     HomeOptions<Int, SavedGame>(
         options = SIZES,
@@ -30,7 +35,7 @@ private val homeOptions =
         modes =
             listOf(
                 HomeMode("Classic", SQUARE_SIZES, ::modeSizeLabel, dailyColumns = 3),
-                HomeMode("Hex", HEX_SIZES, ::modeSizeLabel),
+                HomeMode(HEX_MODE, HEX_SIZES, ::modeSizeLabel),
             ),
         dailyTag = { "daily_$it" },
         newTag = { "size_$it" },
@@ -79,8 +84,15 @@ fun HomeScreen(
     modifier: Modifier = Modifier,
 ) {
     val accent = LocalTwoToneColors.current.accent
+    var mode by rememberSaveable { mutableIntStateOf(0) }
+    val name =
+        if (homeOptions.modes[mode].name == HEX_MODE) {
+            R.string.three_tone
+        } else {
+            R.string.two_tone
+        }
     GameHomeScaffold(
-        title = gameName(stringResource(R.string.two_tone)),
+        title = gameName(stringResource(name)),
         calendarGame = "TWO_TONE",
         tagline = stringResource(R.string.fill_the_grid_red_and_blue_three),
         accent = accent,
@@ -101,6 +113,8 @@ fun HomeScreen(
             onResume = onResume,
             onStart = onStart,
             onDaily = onDaily,
+            selectedMode = mode,
+            onModeChange = { mode = it },
         )
     }
 }
