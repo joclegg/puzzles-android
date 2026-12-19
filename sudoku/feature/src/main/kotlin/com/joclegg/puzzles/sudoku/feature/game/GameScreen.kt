@@ -35,6 +35,7 @@ import com.joclegg.puzzles.core.ui.WinDialog
 import com.joclegg.puzzles.core.ui.WinStat
 import com.joclegg.puzzles.core.ui.formatDuration
 import com.joclegg.puzzles.sudoku.core.data.GameMode
+import com.joclegg.puzzles.sudoku.core.data.isKiller
 import com.joclegg.puzzles.sudoku.engine.Difficulty
 import com.joclegg.puzzles.sudoku.engine.InputMode
 import com.joclegg.puzzles.sudoku.feature.R
@@ -233,7 +234,7 @@ private fun GameHeader(
 ) {
     val title =
         gameTitle(
-            killer = state.mode == GameMode.KILLER,
+            killer = state.mode.isKiller,
             custom = state.custom,
             difficulty = state.difficulty,
             answerKnown = state.answerKnown,

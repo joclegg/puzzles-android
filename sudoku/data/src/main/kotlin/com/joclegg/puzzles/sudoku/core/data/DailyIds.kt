@@ -15,7 +15,10 @@ object DailyIds {
             return null
         }
         val (kind, date) = id.removePrefix(PuzzleRef.DAILY_PREFIX).split(':', limit = 2).takeIf { it.size == 2 } ?: return null
-        val gameMode = GameMode.entries.find { it.name.equals(kind.substringBefore('_'), ignoreCase = true) } ?: return null
+        val gameMode =
+            GameMode.entries
+                .sortedByDescending { it.name.length }
+                .find { kind.startsWith("${it.name.lowercase()}_") } ?: return null
         return runCatching { gameMode to LocalDate.parse(date) }.getOrNull()
     }
 }

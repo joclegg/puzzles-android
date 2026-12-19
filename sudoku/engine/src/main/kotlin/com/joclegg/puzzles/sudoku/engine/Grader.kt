@@ -2,7 +2,7 @@ package com.joclegg.puzzles.sudoku.engine
 
 enum class Difficulty { FAST, BEGINNER, EASY, MEDIUM, HARD, EXPERT, EVIL, HEX }
 
-val CLASSIC_LEVELS = listOf(Difficulty.FAST, Difficulty.EASY, Difficulty.MEDIUM, Difficulty.HARD, Difficulty.EXPERT, Difficulty.HEX)
+val CLASSIC_LEVELS = listOf(Difficulty.FAST, Difficulty.EASY, Difficulty.MEDIUM, Difficulty.HARD, Difficulty.EXPERT)
 val KILLER_LEVELS = Difficulty.entries - Difficulty.HEX
 
 enum class Technique(

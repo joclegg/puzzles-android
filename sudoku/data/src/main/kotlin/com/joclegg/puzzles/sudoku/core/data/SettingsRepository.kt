@@ -51,7 +51,7 @@ data class Settings(
     val killer: ModeSettings = ModeSettings(greyGivenCells = Toggle.GREY_GIVEN_CELLS.defaultFor(GameMode.KILLER)),
 ) {
     fun forMode(mode: GameMode) =
-        if (mode == GameMode.KILLER) {
+        if (mode.isKiller) {
             killer
         } else {
             classic
@@ -82,7 +82,7 @@ enum class Toggle(
     ;
 
     fun defaultFor(mode: GameMode) =
-        if (mode == GameMode.KILLER) {
+        if (mode.isKiller) {
             killerDefault
         } else {
             default
@@ -161,7 +161,7 @@ class SettingsRepository(
 
     suspend fun keepLegacyDefaults() {
         store.edit { prefs ->
-            GameMode.entries.forEach { mode ->
+            SQUARE_MODES.forEach { mode ->
                 LEGACY_TOGGLES.forEach { toggle ->
                     if (toggle.key(mode) !in prefs) {
                         prefs[toggle.key(mode)] = true

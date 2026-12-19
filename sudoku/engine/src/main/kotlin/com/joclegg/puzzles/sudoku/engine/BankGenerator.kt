@@ -14,7 +14,7 @@ fun main(args: Array<String>) {
         for (level in if (killer) {
             KILLER_LEVELS
         } else {
-            CLASSIC_LEVELS - Difficulty.HEX
+            CLASSIC_LEVELS
         }) {
             val name = "${if (killer) "killer" else "classic"}_${level.name.lowercase()}"
             val started = System.currentTimeMillis()

@@ -6,7 +6,27 @@ object HexGenerator {
     private const val FILL_BUDGET = 2000
     private val grid = Grid.HEX
 
-    fun generate(seed: Long): Puzzle {
+    val LEVELS = listOf(Difficulty.EASY, Difficulty.MEDIUM, Difficulty.HARD)
+
+    private val EXTRA_GIVENS = mapOf(Difficulty.EASY to 10, Difficulty.MEDIUM to 4)
+
+    private val CAGE_SIZE = mapOf(Difficulty.EASY to 2, Difficulty.MEDIUM to 3, Difficulty.HARD to 4)
+
+    val adjacent: List<List<Int>> by lazy {
+        val result = List(grid.cells) { mutableSetOf<Int>() }
+        for (line in grid.houses.filter { house -> grid.boxes.none { it.contentEquals(house) } }) {
+            for (index in 1 until line.size) {
+                result[line[index]].add(line[index - 1])
+                result[line[index - 1]].add(line[index])
+            }
+        }
+        result.map { it.sorted() }
+    }
+
+    fun generate(
+        seed: Long,
+        difficulty: Difficulty = Difficulty.HARD,
+    ): Puzzle {
         val random = Random(seed)
         val solution = fill(random)
         val givens = solution.toMutableList()
@@ -16,7 +36,54 @@ object HexGenerator {
                 givens[cell] = solution[cell]
             }
         }
+        val empty = givens.indices.filter { givens[it] == 0 }
+        for (cell in empty.shuffled(random).take(EXTRA_GIVENS[difficulty] ?: 0)) {
+            givens[cell] = solution[cell]
+        }
         return Puzzle(givens = givens, solution = solution)
+    }
+
+    fun generateKiller(
+        seed: Long,
+        difficulty: Difficulty,
+    ): Puzzle {
+        val random = Random(seed)
+        val solution = fill(random)
+        val cells = solution.indices.toList()
+        val cageOf = IntArray(cells.size) { -1 }
+        val groups = mutableListOf<MutableList<Int>>()
+        val maxSize = CAGE_SIZE[difficulty] ?: 2
+        for (start in cells.shuffled(random)) {
+            if (cageOf[start] != -1) {
+                continue
+            }
+            val group = mutableListOf(start)
+            cageOf[start] = groups.size
+            while (group.size < maxSize) {
+                val options =
+                    group
+                        .flatMap { adjacent[it] }
+                        .distinct()
+                        .filter { cell -> cageOf[cell] == -1 && group.all { solution[it] != solution[cell] } }
+                        .sorted()
+                if (options.isEmpty()) {
+                    break
+                }
+                val pick = options[random.nextInt(options.size)]
+                group.add(pick)
+                cageOf[pick] = groups.size
+            }
+            groups.add(group)
+        }
+        val cages = groups.map { group -> Cage(group.sorted(), group.sumOf { solution[it] }) }
+        val givens = MutableList(cells.size) { 0 }
+        for (cell in cells.shuffled(random)) {
+            if (Solver(givens, cages).countSolutions() == 1) {
+                break
+            }
+            givens[cell] = solution[cell]
+        }
+        return Puzzle(givens = givens, solution = solution, cages = cages)
     }
 
     fun solvesBySingles(givens: List<Int>): Boolean {

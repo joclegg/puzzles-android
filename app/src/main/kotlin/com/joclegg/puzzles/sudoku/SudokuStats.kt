@@ -17,6 +17,7 @@ import com.joclegg.puzzles.sudoku.core.data.GameRepository
 import com.joclegg.puzzles.sudoku.core.data.GameStatus
 import com.joclegg.puzzles.sudoku.core.data.SavedGame
 import com.joclegg.puzzles.sudoku.core.data.SettingsRepository
+import com.joclegg.puzzles.sudoku.core.data.isKiller
 import com.joclegg.puzzles.sudoku.core.data.levels
 import com.joclegg.puzzles.sudoku.engine.MistakeCheck
 import com.joclegg.puzzles.sudoku.ui.LocalSudokuColors
@@ -46,8 +47,8 @@ fun sudokuStatsSource(
 private fun SavedGame.matches(filter: SudokuHistoryFilter) =
     when (filter) {
         SudokuHistoryFilter.CUSTOM -> ref.custom
-        SudokuHistoryFilter.CLASSIC -> !ref.custom && ref.mode == GameMode.CLASSIC
-        SudokuHistoryFilter.KILLER -> !ref.custom && ref.mode == GameMode.KILLER
+        SudokuHistoryFilter.CLASSIC -> !ref.custom && !ref.mode.isKiller
+        SudokuHistoryFilter.KILLER -> !ref.custom && ref.mode.isKiller
     }
 
 private fun SavedGame.historyEntry(): HistoryEntry {
@@ -56,7 +57,7 @@ private fun SavedGame.historyEntry(): HistoryEntry {
         id = id,
         title =
             gameTitle(
-                killer = ref.mode == GameMode.KILLER,
+                killer = ref.mode.isKiller,
                 custom = ref.custom,
                 difficulty = ref.difficulty,
                 answerKnown = ref.puzzle.solution != null,
@@ -101,10 +102,11 @@ fun SudokuBestTimes(
         accent = LocalSudokuColors.current.accent,
         modifier = modifier,
         heading =
-            if (mode == GameMode.CLASSIC) {
-                stringResource(R.string.classic)
-            } else {
-                stringResource(R.string.killer)
+            when (mode) {
+                GameMode.CLASSIC -> stringResource(R.string.classic)
+                GameMode.KILLER -> stringResource(R.string.killer)
+                GameMode.HEX -> "Hex"
+                GameMode.KILLER_HEX -> "Killer hex"
             },
         labelWeight = 1.3f,
     )

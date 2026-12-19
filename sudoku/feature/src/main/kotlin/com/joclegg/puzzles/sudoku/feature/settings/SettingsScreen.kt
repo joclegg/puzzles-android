@@ -37,6 +37,7 @@ import com.joclegg.puzzles.sudoku.core.data.DigitCounts
 import com.joclegg.puzzles.sudoku.core.data.GameMode
 import com.joclegg.puzzles.sudoku.core.data.HintStyle
 import com.joclegg.puzzles.sudoku.core.data.ModeSettings
+import com.joclegg.puzzles.sudoku.core.data.SQUARE_MODES
 import com.joclegg.puzzles.sudoku.core.data.Settings
 import com.joclegg.puzzles.sudoku.core.data.Toggle
 import com.joclegg.puzzles.sudoku.engine.HighlightStyle
@@ -103,7 +104,7 @@ fun SettingsScreen(
         }
         OutlinedCard(Modifier.fillMaxWidth()) {
             PrimaryTabRow(selectedTabIndex = mode.ordinal) {
-                GameMode.entries.forEach { option ->
+                SQUARE_MODES.forEach { option ->
                     Tab(
                         selected = mode == option,
                         onClick = { mode = option },
@@ -360,6 +361,8 @@ private fun modeLabel(mode: GameMode) =
     when (mode) {
         GameMode.CLASSIC -> "Classic"
         GameMode.KILLER -> "Killer"
+        GameMode.HEX -> "Hex"
+        GameMode.KILLER_HEX -> "Killer hex"
     }
 
 private fun mistakeLabel(level: MistakeCheck) =

@@ -32,6 +32,7 @@ import com.joclegg.puzzles.core.ui.rememberDailyShare
 import com.joclegg.puzzles.core.ui.todayLabel
 import com.joclegg.puzzles.sudoku.core.data.GameMode
 import com.joclegg.puzzles.sudoku.core.data.SavedGame
+import com.joclegg.puzzles.sudoku.core.data.isKiller
 import com.joclegg.puzzles.sudoku.core.data.levels
 import com.joclegg.puzzles.sudoku.engine.Difficulty
 import com.joclegg.puzzles.sudoku.feature.R
@@ -134,13 +135,7 @@ fun HomeScreen(
                     shape = SegmentedButtonDefaults.itemShape(index, GameMode.entries.size),
                     modifier = Modifier.testTag("mode_${option.name.lowercase()}"),
                 ) {
-                    Text(
-                        if (option == GameMode.CLASSIC) {
-                            stringResource(R.string.classic)
-                        } else {
-                            stringResource(R.string.killer)
-                        },
-                    )
+                    Text(modeName(option), maxLines = 1)
                 }
             }
         }
@@ -193,13 +188,7 @@ fun HomeScreen(
             modifier = Modifier.dialogTestTags().testTag("resume_dialog"),
             title = {
                 Text(
-                    "${if (mode == GameMode.KILLER) {
-                        stringResource(
-                            R.string.killer,
-                        )
-                    } else {
-                        stringResource(R.string.classic)
-                    }} · ${level.label()}",
+                    "${modeName(mode)} · ${level.label()}",
                 )
             },
             text = { Text("You have a game in progress (${formatDuration(saved.elapsedMs)}).") },
@@ -227,8 +216,17 @@ fun HomeScreen(
 
 private fun continueTitle(game: SavedGame): String =
     gameTitle(
-        killer = game.ref.mode == GameMode.KILLER,
+        killer = game.ref.mode.isKiller,
         custom = game.ref.custom,
         difficulty = game.ref.difficulty,
         answerKnown = game.ref.puzzle.solution != null,
     )
+
+@Composable
+private fun modeName(mode: GameMode) =
+    when (mode) {
+        GameMode.CLASSIC -> stringResource(R.string.classic)
+        GameMode.KILLER -> stringResource(R.string.killer)
+        GameMode.HEX -> "Hex"
+        GameMode.KILLER_HEX -> "Killer hex"
+    }

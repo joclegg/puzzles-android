@@ -10,14 +10,18 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.GenericShape
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.joclegg.puzzles.sudoku.engine.Grid
@@ -25,6 +29,7 @@ import com.joclegg.puzzles.sudoku.engine.Grid
 private const val HEX_WIDTH_RATIO = 0.866f
 private const val HEX_OVERLAP = 0.25f
 private const val HEX_DIGIT_FRACTION = 0.5f
+private const val HEX_SUM_FRACTION = 0.18f
 
 private val HexagonShape =
     GenericShape { size, _ ->
@@ -47,6 +52,9 @@ internal fun HexBoard(
     val grid = board.grid
     BoxWithConstraints(modifier.fillMaxWidth()) {
         val columns = grid.slots.first().size
+        val cageOf = IntArray(grid.cells) { -1 }
+        board.cages.forEachIndexed { index, cage -> cage.cells.forEach { cageOf[it] = index } }
+        val sumAt = board.cages.associate { it.cells.min() to it.sum }
         val tileWidth = maxWidth / (columns + 0.5f)
         val tileHeight = tileWidth / HEX_WIDTH_RATIO
         Column(
@@ -54,7 +62,7 @@ internal fun HexBoard(
             modifier =
                 Modifier.drawWithContent {
                     drawContent()
-                    drawHexEdges(grid, tileWidth.toPx(), colors.thinLine, colors.thickLine)
+                    drawHexEdges(grid, cageOf, tileWidth.toPx(), colors.thinLine, colors.thickLine, colors.cageLine)
                 },
         ) {
             grid.slots.forEachIndexed { row, slots ->
@@ -89,6 +97,14 @@ internal fun HexBoard(
                                             .background(colors.background)
                                             .testTag(cellTag(cell, grid)),
                                 )
+                                sumAt[cell]?.let { sum ->
+                                    Text(
+                                        "$sum",
+                                        color = colors.cageSum,
+                                        fontSize = with(LocalDensity.current) { (tileWidth * HEX_SUM_FRACTION).toSp() },
+                                        modifier = Modifier.align(Alignment.TopStart).padding(start = tileWidth * 0.2f, top = tileHeight * 0.2f),
+                                    )
+                                }
                             }
                         }
                     }
@@ -100,10 +116,13 @@ internal fun HexBoard(
 
 private fun DrawScope.drawHexEdges(
     grid: Grid,
+    cageOf: IntArray,
     tileWidth: Float,
     thin: Color,
     thick: Color,
+    cage: Color,
 ) {
+    val dashes = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 3.dp.toPx()))
     val tileHeight = tileWidth / HEX_WIDTH_RATIO
     val flowerEdges = mutableListOf<Pair<Offset, Offset>>()
     grid.slots.forEachIndexed { row, slots ->
@@ -141,6 +160,9 @@ private fun DrawScope.drawHexEdges(
                     flowerEdges.add(edge)
                 } else {
                     drawLine(thin, edge.first, edge.second, strokeWidth = 1.dp.toPx())
+                    if (cageOf[other] != cageOf[cell]) {
+                        drawLine(cage, edge.first, edge.second, strokeWidth = 1.5.dp.toPx(), pathEffect = dashes)
+                    }
                 }
             }
         }

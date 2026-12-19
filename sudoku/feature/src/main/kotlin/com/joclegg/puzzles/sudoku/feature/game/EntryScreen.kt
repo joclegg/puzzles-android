@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.joclegg.puzzles.core.ui.BackButton
 import com.joclegg.puzzles.sudoku.core.data.GameMode
+import com.joclegg.puzzles.sudoku.core.data.SQUARE_MODES
 import com.joclegg.puzzles.sudoku.engine.CageProblem
 import com.joclegg.puzzles.sudoku.engine.InputMode
 import com.joclegg.puzzles.sudoku.feature.R
@@ -95,11 +96,11 @@ fun EntryScreen(
             )
         }
         SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-            GameMode.entries.forEachIndexed { index, option ->
+            SQUARE_MODES.forEachIndexed { index, option ->
                 SegmentedButton(
                     selected = state.mode == option,
                     onClick = { onModeChange(option) },
-                    shape = SegmentedButtonDefaults.itemShape(index, GameMode.entries.size),
+                    shape = SegmentedButtonDefaults.itemShape(index, SQUARE_MODES.size),
                     modifier = Modifier.testTag("entry_${option.name.lowercase()}"),
                 ) {
                     Text(
