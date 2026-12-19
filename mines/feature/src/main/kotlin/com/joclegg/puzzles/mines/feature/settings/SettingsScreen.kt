@@ -225,7 +225,7 @@ private fun <T> Choice(
                 shape = SegmentedButtonDefaults.itemShape(index, options.size),
                 modifier = Modifier.testTag(tag(option)),
                 icon = {},
-            ) { Text(label(option), maxLines = 2) }
+            ) { Text(label(option), maxLines = 1) }
         }
     }
 }
