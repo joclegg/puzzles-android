@@ -13,12 +13,17 @@ import androidx.compose.foundation.shape.GenericShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import com.joclegg.puzzles.sudoku.engine.Grid
 
 private const val HEX_WIDTH_RATIO = 0.866f
 private const val HEX_OVERLAP = 0.25f
-private const val HEX_GAP = 0.03f
 private const val HEX_DIGIT_FRACTION = 0.5f
 
 private val HexagonShape =
@@ -44,7 +49,14 @@ internal fun HexBoard(
         val columns = grid.slots.first().size
         val tileWidth = maxWidth / (columns + 0.5f)
         val tileHeight = tileWidth / HEX_WIDTH_RATIO
-        Column(verticalArrangement = Arrangement.spacedBy(-tileHeight * HEX_OVERLAP)) {
+        Column(
+            verticalArrangement = Arrangement.spacedBy(-tileHeight * HEX_OVERLAP),
+            modifier =
+                Modifier.drawWithContent {
+                    drawContent()
+                    drawHexEdges(grid, tileWidth.toPx(), colors.thinLine, colors.thickLine)
+                },
+        ) {
             grid.slots.forEachIndexed { row, slots ->
                 Row(
                     Modifier.padding(
@@ -57,7 +69,7 @@ internal fun HexBoard(
                     ),
                 ) {
                     slots.forEach { cell ->
-                        Box(Modifier.size(tileWidth, tileHeight).padding(tileWidth * HEX_GAP)) {
+                        Box(Modifier.size(tileWidth, tileHeight)) {
                             if (cell >= 0) {
                                 SudokuCell(
                                     cell = board.cells[cell],
@@ -74,13 +86,8 @@ internal fun HexBoard(
                                     modifier =
                                         Modifier
                                             .clip(HexagonShape)
-                                            .background(
-                                                if (grid.boxOf(cell) % 2 == 0) {
-                                                    colors.background
-                                                } else {
-                                                    colors.givenCell
-                                                },
-                                            ).testTag(cellTag(cell, grid)),
+                                            .background(colors.background)
+                                            .testTag(cellTag(cell, grid)),
                                 )
                             }
                         }
@@ -90,3 +97,61 @@ internal fun HexBoard(
         }
     }
 }
+
+private fun DrawScope.drawHexEdges(
+    grid: Grid,
+    tileWidth: Float,
+    thin: Color,
+    thick: Color,
+) {
+    val tileHeight = tileWidth / HEX_WIDTH_RATIO
+    val flowerEdges = mutableListOf<Pair<Offset, Offset>>()
+    grid.slots.forEachIndexed { row, slots ->
+        val shift = row % 2
+        slots.forEachIndexed { col, cell ->
+            if (cell < 0) {
+                return@forEachIndexed
+            }
+            val x = (col + shift * 0.5f + 0.5f) * tileWidth
+            val y = row * (1 - HEX_OVERLAP) * tileHeight + tileHeight / 2
+            val corners =
+                listOf(
+                    Offset(x, y - tileHeight / 2),
+                    Offset(x + tileWidth / 2, y - tileHeight / 4),
+                    Offset(x + tileWidth / 2, y + tileHeight / 4),
+                    Offset(x, y + tileHeight / 2),
+                    Offset(x - tileWidth / 2, y + tileHeight / 4),
+                    Offset(x - tileWidth / 2, y - tileHeight / 4),
+                )
+            val across =
+                listOf(
+                    slotAt(grid, row - 1, col + shift),
+                    slotAt(grid, row, col + 1),
+                    slotAt(grid, row + 1, col + shift),
+                    slotAt(grid, row + 1, col + shift - 1),
+                    slotAt(grid, row, col - 1),
+                    slotAt(grid, row - 1, col + shift - 1),
+                )
+            across.forEachIndexed { side, other ->
+                if (other != -1 && other < cell) {
+                    return@forEachIndexed
+                }
+                val edge = corners[side] to corners[(side + 1) % 6]
+                if (other == -1 || grid.boxOf(other) != grid.boxOf(cell)) {
+                    flowerEdges.add(edge)
+                } else {
+                    drawLine(thin, edge.first, edge.second, strokeWidth = 1.dp.toPx())
+                }
+            }
+        }
+    }
+    flowerEdges.forEach { (from, to) ->
+        drawLine(thick, from, to, strokeWidth = 2.dp.toPx(), cap = StrokeCap.Round)
+    }
+}
+
+private fun slotAt(
+    grid: Grid,
+    row: Int,
+    col: Int,
+): Int = grid.slots.getOrNull(row)?.getOrNull(col) ?: -1
