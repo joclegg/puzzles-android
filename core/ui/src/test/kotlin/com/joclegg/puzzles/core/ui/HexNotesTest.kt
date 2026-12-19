@@ -17,7 +17,12 @@ class HexNotesTest {
     fun `given nine digits when laid out then every digit is inside the hexagon`() {
         hexNoteSpots(9).forEach { spot ->
             val dy = abs(spot.y - 0.5f)
-            val halfWidth = if (dy <= 0.25f) 0.5f else (0.5f - dy) * 2
+            val halfWidth =
+                if (dy <= 0.25f) {
+                    0.5f
+                } else {
+                    (0.5f - dy) * 2
+                }
             assertTrue("digit ${spot.digit}", abs(spot.x - 0.5f) + 0.1f <= halfWidth)
         }
         assertEquals((1..9).toList(), hexNoteSpots(9).map { it.digit })
