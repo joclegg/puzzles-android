@@ -168,6 +168,11 @@ class GameViewModel(
         publish()
     }
 
+    fun onClearNotes() {
+        notes = Notes()
+        publish()
+    }
+
     fun onNoteColour(colour: Int) {
         noting = !(noting && noteColour == colour)
         noteColour = colour
