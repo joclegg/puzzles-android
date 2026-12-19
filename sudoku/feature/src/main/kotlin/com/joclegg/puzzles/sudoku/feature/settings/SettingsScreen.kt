@@ -38,9 +38,9 @@ import com.joclegg.puzzles.sudoku.core.data.GameMode
 import com.joclegg.puzzles.sudoku.core.data.HintStyle
 import com.joclegg.puzzles.sudoku.core.data.ModeSettings
 import com.joclegg.puzzles.sudoku.core.data.SQUARE_MODES
-import com.joclegg.puzzles.sudoku.core.data.settingsMode
 import com.joclegg.puzzles.sudoku.core.data.Settings
 import com.joclegg.puzzles.sudoku.core.data.Toggle
+import com.joclegg.puzzles.sudoku.core.data.settingsMode
 import com.joclegg.puzzles.sudoku.engine.HighlightStyle
 import com.joclegg.puzzles.sudoku.engine.InputMode
 import com.joclegg.puzzles.sudoku.engine.MistakeCheck
