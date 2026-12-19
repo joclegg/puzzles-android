@@ -14,6 +14,19 @@ data class Deduction(
     val reason: Reason,
     val line: Line,
     val twin: Line? = null,
+    val ruledOut: List<RuledOut> = emptyList(),
+)
+
+enum class Why {
+    RUN,
+    MANY,
+    ROOM,
+}
+
+data class RuledOut(
+    val tile: Tile,
+    val why: Why,
+    val line: List<Int>,
 )
 
 object Solver {
