@@ -38,6 +38,7 @@ import com.joclegg.puzzles.sudoku.core.data.GameMode
 import com.joclegg.puzzles.sudoku.core.data.HintStyle
 import com.joclegg.puzzles.sudoku.core.data.ModeSettings
 import com.joclegg.puzzles.sudoku.core.data.SQUARE_MODES
+import com.joclegg.puzzles.sudoku.core.data.settingsMode
 import com.joclegg.puzzles.sudoku.core.data.Settings
 import com.joclegg.puzzles.sudoku.core.data.Toggle
 import com.joclegg.puzzles.sudoku.engine.HighlightStyle
@@ -85,7 +86,7 @@ fun SettingsScreen(
     onBack: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
-    var mode by rememberSaveable { mutableStateOf(initialMode) }
+    var mode by rememberSaveable { mutableStateOf(initialMode.settingsMode) }
     val current = settings.forMode(mode)
     val toggle = { toggle: Toggle, enabled: Boolean -> onToggle(mode, toggle, enabled) }
     Column(
@@ -103,7 +104,7 @@ fun SettingsScreen(
             InputModeChoice(settings.inputMode, onInputModeChange)
         }
         OutlinedCard(Modifier.fillMaxWidth()) {
-            PrimaryTabRow(selectedTabIndex = mode.ordinal) {
+            PrimaryTabRow(selectedTabIndex = SQUARE_MODES.indexOf(mode)) {
                 SQUARE_MODES.forEach { option ->
                     Tab(
                         selected = mode == option,
