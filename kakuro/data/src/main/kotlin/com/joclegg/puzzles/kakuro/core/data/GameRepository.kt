@@ -2,6 +2,7 @@ package com.joclegg.puzzles.kakuro.core.data
 
 import com.joclegg.puzzles.core.data.DailyRecord
 import com.joclegg.puzzles.kakuro.engine.ChangeCodec
+import com.joclegg.puzzles.kakuro.engine.HEX_SIZES
 import com.joclegg.puzzles.kakuro.engine.Puzzle
 import com.joclegg.puzzles.kakuro.engine.SIZES
 import kotlinx.coroutines.CoroutineDispatcher
@@ -104,7 +105,14 @@ internal fun SavedGame.toEntity(updatedAt: Long) =
 internal fun GameEntity.toModel() =
     SavedGame(
         id = id,
-        ref = PuzzleRef(puzzleId, Puzzle.decode(puzzle)),
+        ref =
+            Puzzle.decode(puzzle).let { decoded ->
+                if (decoded.hex && size in HEX_SIZES) {
+                    PuzzleRef(puzzleId, decoded, size)
+                } else {
+                    PuzzleRef(puzzleId, decoded)
+                }
+            },
         changes = ChangeCodec.decode(changes),
         elapsedMs = elapsedMs,
         hints = hints,

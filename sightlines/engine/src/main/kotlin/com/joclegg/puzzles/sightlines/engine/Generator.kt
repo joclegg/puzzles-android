@@ -10,7 +10,11 @@ object Generator {
         seed: Long,
     ): Puzzle {
         val random = Random(seed)
-        val solution = solution(size, random)
+        val dimensions = HEX_DIMENSIONS[size]
+        val hex = dimensions != null
+        val columns = dimensions?.first ?: size
+        val rows = dimensions?.second ?: size
+        val solution = solution(columns, rows, hex, random)
         var numbers =
             solution.dots.indices
                 .filter { solution.dots[it] == Dot.BLUE }
@@ -32,19 +36,22 @@ object Generator {
     }
 
     private fun solution(
-        size: Int,
+        columns: Int,
+        rows: Int,
+        hex: Boolean,
         random: Random,
     ): Grid {
         var grid =
             Grid(
-                size,
-                List(size * size) {
+                columns,
+                List(columns * rows) {
                     if (random.nextDouble() < RED_CHANCE) {
                         Dot.RED
                     } else {
                         Dot.BLUE
                     }
                 },
+                hex,
             )
         while (true) {
             val lonely = grid.dots.indices.firstOrNull { grid.dots[it] == Dot.BLUE && grid.seen(it) == 0 }
@@ -52,8 +59,8 @@ object Generator {
                 grid = grid.with(lonely, Dot.RED)
                 continue
             }
-            val crowded = grid.dots.indices.firstOrNull { grid.dots[it] == Dot.BLUE && grid.seen(it) > size } ?: return grid
-            val inView = Direction.entries.flatMap { direction -> grid.ray(crowded, direction).take(grid.seen(crowded, direction)) }
+            val crowded = grid.dots.indices.firstOrNull { grid.dots[it] == Dot.BLUE && grid.seen(it) > columns } ?: return grid
+            val inView = grid.directions.flatMap { direction -> grid.ray(crowded, direction).take(grid.seen(crowded, direction)) }
             grid = grid.with(inView.random(random), Dot.RED)
         }
     }

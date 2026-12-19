@@ -22,7 +22,7 @@ class GridTest {
         val grid = Grid.parse(4, text)
 
         // Act
-        val result = grid.seen(cell) to Direction.entries.sumOf { grid.reach(cell, it) }
+        val result = grid.seen(cell) to Direction.SQUARE.sumOf { grid.reach(cell, it) }
 
         // Assert
         assertEquals(seen to reach, result)

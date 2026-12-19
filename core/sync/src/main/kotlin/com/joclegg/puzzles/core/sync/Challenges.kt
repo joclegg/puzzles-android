@@ -42,8 +42,15 @@ object Challenges {
     private val ATTEMPTS = setOf("codeBreaker", "fiveLetters")
     private val MOVES_FIRST = ATTEMPTS + setOf("slideOut", "solitaire")
     private val DONE = setOf("solved", "completed", "won")
+    private val HEX_PLAY_LABEL =
+        mapOf(
+            "kakuro" to mapOf("5" to "Hex easy", "7" to "Hex medium", "9" to "Hex hard"),
+            "mines" to mapOf("hexeasy" to "Hex easy", "hex" to "Hex medium", "hexhard" to "Hex hard"),
+            "sightlines" to mapOf("11" to "Hex easy", "10" to "Hex medium", "12" to "Hex hard"),
+            "twoTone" to mapOf("5" to "Hex easy", "7" to "Hex medium", "9" to "Hex hard"),
+        )
     private val PLAY_ORDER = listOf("today", "beginner", "easy", "medium", "hard", "expert")
-    private val SUDOKU_DAILY = Regex("^daily_([a-z]+_[a-z]+):(\\d{4}-\\d{2}-\\d{2})$")
+    private val SUDOKU_DAILY = Regex("^daily_([a-z]+(?:_[a-z]+)+):(\\d{4}-\\d{2}-\\d{2})$")
     private val DAILY2 = Regex("^daily2_(\\d{4}-\\d{2}-\\d{2})$")
     const val DAILY2_PLAY = "daily_2"
     private val OTHER_DAILY = Regex("^daily_(\\d{4}-\\d{2}-\\d{2})(?:_([A-Za-z0-9]+))?$")
@@ -122,7 +129,7 @@ object Challenges {
             .mapNotNull { (puzzleId, time) -> dailyPlay(puzzleId)?.let { it.play to time } }
             .groupBy({ it.first }, { it.second })
             .map { (play, times) ->
-                BoardTab(play, playLabel(play), times.sortedWith { a, b -> compare(game, a.score, b.score).coerceIn(-1, 1).toInt() })
+                BoardTab(play, playLabel(game, play), times.sortedWith { a, b -> compare(game, a.score, b.score).coerceIn(-1, 1).toInt() })
             }.sortedWith(
                 compareBy<BoardTab>(
                     { playGroup(it.play).toIntOrNull() ?: Int.MAX_VALUE },
@@ -133,7 +140,10 @@ object Challenges {
                 ),
             )
 
-    fun playLabel(play: String): String = play.replace('_', ' ').replaceFirstChar { it.uppercase() }
+    fun playLabel(
+        game: String,
+        play: String,
+    ): String = HEX_PLAY_LABEL[game]?.get(play) ?: play.replace('_', ' ').replaceFirstChar { it.uppercase() }
 
     fun dailyShare(
         text: String,

@@ -5,6 +5,7 @@ enum class Reason {
     GAP,
     BALANCE,
     UNIQUE,
+    HEX,
 }
 
 data class Deduction(

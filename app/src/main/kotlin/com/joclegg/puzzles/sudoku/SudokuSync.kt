@@ -11,6 +11,7 @@ import com.joclegg.puzzles.sudoku.core.data.GameMode
 import com.joclegg.puzzles.sudoku.core.data.HintStyle
 import com.joclegg.puzzles.sudoku.core.data.ModeSettings
 import com.joclegg.puzzles.sudoku.core.data.PastBestEntity
+import com.joclegg.puzzles.sudoku.core.data.SQUARE_MODES
 import com.joclegg.puzzles.sudoku.core.data.Settings
 import com.joclegg.puzzles.sudoku.core.data.SettingsRepository
 import com.joclegg.puzzles.sudoku.core.data.Toggle
@@ -193,7 +194,7 @@ private suspend fun applySettingsJson(
     if (json.has("inputMode")) {
         InputMode.entries.find { it.name == json.enumName("inputMode") }?.let { settings.setInputMode(it) }
     }
-    GameMode.entries.forEach { mode ->
+    SQUARE_MODES.forEach { mode ->
         val assists = assistsFor(json, mode)
         assists.toggles.forEach { (toggle, on) -> settings.set(mode, toggle, on) }
         assists.hintStyle?.let { settings.setHintStyle(mode, it) }

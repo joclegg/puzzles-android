@@ -2,19 +2,34 @@ package com.joclegg.puzzles.sudoku.core.data
 
 import com.joclegg.puzzles.sudoku.engine.CLASSIC_LEVELS
 import com.joclegg.puzzles.sudoku.engine.Difficulty
+import com.joclegg.puzzles.sudoku.engine.HexGenerator
 import com.joclegg.puzzles.sudoku.engine.KILLER_LEVELS
 import com.joclegg.puzzles.sudoku.engine.MistakeCheck
 import com.joclegg.puzzles.sudoku.engine.Move
 import com.joclegg.puzzles.sudoku.engine.Puzzle
 
-enum class GameMode { CLASSIC, KILLER }
+enum class GameMode { CLASSIC, KILLER, HEX, KILLER_HEX }
+
+val SQUARE_MODES = listOf(GameMode.CLASSIC, GameMode.KILLER)
+
+val GameMode.isHex: Boolean get() = this == GameMode.HEX || this == GameMode.KILLER_HEX
+
+val GameMode.isKiller: Boolean get() = this == GameMode.KILLER || this == GameMode.KILLER_HEX
+
+val GameMode.settingsMode: GameMode
+    get() =
+        if (isKiller) {
+            GameMode.KILLER
+        } else {
+            GameMode.CLASSIC
+        }
 
 val GameMode.levels: List<Difficulty>
     get() =
-        if (this == GameMode.KILLER) {
-            KILLER_LEVELS
-        } else {
-            CLASSIC_LEVELS
+        when (this) {
+            GameMode.CLASSIC -> CLASSIC_LEVELS
+            GameMode.KILLER -> KILLER_LEVELS
+            GameMode.HEX, GameMode.KILLER_HEX -> HexGenerator.LEVELS
         }
 
 enum class GameStatus { IN_PROGRESS, COMPLETED, ABANDONED, REVEALED }

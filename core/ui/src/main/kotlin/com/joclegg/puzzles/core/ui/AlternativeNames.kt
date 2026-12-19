@@ -94,3 +94,15 @@ fun minesText(text: String): String =
 
 @Composable
 fun gameName(title: String): String = AlternativeNames.name(LocalContext.current, title, LocalAlternativeNames.current)
+
+@Composable
+fun homeTitle(
+    title: String,
+    hex: Boolean,
+    hexTitle: String? = null,
+): String =
+    when {
+        hex && LocalAlternativeNames.current -> "Hex ${gameName(title)}"
+        hex && hexTitle != null -> hexTitle
+        else -> gameName(title)
+    }

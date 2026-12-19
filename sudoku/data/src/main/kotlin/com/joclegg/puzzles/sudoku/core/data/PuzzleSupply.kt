@@ -2,6 +2,7 @@ package com.joclegg.puzzles.sudoku.core.data
 
 import com.joclegg.puzzles.sudoku.engine.Difficulty
 import com.joclegg.puzzles.sudoku.engine.Generator
+import com.joclegg.puzzles.sudoku.engine.HexGenerator
 import com.joclegg.puzzles.sudoku.engine.Puzzle
 import com.joclegg.puzzles.sudoku.engine.PuzzleCodec
 import kotlinx.coroutines.CoroutineDispatcher
@@ -64,7 +65,7 @@ class PuzzleSupply(
         target: Int = STOCK_TARGET,
         shouldStop: () -> Boolean = { false },
     ) {
-        for (mode in GameMode.entries) {
+        for (mode in SQUARE_MODES) {
             val played = games.playedPuzzleIds(mode)
             for (difficulty in mode.levels) {
                 var missing = target - stock(mode, difficulty, played)
@@ -118,6 +119,8 @@ fun generatePuzzle(
             when (mode) {
                 GameMode.CLASSIC -> Generator.classic(difficulty, random)
                 GameMode.KILLER -> Generator.killer(difficulty, random)
+                GameMode.HEX -> return HexGenerator.generate(random.nextLong(), difficulty)
+                GameMode.KILLER_HEX -> return HexGenerator.generateKiller(random.nextLong(), difficulty)
             }
         if (made != null) {
             return made.puzzle

@@ -1,6 +1,17 @@
 package com.joclegg.puzzles.kakuro.engine
 
-val SIZES = listOf(6, 8, 10, 12)
+val SQUARE_SIZES = listOf(6, 8, 10, 12)
+
+val SIZES = SQUARE_SIZES + HEX_SIZE + HEX_EASY_SIZE + HEX_HARD_SIZE
+
+enum class RunDirection(
+    val label: String,
+) {
+    ACROSS("across"),
+    DOWN("down"),
+    DOWN_RIGHT("down right"),
+    DOWN_LEFT("down left"),
+}
 
 const val MAX_DIGIT = 9
 
@@ -9,26 +20,59 @@ data class Run(
     val sum: Int,
     val isAcross: Boolean,
     val clueCell: Int,
+    val direction: RunDirection =
+        if (isAcross) {
+            RunDirection.ACROSS
+        } else {
+            RunDirection.DOWN
+        },
 )
 
 data class Puzzle(
     val size: Int,
     val solution: List<Int>,
     val givens: Set<Int> = emptySet(),
+    val hex: Boolean = false,
 ) {
     val isWhite: List<Boolean> = solution.map { it != 0 }
 
-    val runs: List<Run> by lazy { findRuns() }
+    val runs: List<Run> by lazy {
+        if (hex) {
+            Hex.runs(size, solution)
+        } else {
+            findRuns()
+        }
+    }
 
     val runsOf: Map<Int, List<Run>> by lazy {
         runs.flatMap { run -> run.cells.map { it to run } }.groupBy({ it.first }, { it.second })
     }
 
-    val acrossClues: Map<Int, Int> by lazy { runs.filter { it.isAcross }.associate { it.clueCell to it.sum } }
+    val acrossClues: Map<Int, Int> by lazy { cluesOf(RunDirection.ACROSS) }
 
-    val downClues: Map<Int, Int> by lazy { runs.filter { !it.isAcross }.associate { it.clueCell to it.sum } }
+    val downClues: Map<Int, Int> by lazy {
+        cluesOf(
+            if (hex) {
+                RunDirection.DOWN_RIGHT
+            } else {
+                RunDirection.DOWN
+            },
+        )
+    }
 
-    fun encode() = "$size;${solution.joinToString("")};${givens.sorted().joinToString(",")}"
+    val slantClues: Map<Int, Int> by lazy { cluesOf(RunDirection.DOWN_LEFT) }
+
+    private fun cluesOf(direction: RunDirection) = runs.filter { it.direction == direction }.associate { it.clueCell to it.sum }
+
+    fun encode(): String {
+        val shape =
+            if (hex) {
+                HEX_SHAPE
+            } else {
+                ""
+            }
+        return "$size$shape;${solution.joinToString("")};${givens.sorted().joinToString(",")}"
+    }
 
     private fun findRuns(): List<Run> =
         listOf(true, false).flatMap { across ->
@@ -75,15 +119,16 @@ data class Puzzle(
 
     companion object {
         fun decode(text: String): Puzzle {
-            val (size, solution, givens) = text.split(';')
+            val (shape, solution, givens) = text.split(';')
             return Puzzle(
-                size.toInt(),
+                shape.removeSuffix(HEX_SHAPE).toInt(),
                 solution.map { it.digitToInt() },
                 givens
                     .split(',')
                     .filter { it.isNotEmpty() }
                     .map(String::toInt)
                     .toSet(),
+                shape.endsWith(HEX_SHAPE),
             )
         }
     }

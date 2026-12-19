@@ -13,11 +13,12 @@
     <string name="tap_a_cell_to_open_it">Tap a cell to open it.</string>
     <string name="tap_a_number">Tap a number</string>
     <string name="tap_number_off">Off</string>
-    <string name="tap_number_flag">Flag, no highlight</string>
-    <string name="tap_number_highlight">Flag, highlighted</string>
+    <string name="tap_number_flag">Flag</string>
+    <string name="tap_number_highlight">Highlight</string>
     <string name="tapping_a_number_does_not_place_flags">Tapping a number does not place flags.</string>
     <string name="tap_a_number_and_the_cells_light_up">Tap a number whose mines are not all flagged, and the cells next to it light up. Tap one to place a flag.</string>
     <string name="notes">Notes</string>
+    <string name="clear_notes">Clear</string>
     <string name="show_a_notes_button">Show the notes colours under the board. Mark a number in a colour, then draw a cage in that colour around the cells it could mean. Cages can overlap.</string>
     <string name="note_colour">%1$s notes</string>
     <string name="note_red">Red</string>

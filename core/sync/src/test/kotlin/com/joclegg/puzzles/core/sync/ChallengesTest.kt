@@ -95,7 +95,7 @@ class ChallengesTest {
             listOf(FinishedDaily("fiveLetters", "daily2_2026-12-12", "2026-12-12", "daily_2", Score(30000, 2, retries = 0), 31000)),
             dailies,
         )
-        assertEquals("Daily 2", Challenges.playLabel("daily_2"))
+        assertEquals("Daily 2", Challenges.playLabel("fiveLetters", "daily_2"))
     }
 
     @Test
@@ -281,5 +281,34 @@ class ChallengesTest {
             "Can you beat me at this puzzle?\nhttps://puzzles.joclegg.dev/open/kakuro/play/8?d=2026-12-12&f=JO7K2Q",
             text,
         )
+    }
+
+    @Test
+    fun `given hex dailies when their board tabs are named then they say Hex`() {
+        // Arrange
+        val plays =
+            listOf(
+                "twoTone" to "9",
+                "sightlines" to "11",
+                "kakuro" to "7",
+                "mines" to "hexeasy",
+                "sudoku" to "killer_hex_easy",
+                "twoTone" to "8",
+            )
+
+        // Act
+        val labels = plays.map { (game, play) -> Challenges.playLabel(game, play) }
+
+        // Assert
+        assertEquals(listOf("Hex hard", "Hex easy", "Hex medium", "Hex easy", "Killer hex easy", "8"), labels)
+    }
+
+    @Test
+    fun `given a Killer hex Sudoku daily when its play is read then it is found`() {
+        // Act
+        val play = Challenges.dailyPlay("daily_killer_hex_easy:2026-12-12")
+
+        // Assert
+        assertEquals(DailyPlay("2026-12-12", "killer_hex_easy"), play)
     }
 }

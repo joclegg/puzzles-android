@@ -46,8 +46,7 @@ object Solver {
     ): Int? =
         grid
             .ray(cell, direction)
-            .drop(grid.seen(cell, direction))
-            .firstOrNull()
+            .getOrNull(grid.seen(cell, direction))
             ?.takeIf { grid.dots[it] == Dot.EMPTY }
 
     private fun satisfied(
@@ -59,7 +58,7 @@ object Solver {
         if (!exact || grid.seen(cell) != number) {
             return null
         }
-        val ends = Direction.entries.mapNotNull { closingEnd(grid, cell, it) }
+        val ends = grid.directions.mapNotNull { closingEnd(grid, cell, it) }
         return ends.takeIf { it.isNotEmpty() }?.let { Deduction(it, Dot.RED, Reason.SATISFIED, cell) }
     }
 
@@ -73,7 +72,7 @@ object Solver {
             return null
         }
         val seen = grid.seen(cell)
-        for (direction in Direction.entries) {
+        for (direction in grid.directions) {
             val end = closingEnd(grid, cell, direction) ?: continue
             val beyond = grid.ray(end, direction).takeWhile { grid.dots[it] == Dot.BLUE }.size
             if (seen + 1 + beyond > number) {
@@ -88,8 +87,8 @@ object Solver {
         cell: Int,
         number: Int,
     ): Deduction? {
-        for (direction in Direction.entries) {
-            val others = Direction.entries.filter { it != direction }.sumOf { grid.reach(cell, it) }
+        for (direction in grid.directions) {
+            val others = grid.directions.filter { it != direction }.sumOf { grid.reach(cell, it) }
             if (number - others > grid.seen(cell, direction)) {
                 val end = closingEnd(grid, cell, direction) ?: continue
                 return Deduction(listOf(end), Dot.BLUE, Reason.NEEDS, cell)
@@ -101,6 +100,6 @@ object Solver {
     private fun alone(grid: Grid): Deduction? =
         grid.dots.indices
             .firstOrNull { cell ->
-                grid.dots[cell] == Dot.EMPTY && Direction.entries.all { grid.reach(cell, it) == 0 }
+                grid.dots[cell] == Dot.EMPTY && grid.directions.all { grid.reach(cell, it) == 0 }
             }?.let { Deduction(listOf(it), Dot.RED, Reason.ALONE, it) }
 }

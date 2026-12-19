@@ -1,9 +1,9 @@
 package com.joclegg.puzzles.sudoku.engine
 
-enum class Difficulty { FAST, BEGINNER, EASY, MEDIUM, HARD, EXPERT, EVIL }
+enum class Difficulty { FAST, BEGINNER, EASY, MEDIUM, HARD, EXPERT, EVIL, HEX }
 
 val CLASSIC_LEVELS = listOf(Difficulty.FAST, Difficulty.EASY, Difficulty.MEDIUM, Difficulty.HARD, Difficulty.EXPERT)
-val KILLER_LEVELS = Difficulty.entries.toList()
+val KILLER_LEVELS = Difficulty.entries - Difficulty.HEX
 
 enum class Technique(
     val level: Difficulty,
@@ -445,8 +445,8 @@ internal fun <T> combinations(
     }
 
 val Difficulty.grid: Grid get() =
-    if (this == Difficulty.FAST) {
-        Grid.FAST
-    } else {
-        Grid.STANDARD
+    when (this) {
+        Difficulty.FAST -> Grid.FAST
+        Difficulty.HEX -> Grid.HEX
+        else -> Grid.STANDARD
     }

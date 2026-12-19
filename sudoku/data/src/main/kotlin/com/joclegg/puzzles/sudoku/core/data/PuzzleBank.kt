@@ -1,6 +1,7 @@
 package com.joclegg.puzzles.sudoku.core.data
 
 import com.joclegg.puzzles.sudoku.engine.Difficulty
+import com.joclegg.puzzles.sudoku.engine.HexGenerator
 import com.joclegg.puzzles.sudoku.engine.PuzzleCodec
 import java.time.LocalDate
 import kotlin.random.Random
@@ -22,13 +23,27 @@ class PuzzleBank(
     fun size(
         mode: GameMode,
         difficulty: Difficulty,
-    ) = lines(mode, difficulty).size
+    ) = if (mode.isHex) {
+        HEX_BANK_SIZE
+    } else {
+        lines(mode, difficulty).size
+    }
 
     fun get(
         mode: GameMode,
         difficulty: Difficulty,
         index: Int,
     ): PuzzleRef {
+        if (mode.isHex) {
+            val i = index.mod(HEX_BANK_SIZE)
+            val puzzle =
+                if (mode.isKiller) {
+                    HexGenerator.generateKiller(i.toLong(), difficulty)
+                } else {
+                    HexGenerator.generate(i.toLong(), difficulty)
+                }
+            return PuzzleRef("${fileName(mode, difficulty)}:$i", mode, difficulty, puzzle)
+        }
         val lines = lines(mode, difficulty)
         val i = index.mod(lines.size)
         return PuzzleRef("${fileName(mode, difficulty)}:$i", mode, difficulty, PuzzleCodec.decode(lines[i]))
@@ -98,6 +113,7 @@ class PuzzleBank(
 }
 
 private const val DAILY_SEED_STRIDE = 31L
+private const val HEX_BANK_SIZE = 10_000
 private const val DAILY_MODE_STRIDE = 8L
 
 internal fun dailyIndex(

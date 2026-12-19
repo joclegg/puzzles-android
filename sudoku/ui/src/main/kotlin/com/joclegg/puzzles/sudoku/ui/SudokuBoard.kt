@@ -97,6 +97,10 @@ fun SudokuBoard(
     modifier: Modifier = Modifier,
 ) {
     val colors = LocalSudokuColors.current
+    if (board.grid.isHex) {
+        HexBoard(board, onCellClick, modifier)
+        return
+    }
     BoxWithConstraints(
         modifier
             .fillMaxWidth()
@@ -203,7 +207,7 @@ private fun CageSum(
     )
 }
 
-private fun cellBackground(
+internal fun cellBackground(
     cell: CellUi,
     colors: SudokuColors,
     greyGivenCells: Boolean,
@@ -237,7 +241,7 @@ private fun cellBackground(
 }
 
 @Composable
-private fun SudokuCell(
+internal fun SudokuCell(
     cell: CellUi,
     highlightDigit: Int?,
     cellSize: Dp,

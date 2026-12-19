@@ -5,6 +5,7 @@ data class Board(
     val rows: Int,
     val start: Int,
     val mines: List<Boolean>,
+    val hex: Boolean = false,
 ) {
     val cells: Int get() = columns * rows
 
@@ -13,6 +14,24 @@ data class Board(
     fun neighbours(cell: Int): List<Int> {
         val row = cell / columns
         val column = cell % columns
+        if (hex) {
+            val shift = row % 2
+            return HEX_STEPS.mapNotNull { (dr, dc) ->
+                val r = row + dr
+                val offset =
+                    if (dr == 0) {
+                        0
+                    } else {
+                        shift
+                    }
+                val c = column + dc + offset
+                if (r in 0 until rows && c in 0 until columns) {
+                    r * columns + c
+                } else {
+                    null
+                }
+            }
+        }
         return buildList {
             for (dr in -1..1) {
                 for (dc in -1..1) {
@@ -48,9 +67,21 @@ data class Board(
         return next
     }
 
-    fun encode(): String = listOf("$columns", "$rows", "$start", mines.indices.filter { mines[it] }.joinToString(".")).joinToString(" ")
+    fun encode(): String =
+        (
+            listOf("$columns", "$rows", "$start", mines.indices.filter { mines[it] }.joinToString(".")) +
+                if (hex) {
+                    listOf(HEX_SHAPE)
+                } else {
+                    emptyList()
+                }
+        ).joinToString(" ")
 
     companion object {
+        const val HEX_SHAPE = "h"
+
+        private val HEX_STEPS = listOf(-1 to -1, -1 to 0, 0 to -1, 0 to 1, 1 to -1, 1 to 0)
+
         fun decode(text: String): Board {
             val parts = text.split(' ')
             val columns = parts[0].toInt()
@@ -62,7 +93,7 @@ data class Board(
                     .filter { it.isNotEmpty() }
                     .map { it.toInt() }
                     .toSet()
-            return Board(columns, rows, parts[2].toInt(), List(columns * rows) { it in placed })
+            return Board(columns, rows, parts[2].toInt(), List(columns * rows) { it in placed }, parts.getOrNull(4) == HEX_SHAPE)
         }
     }
 }

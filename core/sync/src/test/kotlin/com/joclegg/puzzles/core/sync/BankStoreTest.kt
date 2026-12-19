@@ -209,6 +209,18 @@ class BankStoreTest {
         }
 
     @Test
+    fun `given an empty saved hashes file when the store starts then it has no downloads`() {
+        // Arrange
+        java.io.File(folder.root, "manifest.json").writeText("")
+
+        // Act
+        val (store) = store(emptyMap())
+
+        // Assert
+        assertEquals(false, store.isReady)
+    }
+
+    @Test
     fun `given installed banks when a folder is checked then it is ready`() {
         // Arrange
         val (store) = store(emptyMap())

@@ -267,12 +267,7 @@ class GameViewModel(
                 combinations =
                     if (display.showCombinations) {
                         current.selectedCombinations().map { (run, masks) ->
-                            val direction =
-                                if (run.isAcross) {
-                                    "Across"
-                                } else {
-                                    "Down"
-                                }
+                            val direction = run.direction.label.replaceFirstChar { it.uppercase() }
                             val placed =
                                 run.cells
                                     .map { current.values[it] }

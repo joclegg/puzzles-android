@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.TextAutoSize
@@ -13,14 +14,19 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
@@ -146,6 +152,14 @@ class HomeOptions<O, G>(
     val gameOption: (G) -> O,
     val dailyColumns: Int = 3,
     val dailyPlay: (O) -> String = { dailyTag(it).removePrefix("daily_") },
+    val modes: List<HomeMode<O>> = emptyList(),
+)
+
+class HomeMode<O>(
+    val name: String,
+    val options: List<O>,
+    val label: (O) -> String,
+    val dailyColumns: Int = 3,
 )
 
 @OptIn(ExperimentalComposeUiApi::class)
@@ -159,9 +173,15 @@ fun <O, G : Any> ColumnScope.StandardHomeSections(
     onResume: (Long) -> Unit,
     onStart: (O) -> Unit,
     onDaily: (O) -> Unit,
+    selectedMode: Int? = null,
+    onModeChange: (Int) -> Unit = {},
 ) {
     var resumeChoice by remember { mutableStateOf<G?>(null) }
-    val options = config.options
+    var ownMode by rememberSaveable { mutableIntStateOf(0) }
+    val modeIndex = selectedMode ?: ownMode
+    val mode = config.modes.getOrNull(modeIndex)
+    val options = mode?.options ?: config.options
+    val label = mode?.label ?: config.label
     val share = rememberDailyShare()
     latest?.let { game ->
         ContinueCard(
@@ -171,11 +191,28 @@ fun <O, G : Any> ColumnScope.StandardHomeSections(
             modifier = Modifier.testTag("continue"),
         )
     }
+    if (config.modes.isNotEmpty()) {
+        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+            config.modes.forEachIndexed { index, each ->
+                SegmentedButton(
+                    selected = index == modeIndex,
+                    onClick = {
+                        ownMode = index
+                        onModeChange(index)
+                    },
+                    shape = SegmentedButtonDefaults.itemShape(index, config.modes.size),
+                    modifier = Modifier.testTag("mode_${each.name.lowercase()}"),
+                ) {
+                    Text(each.name)
+                }
+            }
+        }
+    }
     MenuSection(stringResource(R.string.today), aside = todayLabel()) {
-        TileGrid(count = options.size, columns = config.dailyColumns) { index, tileModifier ->
+        TileGrid(count = options.size, columns = mode?.dailyColumns ?: config.dailyColumns) { index, tileModifier ->
             val option = options[index]
             DailyTile(
-                label = config.label(option),
+                label = label(option),
                 done = option in dailySolved,
                 accent = accent,
                 onClick = { onDaily(option) },
@@ -189,7 +226,7 @@ fun <O, G : Any> ColumnScope.StandardHomeSections(
             val option = options[index]
             val saved = savedFor(option)
             MenuTile(
-                label = config.label(option),
+                label = label(option),
                 accent = accent,
                 onClick = {
                     if (saved != null) {

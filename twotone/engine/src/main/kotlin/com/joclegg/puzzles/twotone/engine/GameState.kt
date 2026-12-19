@@ -49,7 +49,14 @@ data class GameState(
 
     val brokenCells: Set<Int> get() = grid.brokenCells()
 
-    fun tap(cell: Int): GameState = set(cell) { it.next }
+    fun tap(cell: Int): GameState =
+        set(cell) {
+            if (grid.hex) {
+                it.hexNext
+            } else {
+                it.next
+            }
+        }
 
     fun paint(
         cell: Int,
@@ -97,6 +104,10 @@ data class GameState(
         val mistakes = grid.tiles.indices.filter { grid.tiles[it] != Tile.EMPTY && grid.tiles[it] != puzzle.solution.tiles[it] }
         if (mistakes.isNotEmpty()) {
             return copy(hint = Hint.Mistake(mistakes))
+        }
+        if (grid.hex) {
+            val (cell, tile) = Hex.next(grid) ?: return copy(hint = null)
+            return copy(hint = Hint.Next(Deduction(listOf(cell), tile, Reason.HEX, Line(true, 0)), listOf(cell)))
         }
         val deduction = Solver.next(grid) ?: return copy(hint = null)
         return copy(hint = Hint.Next(deduction, grid.cellsOf(deduction.line)))

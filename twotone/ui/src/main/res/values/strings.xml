@@ -1,6 +1,7 @@
 <resources>
     <string name="back">Back</string>
     <string name="blue">Blue</string>
+    <string name="yellow">Yellow</string>
     <string name="close">Close</string>
     <string name="got_it">Got it</string>
     <string name="how_to_play">How to play</string>

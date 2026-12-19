@@ -26,12 +26,14 @@ import com.joclegg.puzzles.core.ui.MenuSection
 import com.joclegg.puzzles.core.ui.MenuTile
 import com.joclegg.puzzles.core.ui.TileGrid
 import com.joclegg.puzzles.core.ui.formatDuration
-import com.joclegg.puzzles.core.ui.gameName
 import com.joclegg.puzzles.core.ui.home.GameHomeScaffold
+import com.joclegg.puzzles.core.ui.homeTitle
 import com.joclegg.puzzles.core.ui.rememberDailyShare
 import com.joclegg.puzzles.core.ui.todayLabel
 import com.joclegg.puzzles.sudoku.core.data.GameMode
 import com.joclegg.puzzles.sudoku.core.data.SavedGame
+import com.joclegg.puzzles.sudoku.core.data.isHex
+import com.joclegg.puzzles.sudoku.core.data.isKiller
 import com.joclegg.puzzles.sudoku.core.data.levels
 import com.joclegg.puzzles.sudoku.engine.Difficulty
 import com.joclegg.puzzles.sudoku.feature.R
@@ -105,7 +107,7 @@ fun HomeScreen(
     var resumeChoice by remember { mutableStateOf<Pair<Difficulty, SavedGame>?>(null) }
     val accent = LocalSudokuColors.current.accent
     GameHomeScaffold(
-        title = gameName(stringResource(R.string.sudoku)),
+        title = homeTitle(stringResource(R.string.sudoku), hex = mode.isHex),
         calendarGame = "SUDOKU",
         tagline = stringResource(R.string.classic_and_killer_from_6x6_to_evil),
         accent = accent,
@@ -134,13 +136,7 @@ fun HomeScreen(
                     shape = SegmentedButtonDefaults.itemShape(index, GameMode.entries.size),
                     modifier = Modifier.testTag("mode_${option.name.lowercase()}"),
                 ) {
-                    Text(
-                        if (option == GameMode.CLASSIC) {
-                            stringResource(R.string.classic)
-                        } else {
-                            stringResource(R.string.killer)
-                        },
-                    )
+                    Text(modeName(option), maxLines = 1)
                 }
             }
         }
@@ -193,13 +189,7 @@ fun HomeScreen(
             modifier = Modifier.dialogTestTags().testTag("resume_dialog"),
             title = {
                 Text(
-                    "${if (mode == GameMode.KILLER) {
-                        stringResource(
-                            R.string.killer,
-                        )
-                    } else {
-                        stringResource(R.string.classic)
-                    }} · ${level.label()}",
+                    "${modeName(mode)} · ${level.label()}",
                 )
             },
             text = { Text("You have a game in progress (${formatDuration(saved.elapsedMs)}).") },
@@ -227,8 +217,17 @@ fun HomeScreen(
 
 private fun continueTitle(game: SavedGame): String =
     gameTitle(
-        killer = game.ref.mode == GameMode.KILLER,
+        killer = game.ref.mode.isKiller,
         custom = game.ref.custom,
         difficulty = game.ref.difficulty,
         answerKnown = game.ref.puzzle.solution != null,
     )
+
+@Composable
+private fun modeName(mode: GameMode) =
+    when (mode) {
+        GameMode.CLASSIC -> stringResource(R.string.classic)
+        GameMode.KILLER -> stringResource(R.string.killer)
+        GameMode.HEX -> "Hex"
+        GameMode.KILLER_HEX -> "Killer hex"
+    }

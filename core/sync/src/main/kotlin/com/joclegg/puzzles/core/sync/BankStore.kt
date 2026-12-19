@@ -159,7 +159,12 @@ class BankStore(
 
     private fun appliedHashes(): Map<String, String> =
         appliedCache ?: run {
-            val json = applied.takeIf { it.isFile }?.let { JSONObject(it.readText()) } ?: JSONObject()
+            val json =
+                applied
+                    .takeIf { it.isFile }
+                    ?.readText()
+                    ?.takeIf { it.isNotBlank() }
+                    ?.let(::JSONObject) ?: JSONObject()
             json
                 .keys()
                 .asSequence()

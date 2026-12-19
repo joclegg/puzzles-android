@@ -7,6 +7,20 @@ import java.time.LocalDate
 import kotlin.test.assertEquals
 
 class GeneratorTest {
+    @Test
+    fun `given the hex size and a seed when a puzzle is generated then it matches the web board and breaks no rule`() {
+        // Act
+        val puzzle = Generator.generate(HEX_SIZE, seed = 1)
+
+        // Assert
+        assertEquals(
+            "..YRRB..YY..B....BBY..R....RB.R.BY....R.B.....R....R.........Y.Y..B......B.Y.B....Y.",
+            puzzle.givens.encode(),
+        )
+        assertEquals(emptySet(), puzzle.solution.brokenCells())
+        assertEquals(puzzle, Puzzle.decode(puzzle.encode()))
+    }
+
     @ParameterizedTest
     @ValueSource(ints = [4, 6, 8, 10, 12])
     fun `given a size when a puzzle is generated then its solution follows every rule and logic alone solves it`(size: Int) {

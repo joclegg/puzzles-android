@@ -12,6 +12,7 @@ fun Difficulty?.label(): String =
         Difficulty.HARD -> "Hard"
         Difficulty.EXPERT -> "Expert"
         Difficulty.EVIL -> "Evil"
+        Difficulty.HEX -> "Hex"
         null -> "Expert+"
     }
 

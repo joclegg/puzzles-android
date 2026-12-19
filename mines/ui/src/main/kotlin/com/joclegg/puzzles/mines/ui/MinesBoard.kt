@@ -17,9 +17,11 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.GenericShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
@@ -31,7 +33,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
@@ -60,12 +65,15 @@ data class BoardUi(
     val showMines: Boolean,
     val marks: Set<Note> = emptySet(),
     val cages: Set<Note> = emptySet(),
+    val hex: Boolean = false,
+    val selected: Int? = null,
 )
 
 fun GameState.toBoardUi(
     showMines: Boolean,
     flagTargets: Set<Int> = emptySet(),
     notes: Notes = Notes(),
+    selected: Int? = null,
 ) = BoardUi(
     columns = board.columns,
     rows = board.rows,
@@ -78,6 +86,8 @@ fun GameState.toBoardUi(
     showMines = showMines,
     marks = notes.marks,
     cages = notes.cages,
+    hex = board.hex,
+    selected = selected,
 )
 
 private val Gap = 1.dp
@@ -130,7 +140,13 @@ fun MinesBoard(
             Modifier
         }
     BoxWithConstraints(modifier) {
-        val fitted = ((maxWidth - Gap * (board.columns + 1)) / board.columns).coerceAtMost(MaxCell)
+        val across =
+            if (board.hex) {
+                board.columns + 0.5f
+            } else {
+                board.columns.toFloat()
+            }
+        val fitted = ((maxWidth - Gap * (board.columns + 1)) / across).coerceAtMost(MaxCell)
         val cell =
             if (zoomed) {
                 ZoomedCell
@@ -174,9 +190,21 @@ fun MinesBoard(
                 Modifier.verticalScroll(fittedVertical)
             }
         Box(Modifier.align(Alignment.TopCenter).then(pinch).then(scrolling)) {
-            Column(grid.testTag("board"), verticalArrangement = Arrangement.spacedBy(Gap)) {
+            val overlap =
+                if (board.hex) {
+                    Gap - cell * HEX_OVERLAP
+                } else {
+                    Gap
+                }
+            Column(grid.testTag("board"), verticalArrangement = Arrangement.spacedBy(overlap)) {
                 for (row in 0 until board.rows) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(Gap)) {
+                    val shift =
+                        if (board.hex && row % 2 == 1) {
+                            Modifier.padding(start = cell / 2)
+                        } else {
+                            Modifier
+                        }
+                    Row(shift, horizontalArrangement = Arrangement.spacedBy(Gap)) {
                         for (column in 0 until board.columns) {
                             CellView(board, row * board.columns + column, cell, onOpen, onFlag)
                         }
@@ -218,14 +246,28 @@ private fun CellView(
             else -> colors.hidden
         }
     val fontSize = with(LocalDensity.current) { (size * TEXT_FRACTION).toSp() }
+    val shape =
+        if (board.hex) {
+            HexagonShape
+        } else {
+            RoundedCornerShape(3.dp)
+        }
+    val height =
+        if (board.hex) {
+            size * HEX_HEIGHT
+        } else {
+            size
+        }
     Box(
         modifier
-            .size(size)
-            .clip(RoundedCornerShape(3.dp))
+            .size(size, height)
+            .clip(shape)
             .background(background)
             .then(
                 if (cell in board.hinted) {
-                    Modifier.border(3.dp, colors.hint, RoundedCornerShape(3.dp))
+                    Modifier.border(3.dp, colors.hint, shape)
+                } else if (cell == board.selected) {
+                    Modifier.border(3.dp, MaterialTheme.colorScheme.onSurface, shape)
                 } else {
                     Modifier
                 },
@@ -269,8 +311,15 @@ private fun Modifier.notes(
             drawRect(colors[firstMark].copy(alpha = MARK_ALPHA))
         }
         drawContent()
-        colors.forEachIndexed { colour, color ->
-            val inset = stroke * colour + stroke / 2
+        val present = colors.indices.filter { Note(it, cell) in board.marks || Note(it, cell) in board.cages }
+        present.forEach { colour ->
+            val color = colors[colour]
+            val depth = present.indexOf(colour)
+            if (board.hex) {
+                drawHexNote(board, cell, colour, color, depth, stroke, dash)
+                return@forEach
+            }
+            val inset = stroke * depth + stroke / 2
             val left = inset
             val top = inset
             val right = size.width - inset
@@ -297,6 +346,66 @@ private fun Modifier.notes(
     }
 }
 
+private fun DrawScope.drawHexNote(
+    board: BoardUi,
+    cell: Int,
+    colour: Int,
+    color: Color,
+    depth: Int,
+    stroke: Float,
+    dash: PathEffect,
+) {
+    val scale = 1f - (stroke * (depth + 0.5f) * 2f) / size.width
+    val cx = size.width / 2
+    val cy = size.height / 2
+    val points =
+        listOf(
+            0.5f to 0f,
+            1f to 0.25f,
+            1f to 0.75f,
+            0.5f to 1f,
+            0f to 0.75f,
+            0f to 0.25f,
+        ).map { (x, y) -> Offset(cx + (x * size.width - cx) * scale, cy + (y * size.height - cy) * scale) }
+    if (Note(colour, cell) in board.marks) {
+        val path = Path()
+        path.moveTo(points[0].x, points[0].y)
+        points.drop(1).forEach { path.lineTo(it.x, it.y) }
+        path.close()
+        drawPath(path, color, style = Stroke(stroke))
+        return
+    }
+    val row = cell / board.columns
+    val column = cell % board.columns
+    val shift = row % 2
+    listOf(
+        row - 1 to column + shift,
+        row to column + 1,
+        row + 1 to column + shift,
+        row + 1 to column + shift - 1,
+        row to column - 1,
+        row - 1 to column + shift - 1,
+    ).forEachIndexed { index, (r, c) ->
+        val open = r < 0 || r >= board.rows || c < 0 || c >= board.columns || Note(colour, r * board.columns + c) !in board.cages
+        if (open) {
+            drawLine(color, points[index], points[(index + 1) % 6], stroke, pathEffect = dash)
+        }
+    }
+}
+
 private const val MARK_ALPHA = 0.35f
 private const val TEXT_FRACTION = 0.55f
+private const val HEX_HEIGHT = 1.1547f
+private const val HEX_OVERLAP = 0.2887f
+
+private val HexagonShape =
+    GenericShape { size, _ ->
+        moveTo(size.width / 2, 0f)
+        lineTo(size.width, size.height / 4)
+        lineTo(size.width, size.height * 3 / 4)
+        lineTo(size.width / 2, size.height)
+        lineTo(0f, size.height * 3 / 4)
+        lineTo(0f, size.height / 4)
+        close()
+    }
 private const val ICON_FRACTION = 0.6f

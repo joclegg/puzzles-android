@@ -85,6 +85,7 @@ fun GameRoute(
             onFlagModeToggle = viewModel::onFlagModeToggle,
             onNotingToggle = viewModel::onNotingToggle,
             onNoteColour = viewModel::onNoteColour,
+            onClearNotes = viewModel::onClearNotes,
             onZoom = viewModel::onZoom,
             onHint = viewModel::onHint,
             onRestart = viewModel::onRestart,
@@ -108,6 +109,7 @@ fun GameScreen(
     onFlagModeToggle: () -> Unit,
     onNotingToggle: () -> Unit,
     onNoteColour: (Int) -> Unit,
+    onClearNotes: () -> Unit,
     onZoom: (Boolean) -> Unit,
     onHint: () -> Unit,
     onRestart: () -> Unit,
@@ -272,7 +274,7 @@ fun GameScreen(
                     .tourTarget(tour, "board"),
         )
         if (state.showNotes && !state.over) {
-            NotesBar(state.noting, state.noteColour, onNotingToggle, onNoteColour)
+            NotesBar(state.noting, state.noteColour, onNotingToggle, onNoteColour, onClearNotes)
         }
         if (state.showFlagButton) {
             FlagModeButton(state.flagMode, state.tapToFlag, onFlagModeToggle)
@@ -337,6 +339,7 @@ private fun NotesBar(
     colour: Int,
     onNotingToggle: () -> Unit,
     onNoteColour: (Int) -> Unit,
+    onClearNotes: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val colors = LocalMinesColors.current.notes
@@ -391,6 +394,9 @@ private fun NotesBar(
                     .testTag("note_colour_$index")
                     .semantics { contentDescription = label },
             )
+        }
+        TextButton(onClick = onClearNotes, modifier = Modifier.testTag("notes_clear")) {
+            Text(stringResource(R.string.clear_notes))
         }
     }
 }

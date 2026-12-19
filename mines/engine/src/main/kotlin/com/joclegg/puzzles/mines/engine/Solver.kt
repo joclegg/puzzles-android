@@ -91,6 +91,13 @@ object Solver {
         board: Board,
         cell: Int,
     ): List<Int> {
+        if (board.hex) {
+            return board
+                .neighbours(cell)
+                .flatMap { listOf(it) + board.neighbours(it) }
+                .distinct()
+                .filter { it != cell }
+        }
         val row = cell / board.columns
         val column = cell % board.columns
         return buildList {

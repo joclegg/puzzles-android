@@ -168,9 +168,14 @@ class GameViewModel(
         publish()
     }
 
+    fun onClearNotes() {
+        notes = Notes()
+        publish()
+    }
+
     fun onNoteColour(colour: Int) {
+        noting = !(noting && noteColour == colour)
         noteColour = colour
-        noting = true
         publish()
     }
 
@@ -317,7 +322,7 @@ class GameViewModel(
                 revealed = revealed,
                 title = ref.title(),
                 levelLabel = ref.level.label(),
-                canZoom = ref.level != Level.EASY,
+                canZoom = ref.level != Level.EASY && ref.level != Level.HEX && ref.level != Level.HEX_EASY,
                 board =
                     current.toBoardUi(
                         showMines = (current.isOver && (!canRetry || minesShown)) || revealed,
@@ -327,6 +332,7 @@ class GameViewModel(
                                 ?.let { current.flagTargets(it).toSet() }
                                 .orEmpty(),
                         notes = notes.takeIf { display.notes } ?: Notes(),
+                        selected = flagFrom,
                     ),
                 focusCell = current.moves.lastOrNull()?.cell ?: current.board.start,
                 flagsLeft = current.flagsLeft,
