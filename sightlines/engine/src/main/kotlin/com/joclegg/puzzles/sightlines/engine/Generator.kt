@@ -10,19 +10,10 @@ object Generator {
         seed: Long,
     ): Puzzle {
         val random = Random(seed)
-        val hex = size == HEX_SIZE
-        val columns =
-            if (hex) {
-                HEX_COLUMNS
-            } else {
-                size
-            }
-        val rows =
-            if (hex) {
-                HEX_ROWS
-            } else {
-                size
-            }
+        val dimensions = HEX_DIMENSIONS[size]
+        val hex = dimensions != null
+        val columns = dimensions?.first ?: size
+        val rows = dimensions?.second ?: size
         val solution = solution(columns, rows, hex, random)
         var numbers =
             solution.dots.indices

@@ -5,6 +5,15 @@ import kotlin.random.Random
 const val HEX_SIZE = 7
 const val HEX_ROWS = 12
 const val HEX_SHAPE = "h"
+const val HEX_EASY_SIZE = 5
+const val HEX_HARD_SIZE = 9
+val HEX_DIMENSIONS: Map<Int, Pair<Int, Int>> =
+    mapOf(
+        HEX_EASY_SIZE to (5 to 8),
+        HEX_SIZE to (HEX_SIZE to 12),
+        HEX_HARD_SIZE to (9 to 14),
+    )
+val HEX_SIZES = listOf(HEX_EASY_SIZE, HEX_SIZE, HEX_HARD_SIZE)
 
 object Hex {
     private const val FILL_BUDGET = 1000
@@ -74,9 +83,13 @@ object Hex {
         return null
     }
 
-    fun generate(seed: Long): Puzzle {
+    fun generate(
+        size: Int,
+        seed: Long,
+    ): Puzzle {
         val random = Random(seed)
-        val empty = Grid(HEX_SIZE, List(HEX_SIZE * HEX_ROWS) { Tile.EMPTY }, hex = true)
+        val (columns, rows) = HEX_DIMENSIONS.getValue(size)
+        val empty = Grid(columns, List(columns * rows) { Tile.EMPTY }, hex = true)
         val linesOf = linesByCell(empty)
         var tiles: List<Tile>? = null
         while (tiles == null) {

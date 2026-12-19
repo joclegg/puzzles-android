@@ -2,6 +2,7 @@ package com.joclegg.puzzles.kakuro.core.data
 
 import com.joclegg.puzzles.kakuro.engine.Change
 import com.joclegg.puzzles.kakuro.engine.HEX_SIZE
+import com.joclegg.puzzles.kakuro.engine.HEX_SIZES
 import com.joclegg.puzzles.kakuro.engine.Hex
 import com.joclegg.puzzles.kakuro.engine.Puzzle
 import java.time.LocalDate
@@ -12,8 +13,13 @@ enum class GameStatus { IN_PROGRESS, SOLVED, ABANDONED, REVEALED }
 data class PuzzleRef(
     val id: String,
     val puzzle: Puzzle,
+    val size: Int =
+        if (puzzle.hex) {
+            HEX_SIZE
+        } else {
+            puzzle.size
+        },
 ) {
-    val size: Int get() = puzzle.size
 
     val isDaily: Boolean get() = id.startsWith(DAILY_PREFIX)
 
@@ -35,8 +41,8 @@ data class PuzzleRef(
             size: Int,
             seed: Long,
         ): PuzzleRef {
-            if (size == HEX_SIZE) {
-                return PuzzleRef("random_$seed", Hex.generate(seed))
+            if (size in HEX_SIZES) {
+                return PuzzleRef("random_$seed", Hex.generate(size, seed), size)
             }
             val puzzles = bank.puzzles(size)
             val index = Random(seed).nextInt(puzzles.size)
@@ -53,8 +59,8 @@ data class PuzzleRef(
             date: LocalDate,
             size: Int,
         ): PuzzleRef {
-            if (size == HEX_SIZE) {
-                return PuzzleRef(dailyId(date, size), Hex.generate(date.toEpochDay() * DAILY_SEED_SPREAD + size))
+            if (size in HEX_SIZES) {
+                return PuzzleRef(dailyId(date, size), Hex.generate(size, date.toEpochDay() * DAILY_SEED_SPREAD + size), size)
             }
             val puzzles = bank.puzzles(size)
             val order = bank.shuffledOrder(size, size.toLong())

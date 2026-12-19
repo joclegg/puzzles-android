@@ -41,7 +41,8 @@ enum class Tile(
     }
 }
 
-val SIZES = listOf(4, 6, 8, 10, 12, HEX_SIZE)
+val SQUARE_SIZES = listOf(4, 6, 8, 10, 12)
+val SIZES = SQUARE_SIZES + HEX_SIZE + HEX_EASY_SIZE + HEX_HARD_SIZE
 
 data class Line(
     val isRow: Boolean,

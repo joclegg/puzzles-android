@@ -7,7 +7,7 @@ class HexTest {
     @Test
     fun `given a seed when a hex puzzle is generated then it matches the web board`() {
         // Act
-        val puzzle = Hex.generate(1)
+        val puzzle = Hex.generate(HEX_HARD_SIZE, 1)
 
         // Assert
         assertEquals(
@@ -20,7 +20,7 @@ class HexTest {
     @Test
     fun `given a hex puzzle when it is encoded and decoded then its runs go three ways`() {
         // Act
-        val puzzle = Puzzle.decode(Hex.generate(2).encode())
+        val puzzle = Puzzle.decode(Hex.generate(HEX_HARD_SIZE, 2).encode())
 
         // Assert
         assertEquals(37, puzzle.runs.size)

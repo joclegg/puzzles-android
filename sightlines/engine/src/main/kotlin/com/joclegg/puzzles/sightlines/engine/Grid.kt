@@ -26,7 +26,17 @@ const val HEX_COLUMNS = 7
 const val HEX_ROWS = 12
 private const val HEX_SHAPE = "h"
 
-val SIZES = (4..9).toList() + HEX_SIZE
+const val HEX_EASY_SIZE = 11
+const val HEX_HARD_SIZE = 12
+val HEX_DIMENSIONS: Map<Int, Pair<Int, Int>> =
+    mapOf(
+        HEX_EASY_SIZE to (5 to 8),
+        HEX_SIZE to (HEX_COLUMNS to 12),
+        HEX_HARD_SIZE to (9 to 14),
+    )
+val HEX_SIZES = listOf(HEX_EASY_SIZE, HEX_SIZE, HEX_HARD_SIZE)
+val SQUARE_SIZES = (4..9).toList()
+val SIZES = SQUARE_SIZES + HEX_SIZE + HEX_EASY_SIZE + HEX_HARD_SIZE
 
 enum class Direction(
     val rowStep: Int,

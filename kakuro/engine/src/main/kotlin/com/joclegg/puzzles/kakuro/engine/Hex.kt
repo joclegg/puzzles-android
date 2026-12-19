@@ -5,6 +5,10 @@ import kotlin.random.Random
 const val HEX_SIZE = 7
 const val HEX_COLUMNS = 8
 const val HEX_SHAPE = "h"
+const val HEX_EASY_SIZE = 5
+const val HEX_HARD_SIZE = 9
+val HEX_SIZES = listOf(HEX_EASY_SIZE, HEX_SIZE, HEX_HARD_SIZE)
+val HEX_EXTRA_GIVENS: Map<Int, Int> = mapOf(HEX_EASY_SIZE to 12, HEX_SIZE to 5, HEX_HARD_SIZE to 0)
 
 object Hex {
     private const val FILL_BUDGET = 2000
@@ -42,7 +46,10 @@ object Hex {
         return result
     }
 
-    fun generate(seed: Long): Puzzle {
+    fun generate(
+        size: Int,
+        seed: Long,
+    ): Puzzle {
         val random = Random(seed)
         val isWhite = LAYOUT.map { it == '1' }
         val shape =
@@ -77,6 +84,8 @@ object Hex {
                 givens = fewer
             }
         }
+        val hidden = whites.filter { it !in givens }
+        givens = givens + hidden.shuffled(random).take(HEX_EXTRA_GIVENS.getValue(size))
         return Puzzle(HEX_COLUMNS, filled, givens, hex = true)
     }
 

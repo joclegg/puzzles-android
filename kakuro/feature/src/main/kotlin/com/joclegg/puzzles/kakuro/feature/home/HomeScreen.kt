@@ -7,15 +7,19 @@ import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.joclegg.puzzles.core.ui.gameName
 import com.joclegg.puzzles.core.ui.home.GameHomeScaffold
+import com.joclegg.puzzles.core.ui.home.HomeMode
 import com.joclegg.puzzles.core.ui.home.HomeOptions
 import com.joclegg.puzzles.core.ui.home.StandardHomeSections
 import com.joclegg.puzzles.core.ui.home.rememberGameLauncher
 import com.joclegg.puzzles.kakuro.core.data.SavedGame
+import com.joclegg.puzzles.kakuro.engine.HEX_SIZES
 import com.joclegg.puzzles.kakuro.engine.SIZES
+import com.joclegg.puzzles.kakuro.engine.SQUARE_SIZES
 import com.joclegg.puzzles.kakuro.feature.R
 import com.joclegg.puzzles.kakuro.ui.KakuroGameIcon
 import com.joclegg.puzzles.kakuro.ui.KakuroIcons
 import com.joclegg.puzzles.kakuro.ui.LocalKakuroColors
+import com.joclegg.puzzles.kakuro.ui.modeSizeLabel
 import com.joclegg.puzzles.kakuro.ui.sizeLabel
 import com.joclegg.puzzles.kakuro.ui.title
 
@@ -23,6 +27,11 @@ private val homeOptions =
     HomeOptions<Int, SavedGame>(
         options = SIZES,
         label = ::sizeLabel,
+        modes =
+            listOf(
+                HomeMode("Classic", SQUARE_SIZES, ::modeSizeLabel, dailyColumns = 4),
+                HomeMode("Hex", HEX_SIZES, ::modeSizeLabel),
+            ),
         dailyTag = { "daily_$it" },
         newTag = { "size_$it" },
         gameId = { it.id },

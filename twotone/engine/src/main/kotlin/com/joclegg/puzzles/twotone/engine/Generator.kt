@@ -36,8 +36,8 @@ object Generator {
         seed: Long,
         legacy: Boolean = false,
     ): Puzzle {
-        if (size == HEX_SIZE) {
-            return Hex.generate(seed)
+        if (size in HEX_DIMENSIONS) {
+            return Hex.generate(size, seed)
         }
         val random = Random(seed)
         val solution = fill(Grid.empty(size), 0, random, legacy) ?: error("No $size x $size grid could be filled")

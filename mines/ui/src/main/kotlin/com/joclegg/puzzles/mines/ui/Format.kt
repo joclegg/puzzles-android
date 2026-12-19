@@ -6,7 +6,21 @@ import com.joclegg.puzzles.mines.engine.Level
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
-fun Level.label(): String = name.lowercase().replaceFirstChar { it.uppercase() }
+fun Level.label(): String =
+    when (this) {
+        Level.HEX_EASY -> "Hex easy"
+        Level.HEX -> "Hex medium"
+        Level.HEX_HARD -> "Hex hard"
+        else -> name.lowercase().replaceFirstChar { it.uppercase() }
+    }
+
+fun Level.modeLabel(): String =
+    when (this) {
+        Level.HEX_EASY -> "Easy"
+        Level.HEX -> "Medium"
+        Level.HEX_HARD -> "Hard"
+        else -> label()
+    }
 
 fun PuzzleRef.title(): String =
     if (isDaily) {

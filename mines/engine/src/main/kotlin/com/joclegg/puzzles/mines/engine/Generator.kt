@@ -12,12 +12,29 @@ enum class Level(
     MEDIUM(16, 16, 40),
     HARD(16, 30, 99),
     HEX(7, 13, 18, hex = true),
+    HEX_EASY(7, 9, 9, hex = true),
+    HEX_HARD(9, 17, 36, hex = true),
     ;
 
-    val id: String get() = name.lowercase()
+    val id: String
+        get() =
+            name
+                .lowercase()
+                .split('_')
+                .mapIndexed { index, part ->
+                    if (index == 0) {
+                        part
+                    } else {
+                        part.replaceFirstChar { it.uppercase() }
+                    }
+                }.joinToString("")
 
     companion object {
         fun at(index: Int): Level = entries[index.coerceIn(0, entries.lastIndex)]
+
+        val SQUARE: List<Level> = listOf(EASY, MEDIUM, HARD)
+
+        val HEX_LEVELS: List<Level> = listOf(HEX_EASY, HEX, HEX_HARD)
     }
 }
 

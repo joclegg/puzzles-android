@@ -7,6 +7,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.joclegg.puzzles.core.ui.gameName
 import com.joclegg.puzzles.core.ui.home.GameHomeScaffold
+import com.joclegg.puzzles.core.ui.home.HomeMode
 import com.joclegg.puzzles.core.ui.home.HomeOptions
 import com.joclegg.puzzles.core.ui.home.StandardHomeSections
 import com.joclegg.puzzles.core.ui.home.rememberGameLauncher
@@ -18,6 +19,7 @@ import com.joclegg.puzzles.mines.ui.LocalMinesColors
 import com.joclegg.puzzles.mines.ui.MinesGameIcon
 import com.joclegg.puzzles.mines.ui.MinesIcons
 import com.joclegg.puzzles.mines.ui.label
+import com.joclegg.puzzles.mines.ui.modeLabel
 import com.joclegg.puzzles.mines.ui.title
 
 private val homeOptions =
@@ -31,6 +33,11 @@ private val homeOptions =
         gameElapsedMs = { it.elapsedMs },
         gameOption = { it.ref.level },
         dailyColumns = 3,
+        modes =
+            listOf(
+                HomeMode("Classic", Level.SQUARE, { it.modeLabel() }),
+                HomeMode("Hex", Level.HEX_LEVELS, { it.modeLabel() }),
+            ),
     )
 
 @Composable
