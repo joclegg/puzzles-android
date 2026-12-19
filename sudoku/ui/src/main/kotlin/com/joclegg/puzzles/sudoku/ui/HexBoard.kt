@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -57,6 +58,7 @@ internal fun HexBoard(
         board.cages.forEachIndexed { index, cage -> cage.cells.forEach { cageOf[it] = index } }
         val sumAt = board.cages.associate { it.cells.min() to it.sum }
         val tileWidth = maxWidth / (columns + 0.5f)
+        val sumInset = PaddingValues(start = tileWidth * 0.26f, top = tileWidth * 0.28f)
         val tileHeight = tileWidth / HEX_WIDTH_RATIO
         Column(
             verticalArrangement = Arrangement.spacedBy(-tileHeight * HEX_OVERLAP),
@@ -103,7 +105,7 @@ internal fun HexBoard(
                                         "$sum",
                                         color = colors.cageSum,
                                         fontSize = with(LocalDensity.current) { (tileWidth * HEX_SUM_FRACTION).toSp() },
-                                        modifier = Modifier.align(Alignment.TopStart).padding(start = tileWidth * 0.26f, top = tileHeight * 0.24f),
+                                        modifier = Modifier.align(Alignment.TopStart).padding(sumInset),
                                     )
                                 }
                             }

@@ -20,7 +20,6 @@ data class PuzzleRef(
             puzzle.size
         },
 ) {
-
     val isDaily: Boolean get() = id.startsWith(DAILY_PREFIX)
 
     val slot: String
