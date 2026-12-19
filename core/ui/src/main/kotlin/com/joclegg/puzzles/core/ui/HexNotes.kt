@@ -9,7 +9,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 
-/** Where a note digit sits in a pointy-top hexagonal cell, as fractions of the cell's width and height. */
 data class HexNoteSpot(
     val digit: Int,
     val x: Float,
@@ -20,10 +19,6 @@ private val ROW_Y = listOf(0.29f, 0.5f, 0.71f)
 private const val PITCH = 0.25f
 private const val NARROW_PITCH = 0.18f
 
-/**
- * Lays note digits out in three rows that follow the hexagon, so none sit in the clipped corners:
- * seven digits as a honeycomb (2, 3, 2), nine as three rows of three with the outer rows drawn in.
- */
 fun hexNoteSpots(count: Int): List<HexNoteSpot> {
     val rows =
         if (count <= 7) {
@@ -35,12 +30,16 @@ fun hexNoteSpots(count: Int): List<HexNoteSpot> {
         }
     var digit = 1
     return rows.flatMapIndexed { row, size ->
-        val pitch = if (row != 1 && size >= 3) NARROW_PITCH else PITCH
+        val pitch =
+            if (row != 1 && size >= 3) {
+                NARROW_PITCH
+            } else {
+                PITCH
+            }
         List(size) { i -> HexNoteSpot(digit++, 0.5f + (i - (size - 1) / 2f) * pitch, ROW_Y[row]) }
     }
 }
 
-/** Draws [note] for each digit at its [hexNoteSpots] place inside a hexagonal cell. */
 @Composable
 fun HexNotes(
     count: Int,

@@ -410,8 +410,18 @@ private fun NoteDigit(
                 platformStyle = PlatformTextStyle(includeFontPadding = false),
                 lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.Both),
             ),
-        color = if (digit == highlightDigit) colors.highlightedNote else colors.noteDigit,
-        fontWeight = if (digit == highlightDigit) FontWeight.Bold else FontWeight.Normal,
+        color =
+            if (digit == highlightDigit) {
+                colors.highlightedNote
+            } else {
+                colors.noteDigit
+            },
+        fontWeight =
+            if (digit == highlightDigit) {
+                FontWeight.Bold
+            } else {
+                FontWeight.Normal
+            },
     )
 }
 
