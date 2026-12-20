@@ -158,7 +158,7 @@ fun GameScreen(
             if (state.showHints) {
                 HintButton(onHint, enabled = !state.solved && !state.revealed, modifier = Modifier.tourTarget(tour, "hint"))
             }
-            HowToPlayButton(if (state.isHex) HEX_RULES else RULES, TUTORIAL, tour)
+            HowToPlayButton(rulesFor(state.isHex), TUTORIAL, tour)
             Column {
                 IconButton(onClick = { menuOpen = true }, modifier = Modifier.testTag("game_menu").tourTarget(tour, "menu")) {
                     Icon(CrosswordIcons.More, contentDescription = stringResource(R.string.more))
@@ -340,3 +340,9 @@ private fun SolvedDialog(
         TextButton(onClick = onHome, modifier = Modifier.testTag("solved_home")) { Text(stringResource(R.string.home)) }
     }
 }
+
+private fun rulesFor(isHex: Boolean): List<String> =
+    when {
+        isHex -> HEX_RULES
+        else -> RULES
+    }
