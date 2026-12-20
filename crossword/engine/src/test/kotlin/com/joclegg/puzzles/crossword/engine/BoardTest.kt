@@ -21,10 +21,10 @@ class BoardTest {
         // Assert
         assertEquals(
             listOf(
-                Word(1, true, listOf(0, 1, 2)),
-                Word(3, true, listOf(6, 7, 8)),
-                Word(1, false, listOf(0, 3, 6)),
-                Word(2, false, listOf(2, 5, 8)),
+                Word(1, Direction.ACROSS, listOf(0, 1, 2)),
+                Word(3, Direction.ACROSS, listOf(6, 7, 8)),
+                Word(1, Direction.DOWN, listOf(0, 3, 6)),
+                Word(2, Direction.DOWN, listOf(2, 5, 8)),
             ),
             words,
         )

@@ -5,6 +5,10 @@
     <string name="close">Close</string>
     <string name="down">Down</string>
     <string name="down_short">d</string>
+    <string name="down_left">Down left</string>
+    <string name="down_left_short">dl</string>
+    <string name="down_right">Down right</string>
+    <string name="down_right_short">dr</string>
     <string name="got_it">Got it</string>
     <string name="how_to_play">How to play</string>
     <string name="next">Next</string>

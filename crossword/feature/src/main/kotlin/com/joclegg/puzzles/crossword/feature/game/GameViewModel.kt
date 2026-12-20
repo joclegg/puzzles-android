@@ -39,8 +39,8 @@ data class GameUiState(
     val levelLabel: String,
     val board: BoardUi,
     val currentClue: ClueUi?,
-    val acrossClues: List<ClueUi>,
-    val downClues: List<ClueUi>,
+    val clues: List<ClueUi>,
+    val isHex: Boolean = false,
     val elapsedMs: Long,
     val showTimer: Boolean,
     val canUndo: Boolean,
@@ -105,7 +105,7 @@ class GameViewModel(
 
     fun onClueClick(clue: ClueUi) =
         move { state ->
-            val word = state.puzzle.words.find { it.number == clue.number && it.isAcross == clue.isAcross }
+            val word = state.puzzle.words.find { it.number == clue.number && it.direction == clue.direction }
             word?.let(state::selectWord) ?: state
         }
 
@@ -260,8 +260,8 @@ class GameViewModel(
                 levelLabel = sizeLabel(ref.size),
                 board = current.toBoardUi(display.showMistakes),
                 currentClue = current.currentWord?.let(clueOf),
-                acrossClues = current.puzzle.across.map(clueOf),
-                downClues = current.puzzle.down.map(clueOf),
+                clues = current.puzzle.words.map(clueOf),
+                isHex = current.puzzle.isHex,
                 elapsedMs = session.elapsedMs(),
                 showTimer = display.showTimer,
                 canUndo = current.changes.isNotEmpty() && !current.isSolved && !revealed,

@@ -6,6 +6,8 @@ import androidx.compose.ui.semantics.SemanticsPropertyKey
 import androidx.compose.ui.semantics.SemanticsPropertyReceiver
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
+import com.joclegg.puzzles.crossword.engine.Coord
+import com.joclegg.puzzles.crossword.engine.Direction
 
 @OptIn(ExperimentalComposeUiApi::class)
 fun Modifier.dialogTestTags(): Modifier = semantics { testTagsAsResourceId = true }
@@ -26,11 +28,13 @@ fun cellTag(
 
 fun clueTag(
     number: Int,
-    isAcross: Boolean,
-) = if (isAcross) {
-    "clue_${number}_across"
-} else {
-    "clue_${number}_down"
+    direction: Direction,
+) = when (direction) {
+    Direction.ACROSS -> "clue_${number}_across"
+    Direction.DOWN -> "clue_${number}_down"
+    Direction.DOWN_LEFT -> "clue_${number}_downleft"
 }
+
+fun hexCellTag(coord: Coord) = "cell_r${coord.row + 1}c${coord.column + 1}"
 
 const val INPUT_TAG = "crossword_keyboard"
