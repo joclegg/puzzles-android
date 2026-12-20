@@ -88,7 +88,12 @@ class SyncStore(
 
     suspend fun myFriendCode(): String? = store.data.first()[MY_FRIEND_CODE]
 
-    suspend fun friendCount(): Int = if (session() == null) 0 else store.data.first()[FRIEND_COUNT] ?: 0
+    suspend fun friendCount(): Int =
+        if (session() == null) {
+            0
+        } else {
+            store.data.first()[FRIEND_COUNT] ?: 0
+        }
 
     suspend fun setFriendCount(count: Int) {
         store.edit { prefs -> prefs[FRIEND_COUNT] = count }
