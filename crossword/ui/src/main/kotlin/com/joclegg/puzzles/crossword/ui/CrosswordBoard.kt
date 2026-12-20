@@ -318,14 +318,21 @@ fun directionTitle(
     isHex: Boolean,
 ): Int =
     when (direction) {
-        Direction.ACROSS -> R.string.across
-        Direction.DOWN ->
+        Direction.ACROSS -> {
+            R.string.across
+        }
+
+        Direction.DOWN -> {
             if (isHex) {
                 R.string.down_right
             } else {
                 R.string.down
             }
-        Direction.DOWN_LEFT -> R.string.down_left
+        }
+
+        Direction.DOWN_LEFT -> {
+            R.string.down_left
+        }
     }
 
 fun directionShort(
@@ -333,14 +340,21 @@ fun directionShort(
     isHex: Boolean,
 ): Int =
     when (direction) {
-        Direction.ACROSS -> R.string.across_short
-        Direction.DOWN ->
+        Direction.ACROSS -> {
+            R.string.across_short
+        }
+
+        Direction.DOWN -> {
             if (isHex) {
                 R.string.down_right_short
             } else {
                 R.string.down_short
             }
-        Direction.DOWN_LEFT -> R.string.down_left_short
+        }
+
+        Direction.DOWN_LEFT -> {
+            R.string.down_left_short
+        }
     }
 
 @Composable
