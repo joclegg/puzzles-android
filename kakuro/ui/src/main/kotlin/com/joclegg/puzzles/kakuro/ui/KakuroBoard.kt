@@ -33,6 +33,7 @@ import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.joclegg.puzzles.core.data.Combinations
+import com.joclegg.puzzles.core.ui.HexNotes
 import com.joclegg.puzzles.kakuro.engine.GameState
 import com.joclegg.puzzles.kakuro.engine.Puzzle
 
@@ -232,14 +233,22 @@ private fun WhiteCell(
                     platformStyle = PlatformTextStyle(includeFontPadding = false),
                     lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.Both),
                 )
-            Column(Modifier.fillMaxSize().padding(1.dp)) {
-                for (noteRow in 0 until NOTE_GRID) {
-                    Row(Modifier.weight(1f)) {
-                        for (noteCol in 0 until NOTE_GRID) {
-                            val digit = noteRow * NOTE_GRID + noteCol + 1
-                            Box(Modifier.weight(1f).fillMaxSize(), contentAlignment = Alignment.Center) {
-                                if (board.notes[cell] and Combinations.bit(digit) != 0) {
-                                    Text(digit.toString(), style = noteStyle, color = colors.note)
+            if (board.puzzle.hex) {
+                HexNotes(MAX_NOTE) { digit ->
+                    if (board.notes[cell] and Combinations.bit(digit) != 0) {
+                        Text(digit.toString(), style = noteStyle, color = colors.note)
+                    }
+                }
+            } else {
+                Column(Modifier.fillMaxSize().padding(1.dp)) {
+                    for (noteRow in 0 until NOTE_GRID) {
+                        Row(Modifier.weight(1f)) {
+                            for (noteCol in 0 until NOTE_GRID) {
+                                val digit = noteRow * NOTE_GRID + noteCol + 1
+                                Box(Modifier.weight(1f).fillMaxSize(), contentAlignment = Alignment.Center) {
+                                    if (board.notes[cell] and Combinations.bit(digit) != 0) {
+                                        Text(digit.toString(), style = noteStyle, color = colors.note)
+                                    }
                                 }
                             }
                         }
@@ -289,6 +298,7 @@ private const val DIGIT_FRACTION = 0.55f
 private const val NOTE_FRACTION = 0.2f
 private const val CLUE_FRACTION = 0.3f
 private const val NOTE_GRID = 3
+private const val MAX_NOTE = NOTE_GRID * NOTE_GRID
 private const val HALF = 0.5f
 private const val QUARTER = 0.25f
 private const val HEX_HEIGHT = 1.1547f

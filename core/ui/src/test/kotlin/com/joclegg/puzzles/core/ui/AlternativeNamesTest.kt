@@ -11,13 +11,13 @@ class AlternativeNamesTest {
         val names = AlternativeNames.assignments(Random(42))
 
         assertEquals(12, names.values.toSet().size)
-        assertEquals(
-            setOf(R.string.alternative_blocks, R.string.alternative_squares),
-            setOf(names["Two Tone"], names["Sightlines"]),
+        assertTrue(
+            setOf(R.string.alternative_blocks, R.string.alternative_squares, R.string.alternative_hexes)
+                .containsAll(setOf(names["Two Tone"], names["Sightlines"])),
         )
-        assertEquals(
-            setOf(R.string.alternative_number_blocks, R.string.alternative_number_squares),
-            setOf(names["Sudoku"], names["Kakuro"]),
+        assertTrue(
+            setOf(R.string.alternative_number_blocks, R.string.alternative_number_squares, R.string.alternative_number_hexes)
+                .containsAll(setOf(names["Sudoku"], names["Kakuro"])),
         )
         assertEquals(
             setOf(R.string.alternative_words_1, R.string.alternative_words_2, R.string.alternative_words_3),

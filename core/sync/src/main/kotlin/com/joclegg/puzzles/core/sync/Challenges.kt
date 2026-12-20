@@ -49,7 +49,8 @@ object Challenges {
             "sightlines" to mapOf("11" to "Hex easy", "10" to "Hex medium", "12" to "Hex hard"),
             "twoTone" to mapOf("5" to "Hex easy", "7" to "Hex medium", "9" to "Hex hard"),
         )
-    private val PLAY_ORDER = listOf("today", "beginner", "easy", "medium", "hard", "expert")
+    private val PLAY_ORDER = listOf("today", "fast", "beginner", "easy", "medium", "hard", "expert", "evil")
+    private val HEX_GROUP_WORDS = setOf("classic", "hex")
     private val SUDOKU_DAILY = Regex("^daily_([a-z]+(?:_[a-z]+)+):(\\d{4}-\\d{2}-\\d{2})$")
     private val DAILY2 = Regex("^daily2_(\\d{4}-\\d{2}-\\d{2})$")
     const val DAILY2_PLAY = "daily_2"
@@ -132,9 +133,10 @@ object Challenges {
                 BoardTab(play, playLabel(game, play), times.sortedWith { a, b -> compare(game, a.score, b.score).coerceIn(-1, 1).toInt() })
             }.sortedWith(
                 compareBy<BoardTab>(
-                    { playGroup(it.play).toIntOrNull() ?: Int.MAX_VALUE },
-                    { playGroup(it.play) },
-                    { playRank(it.play) },
+                    { isHexPlay(game, it.play) },
+                    { playGroup(game, it.play).toIntOrNull() ?: Int.MAX_VALUE },
+                    { playGroup(game, it.play) },
+                    { playRank(it.label) },
                     { it.play.toIntOrNull() ?: 0 },
                     { it.play },
                 ),
@@ -278,10 +280,23 @@ object Challenges {
             null
         }
 
-    private fun playGroup(play: String): String = play.split('_').filter { it !in PLAY_ORDER }.joinToString("_")
+    private fun isHexPlay(
+        game: String,
+        play: String,
+    ): Boolean = HEX_PLAY_LABEL[game]?.containsKey(play) == true || "hex" in play.split('_')
 
-    private fun playRank(play: String): Int =
-        PLAY_ORDER.indexOfFirst { it in play.split('_') }.let {
+    private fun playGroup(
+        game: String,
+        play: String,
+    ): String =
+        if (HEX_PLAY_LABEL[game]?.containsKey(play) == true) {
+            ""
+        } else {
+            play.split('_').filter { it !in PLAY_ORDER && it !in HEX_GROUP_WORDS }.joinToString("_")
+        }
+
+    private fun playRank(label: String): Int =
+        PLAY_ORDER.indexOfFirst { it in label.lowercase().split(' ') }.let {
             if (it == -1) {
                 PLAY_ORDER.size
             } else {

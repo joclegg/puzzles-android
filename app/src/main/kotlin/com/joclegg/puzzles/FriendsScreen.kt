@@ -89,7 +89,7 @@ class FriendsViewModel(
     }
 
     fun selectGame(game: PuzzleGame) {
-        _state.update { it.copy(board = it.board.copy(game = game, play = null, tabs = null)) }
+        _state.update { it.copy(board = it.board.copy(game = game, play = null, stale = true)) }
         loadBoard()
     }
 
@@ -100,7 +100,7 @@ class FriendsViewModel(
         if (next.isAfter(LocalDate.now())) {
             return
         }
-        _state.update { it.copy(board = it.board.copy(date = next, tabs = null)) }
+        _state.update { it.copy(board = it.board.copy(date = next, stale = true)) }
         loadBoard()
     }
 
@@ -115,7 +115,7 @@ class FriendsViewModel(
             val tabs = Challenges.boardTabs(game, friends.board(game, board.date.toString()))
             _state.update {
                 if (it.board.game == board.game && it.board.date == board.date) {
-                    it.copy(board = it.board.copy(tabs = tabs))
+                    it.copy(board = it.board.copy(tabs = tabs, stale = false))
                 } else {
                     it
                 }
@@ -230,7 +230,9 @@ fun FriendsScreen(
         }
         AddCodeSection(onAddCode)
         Text(stringResource(R.string.friends_yours), style = MaterialTheme.typography.titleMedium)
-        if (state.friends.isEmpty()) {
+        if (!state.loaded) {
+            Text(stringResource(R.string.friends_loading), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        } else if (state.friends.isEmpty()) {
             Text(stringResource(R.string.friends_none), color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         state.friends.forEach { friend ->

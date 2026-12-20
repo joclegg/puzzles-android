@@ -35,6 +35,7 @@ import com.joclegg.puzzles.core.ui.WinDialog
 import com.joclegg.puzzles.core.ui.WinStat
 import com.joclegg.puzzles.core.ui.formatDuration
 import com.joclegg.puzzles.sudoku.core.data.GameMode
+import com.joclegg.puzzles.sudoku.core.data.isHex
 import com.joclegg.puzzles.sudoku.core.data.isKiller
 import com.joclegg.puzzles.sudoku.engine.Difficulty
 import com.joclegg.puzzles.sudoku.engine.InputMode
@@ -289,17 +290,25 @@ private fun GameHeader(
                 HintButton(onHint, enabled = !state.completed && !state.revealed, modifier = Modifier.tourTarget(tour, "hint"))
             }
             if (state.showTutorial) {
-                HowToPlayButton(RULES, tutorial(state.inputMode == InputMode.DIGIT_FIRST), tour)
+                HowToPlayButton(rules(state.mode.isHex), tutorial(state.inputMode == InputMode.DIGIT_FIRST), tour)
             }
         }
     }
 }
 
-private val RULES =
-    listOf(
-        "Fill the grid so every row, column and box has each number once.",
-        "In killer sudoku the numbers in each dashed cage also add up to its total, with no number repeated in a cage.",
-    )
+private fun rules(hex: Boolean): List<String> =
+    if (hex) {
+        listOf(
+            "Fill the grid so every flower of seven cells has each number from 1 to 7 once.",
+            "No number repeats along a straight line of cells, in any of the three directions.",
+            KILLER_RULE,
+        )
+    } else {
+        listOf("Fill the grid so every row, column and box has each number once.", KILLER_RULE)
+    }
+
+private const val KILLER_RULE =
+    "In killer sudoku the numbers in each dashed cage also add up to its total, with no number repeated in a cage."
 
 private fun tutorial(digitFirst: Boolean): List<TourStep> =
     listOf(

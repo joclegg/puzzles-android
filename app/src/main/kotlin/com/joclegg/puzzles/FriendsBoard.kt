@@ -19,6 +19,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
@@ -38,6 +39,7 @@ data class BoardUiState(
     val date: LocalDate = LocalDate.now(),
     val play: String? = null,
     val tabs: List<BoardTab>? = null,
+    val stale: Boolean = false,
 ) {
     val tab: BoardTab? get() = tabs?.firstOrNull { it.play == play } ?: tabs?.firstOrNull()
 }
@@ -82,80 +84,94 @@ fun FriendsBoardSection(
                 Icon(MenuIcons.Chevron, contentDescription = stringResource(R.string.friends_next_day))
             }
         }
-        val tabs = board.tabs
-        val tab = board.tab
-        if (tabs != null && tabs.size > 1 && tab != null) {
-            PrimaryScrollableTabRow(selectedTabIndex = tabs.indexOf(tab), edgePadding = 0.dp) {
-                tabs.forEach { each ->
-                    Tab(
-                        selected = each == tab,
-                        onClick = { onPlay(each.play) },
-                        text = { Text(each.label) },
-                        modifier = Modifier.testTag("board_tab_${each.play}"),
-                    )
-                }
-            }
-        } else if (tab != null) {
-            Text(tab.label, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-        when {
-            tabs == null -> {
-                Text(stringResource(R.string.friends_loading), color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-
-            tab == null -> {
-                Text(stringResource(R.string.friends_board_empty), color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-
-            else -> {
-                val you = stringResource(R.string.friends_you)
-                val friend = stringResource(R.string.friends_friend)
-                tab.times.forEachIndexed { index, time ->
-                    Row(
-                        Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(8.dp))
-                            .background(
-                                if (time.isMe) {
-                                    MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
-                                } else {
-                                    Color.Transparent
-                                },
-                            ).padding(horizontal = 8.dp, vertical = 4.dp)
-                            .testTag("board_row"),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        Text("${index + 1}", color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.widthIn(min = 20.dp))
-                        Column(Modifier.weight(1f)) {
-                            Text(
-                                if (time.isMe) {
-                                    you
-                                } else {
-                                    time.name ?: friend
-                                },
-                                fontWeight =
-                                    if (time.isMe) {
-                                        FontWeight.SemiBold
-                                    } else {
-                                        FontWeight.Normal
-                                    },
-                            )
-                            val details = Challenges.scoreDetails(syncGame, time.score)
-                            if (details.isNotEmpty()) {
-                                Text(
-                                    details,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            }
-                        }
-                        Text(scoreText(syncGame, time.score))
+        Column(
+            Modifier.alpha(
+                if (board.stale) {
+                    STALE_ALPHA
+                } else {
+                    1f
+                },
+            ),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            val tabs = board.tabs
+            val tab = board.tab
+            if (tabs != null && tabs.size > 1 && tab != null) {
+                PrimaryScrollableTabRow(selectedTabIndex = tabs.indexOf(tab), edgePadding = 0.dp) {
+                    tabs.forEach { each ->
+                        Tab(
+                            selected = each == tab,
+                            onClick = { onPlay(each.play) },
+                            text = { Text(each.label) },
+                            modifier = Modifier.testTag("board_tab_${each.play}"),
+                        )
                     }
                 }
-                if (tab.times.none { it.isMe }) {
-                    Text(stringResource(R.string.friends_board_solve), color = MaterialTheme.colorScheme.onSurfaceVariant)
+            } else if (tab != null) {
+                Text(tab.label, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            when {
+                tabs == null -> {
+                    Text(stringResource(R.string.friends_loading), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+
+                tab == null -> {
+                    Text(stringResource(R.string.friends_board_empty), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+
+                else -> {
+                    val you = stringResource(R.string.friends_you)
+                    val friend = stringResource(R.string.friends_friend)
+                    tab.times.forEachIndexed { index, time ->
+                        Row(
+                            Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(8.dp))
+                                .background(
+                                    if (time.isMe) {
+                                        MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
+                                    } else {
+                                        Color.Transparent
+                                    },
+                                ).padding(horizontal = 8.dp, vertical = 4.dp)
+                                .testTag("board_row"),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            Text(
+                                "${index + 1}",
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.widthIn(min = 20.dp),
+                            )
+                            Column(Modifier.weight(1f)) {
+                                Text(
+                                    if (time.isMe) {
+                                        you
+                                    } else {
+                                        time.name ?: friend
+                                    },
+                                    fontWeight =
+                                        if (time.isMe) {
+                                            FontWeight.SemiBold
+                                        } else {
+                                            FontWeight.Normal
+                                        },
+                                )
+                                val details = Challenges.scoreDetails(syncGame, time.score)
+                                if (details.isNotEmpty()) {
+                                    Text(
+                                        details,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
+                            }
+                            Text(scoreText(syncGame, time.score))
+                        }
+                    }
                 }
             }
         }
     }
 }
+
+private const val STALE_ALPHA = 0.6f

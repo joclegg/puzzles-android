@@ -84,6 +84,44 @@ object Hex {
         return null
     }
 
+    fun ruledOut(
+        grid: Grid,
+        cell: Int,
+        answer: Tile,
+    ): List<RuledOut> {
+        val linesOf = linesByCell(grid)
+        val tiles = grid.tiles.toMutableList()
+        val result = mutableListOf<RuledOut>()
+        for (colour in COLOURS) {
+            if (colour == answer) {
+                continue
+            }
+            tiles[cell] = colour
+            val line = linesOf[cell].firstOrNull { !lineOk(tiles, it) } ?: continue
+            result += RuledOut(colour, why(tiles, line, cell, colour), line)
+        }
+        return result
+    }
+
+    private fun why(
+        tiles: List<Tile>,
+        line: List<Int>,
+        cell: Int,
+        colour: Tile,
+    ): Why {
+        val at = line.indexOf(cell)
+        val run =
+            (maxOf(0, at - Grid.RUN + 1)..minOf(at, line.size - Grid.RUN)).any { start ->
+                (start until start + Grid.RUN).all { tiles[line[it]] == colour }
+            }
+        val cap = (line.size + COLOURS.size - 1) / COLOURS.size
+        return when {
+            run -> Why.RUN
+            line.count { tiles[it] == colour } > cap -> Why.MANY
+            else -> Why.ROOM
+        }
+    }
+
     fun generate(
         size: Int,
         seed: Long,

@@ -125,7 +125,7 @@ fun GameScreen(
                 HintButton(onHint, enabled = !state.solved, modifier = Modifier.tourTarget(tour, "hint"))
             }
             if (state.showTutorial) {
-                HowToPlayButton(RULES, tutorial(state.digitFirst), tour)
+                HowToPlayButton(rules(state.board.puzzle.hex), tutorial(state.digitFirst), tour)
             }
             Column {
                 IconButton(onClick = { menuOpen = true }, modifier = Modifier.testTag("game_menu").tourTarget(tour, "menu")) {
@@ -171,17 +171,30 @@ fun GameScreen(
             }
         }
         Spacer(Modifier.height(24.dp))
-        KakuroBoard(state.board, onCellClick, Modifier.tourTarget(tour, "board").fillMaxWidth().padding(horizontal = 8.dp))
-        Text(
-            state.hintMessage.orEmpty(),
-            style = MaterialTheme.typography.titleSmall,
-            modifier = Modifier.padding(horizontal = 16.dp).testTag("hint_message"),
-        )
-        Spacer(Modifier.height(12.dp))
-        state.combinations.forEach {
-            Text(it, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(horizontal = 16.dp).testTag("combinations"))
+        Column(Modifier.weight(1f).fillMaxWidth()) {
+            KakuroBoard(
+                state.board,
+                onCellClick,
+                Modifier
+                    .weight(1f, fill = false)
+                    .align(Alignment.CenterHorizontally)
+                    .tourTarget(tour, "board")
+                    .padding(horizontal = 8.dp),
+            )
+            Text(
+                state.hintMessage.orEmpty(),
+                style = MaterialTheme.typography.titleSmall,
+                modifier = Modifier.padding(horizontal = 16.dp).testTag("hint_message"),
+            )
+            Spacer(Modifier.height(12.dp))
+            state.combinations.forEach {
+                Text(
+                    it,
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.padding(horizontal = 16.dp).testTag("combinations"),
+                )
+            }
         }
-        Spacer(Modifier.weight(1f))
         NumberPad(
             onDigitClick,
             Modifier.padding(start = 8.dp, end = 8.dp, top = 8.dp, bottom = 16.dp).tourTarget(tour, "pad"),
@@ -274,10 +287,14 @@ private fun SolvedDialog(
     }
 }
 
-private val RULES =
+private fun rules(hex: Boolean): List<String> =
     listOf(
         "Fill each white cell with a digit from 1 to 9.",
-        "The number above a diagonal is the sum of the run to its right; below it, the run beneath.",
+        if (hex) {
+            "Each number in a dark cell is the sum of the run that starts beside it: to the right, down to the right or down to the left."
+        } else {
+            "The number above a diagonal is the sum of the run to its right; below it, the run beneath."
+        },
         "A digit can't repeat within a run.",
     )
 

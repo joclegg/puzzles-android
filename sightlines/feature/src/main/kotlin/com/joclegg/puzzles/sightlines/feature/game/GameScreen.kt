@@ -134,7 +134,7 @@ fun GameScreen(
                 )
             }
             if (state.showTutorial) {
-                HowToPlayButton(rules(state.pickColour), tutorial(state.pickColour), tour)
+                HowToPlayButton(rules(state.pickColour, state.board.grid.hex), tutorial(state.pickColour), tour)
             }
             Column {
                 IconButton(onClick = { menuOpen = true }, modifier = Modifier.testTag("game_menu").tourTarget(tour, "menu")) {
@@ -246,14 +246,21 @@ private fun SolvedDialog(
     }
 }
 
-private fun rules(pickColour: Boolean): List<String> =
+private fun rules(
+    pickColour: Boolean,
+    hex: Boolean,
+): List<String> =
     listOf(
         if (pickColour) {
             "Fill every dot blue or red. Choose a colour under the board, then tap dots to paint them."
         } else {
             "Fill every dot blue or red. Tap a dot to cycle it: blue, red, empty."
         },
-        "Blue dots can see other blue dots in their own row and column. Red dots block the view.",
+        if (hex) {
+            "Blue dots can see other blue dots along the three lines through them, in all six directions. Red dots block the view."
+        } else {
+            "Blue dots can see other blue dots in their own row and column. Red dots block the view."
+        },
         "A number says how many blue dots that dot can see.",
         "Every blue dot must see at least one other.",
     )

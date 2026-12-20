@@ -89,6 +89,8 @@ class Friends(
 
     suspend fun myFriendCode(): String? = store.myFriendCode()
 
+    suspend fun friendCount(): Int = store.friendCount()
+
     suspend fun saveChallenge(challenge: LinkChallenge) = store.setLinkChallenge(challenge.toJson())
 
     suspend fun challenge(): LinkChallenge? = store.linkChallenge()?.let(LinkChallenge::fromJson)
@@ -112,8 +114,9 @@ class Friends(
     suspend fun friends(): List<Friend> =
         background(emptyList()) {
             val token = auth.accessToken() ?: return@background emptyList()
-            val ids = select("friendships?select=friend_id", token)?.map { it.getString("friend_id") }.orEmpty()
-            if (ids.isEmpty()) {
+            val ids = select("friendships?select=friend_id", token)?.map { it.getString("friend_id") }
+            ids?.let { store.setFriendCount(it.size) }
+            if (ids.isNullOrEmpty()) {
                 return@background emptyList()
             }
             select("profiles?select=user_id,display_name&user_id=in.(${ids.joinToString(",")})", token)
