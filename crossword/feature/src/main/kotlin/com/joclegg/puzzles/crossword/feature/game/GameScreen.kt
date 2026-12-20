@@ -158,7 +158,7 @@ fun GameScreen(
             if (state.showHints) {
                 HintButton(onHint, enabled = !state.solved && !state.revealed, modifier = Modifier.tourTarget(tour, "hint"))
             }
-            HowToPlayButton(RULES, TUTORIAL, tour)
+            HowToPlayButton(if (state.isHex) HEX_RULES else RULES, TUTORIAL, tour)
             Column {
                 IconButton(onClick = { menuOpen = true }, modifier = Modifier.testTag("game_menu").tourTarget(tour, "menu")) {
                     Icon(CrosswordIcons.More, contentDescription = stringResource(R.string.more))
@@ -291,6 +291,15 @@ fun GameScreen(
 private val RULES =
     listOf(
         "Fill the grid with the answers to the clues.",
+        "Tap a cell to pick it. Tap it again to switch direction.",
+        "Type the answer with the keyboard.",
+    )
+
+private val HEX_RULES =
+    listOf(
+        "Fill the grid with the answers to the clues.",
+        "Words run in three directions: across, down to the right and down to the left. " +
+            "Only runs of three or more letters are words.",
         "Tap a cell to pick it. Tap it again to switch direction.",
         "Type the answer with the keyboard.",
     )

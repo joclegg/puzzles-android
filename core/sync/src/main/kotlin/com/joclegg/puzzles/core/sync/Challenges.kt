@@ -44,6 +44,7 @@ object Challenges {
     private val DONE = setOf("solved", "completed", "won")
     private val HEX_PLAY_LABEL =
         mapOf(
+            "crossword" to mapOf("4" to "Hex small", "5" to "Hex medium", "6" to "Hex large"),
             "kakuro" to mapOf("5" to "Hex easy", "7" to "Hex medium", "9" to "Hex hard"),
             "mines" to mapOf("hexeasy" to "Hex easy", "hex" to "Hex medium", "hexhard" to "Hex hard"),
             "sightlines" to mapOf("11" to "Hex easy", "10" to "Hex medium", "12" to "Hex hard"),

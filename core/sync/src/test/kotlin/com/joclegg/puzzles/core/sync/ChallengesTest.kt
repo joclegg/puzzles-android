@@ -352,13 +352,15 @@ class ChallengesTest {
                 "mines" to "hexeasy",
                 "sudoku" to "killer_hex_easy",
                 "twoTone" to "8",
+                "crossword" to "4",
+                "crossword" to "15",
             )
 
         // Act
         val labels = plays.map { (game, play) -> Challenges.playLabel(game, play) }
 
         // Assert
-        assertEquals(listOf("Hex hard", "Hex easy", "Hex medium", "Hex easy", "Killer hex easy", "8"), labels)
+        assertEquals(listOf("Hex hard", "Hex easy", "Hex medium", "Hex easy", "Killer hex easy", "8", "Hex small", "15"), labels)
     }
 
     @Test
