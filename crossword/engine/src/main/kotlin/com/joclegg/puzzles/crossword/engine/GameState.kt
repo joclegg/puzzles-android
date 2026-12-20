@@ -274,7 +274,7 @@ data class GameState(
         if (nextCell != null) {
             return copy(selected = nextCell)
         }
-        if (isWordFilled(word) && !isFull) {
+        if ((isWordFilled(word) || cell == word.cells.last()) && !isFull) {
             val start = puzzle.words.indexOf(word)
             val next =
                 (1 until puzzle.words.size)

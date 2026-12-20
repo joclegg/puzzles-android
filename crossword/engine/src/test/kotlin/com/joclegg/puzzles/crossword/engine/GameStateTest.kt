@@ -103,6 +103,18 @@ class GameStateTest {
     }
 
     @Test
+    fun `given gaps earlier in a word when its last letter is typed then the cursor moves to the next clue`() {
+        // Arrange
+        val game = GameState(small).tapCell(2)
+
+        // Act
+        val typed = game.type('T')
+
+        // Assert
+        assertEquals(6 to true, typed.selected to typed.isAcross)
+    }
+
+    @Test
     fun `given skip filled cells and only earlier gaps when a letter is typed then the cursor stays on the word's last cell`() {
         // Arrange
         val game = GameState(small).tapCell(2).type('T').tapCell(1)
