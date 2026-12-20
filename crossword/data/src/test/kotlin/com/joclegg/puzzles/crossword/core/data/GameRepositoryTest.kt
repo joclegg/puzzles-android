@@ -82,7 +82,7 @@ class GameRepositoryTest {
 
             // Act
             repository.start { PuzzleRef.random(bank, 13, 2) }
-            repository.start { PuzzleRef.daily(bank, LocalDate.of(2026, 11, 16), 6) }
+            repository.start { PuzzleRef.daily(bank, LocalDate.of(2026, 11, 16), 15) }
 
             // Assert
             assertEquals(3, repository.inProgress.first().size)
