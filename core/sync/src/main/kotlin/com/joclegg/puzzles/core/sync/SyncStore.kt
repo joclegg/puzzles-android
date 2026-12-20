@@ -3,6 +3,7 @@ package com.joclegg.puzzles.core.sync
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
@@ -87,6 +88,12 @@ class SyncStore(
 
     suspend fun myFriendCode(): String? = store.data.first()[MY_FRIEND_CODE]
 
+    suspend fun friendCount(): Int = if (session() == null) 0 else store.data.first()[FRIEND_COUNT] ?: 0
+
+    suspend fun setFriendCount(count: Int) {
+        store.edit { prefs -> prefs[FRIEND_COUNT] = count }
+    }
+
     suspend fun setMyFriendCode(code: String?) {
         store.edit { prefs ->
             if (code == null) {
@@ -113,6 +120,7 @@ class SyncStore(
         val PENDING_FRIEND_CODE = stringPreferencesKey("pending_friend_code")
         val LINK_CHALLENGE = stringPreferencesKey("link_challenge")
         val MY_FRIEND_CODE = stringPreferencesKey("my_friend_code")
+        val FRIEND_COUNT = intPreferencesKey("friend_count")
         val UPLOADED_RESULTS = stringSetPreferencesKey("uploaded_results")
         val FILLED_RESULTS = stringSetPreferencesKey("filled_results")
         val SESSION = stringPreferencesKey("session")

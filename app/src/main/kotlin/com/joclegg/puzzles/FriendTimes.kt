@@ -19,6 +19,17 @@ suspend fun lastDaily(
     return Challenges.lastGameDaily(source.game, source.changedSince(0).map { it.data })
 }
 
+suspend fun winFriendsPreview(
+    app: PuzzlesApplication,
+    group: String,
+): WinFriends {
+    val daily = lastDaily(app, group) ?: return WinFriends()
+    return WinFriends(
+        challenge = app.friends.challenge()?.let { challengeText(daily, it) },
+        expected = app.friends.friendCount(),
+    )
+}
+
 suspend fun winFriends(
     app: PuzzlesApplication,
     group: String,
