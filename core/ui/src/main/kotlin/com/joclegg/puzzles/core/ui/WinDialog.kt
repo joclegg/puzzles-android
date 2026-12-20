@@ -86,9 +86,12 @@ data class WinFriends(
     val waiting: List<String> = emptyList(),
     val onSeeAll: (() -> Unit)? = null,
     val challenge: String? = null,
+    val expected: Int = 0,
 )
 
 val LocalWinFriends = staticCompositionLocalOf<suspend (String) -> WinFriends> { { WinFriends() } }
+
+val LocalWinFriendsPreview = staticCompositionLocalOf<suspend (String) -> WinFriends> { { WinFriends() } }
 
 val LocalDailiesLeft = staticCompositionLocalOf<suspend (String) -> List<DailyLeft>> { { emptyList() } }
 
@@ -122,9 +125,24 @@ fun WinDialog(
     val loadDailies = LocalDailiesLeft.current
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val dailies by produceState(emptyList<DailyLeft>()) { value = loadDailies(dailyGroup) }
+    val loadedDailies by produceState<List<DailyLeft>?>(null) { value = loadDailies(dailyGroup) }
+    val loadPreview = LocalWinFriendsPreview.current
+    val preview by produceState<WinFriends?>(null) {
+        value =
+            if (lost) {
+                WinFriends()
+            } else {
+                try {
+                    loadPreview(dailyGroup)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    WinFriends()
+                }
+            }
+    }
     val loadFriends = LocalWinFriends.current
-    val friends by produceState(WinFriends()) {
+    val loadedFriends by produceState<WinFriends?>(null) {
         if (!lost) {
             value =
                 try {
@@ -136,6 +154,12 @@ fun WinDialog(
                 }
         }
     }
+    val dailies = loadedDailies
+    val shownPreview = preview
+    if (dailies == null || shownPreview == null) {
+        return
+    }
+    val friends = loadedFriends ?: shownPreview
     val calendars = LocalDailyCalendars.current
     val allGoldFlow = remember(calendars) { calendars.allGold }
     val allGold by allGoldFlow.collectAsState(false)
@@ -245,7 +269,9 @@ fun WinDialog(
                                 .testTag("challenge_result"),
                     )
                 }
-                if (friends.rows.size > 1 || friends.waiting.isNotEmpty()) {
+                if (loadedFriends == null && !lost && shownPreview.expected > 0) {
+                    FriendsPlaceholder(shownPreview.expected + 1, Modifier.padding(horizontal = 20.dp, vertical = 8.dp))
+                } else if (friends.rows.size > 1 || friends.waiting.isNotEmpty()) {
                     FriendsSection(friends, accent, Modifier.padding(horizontal = 20.dp, vertical = 8.dp))
                 }
                 if (dailies.isNotEmpty() || onNew != null) {
@@ -307,6 +333,34 @@ fun WinDialog(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun FriendsPlaceholder(
+    rows: Int,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier.fillMaxWidth().testTag("friends_loading"), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(
+            stringResource(R.string.friends),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        repeat(rows) {
+            Box(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp)) {
+                Text(
+                    " ",
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(4.dp))
+                            .background(MaterialTheme.colorScheme.surfaceVariant),
+                )
+            }
+        }
+        TextButton(onClick = {}, enabled = false) { Text(" ") }
     }
 }
 

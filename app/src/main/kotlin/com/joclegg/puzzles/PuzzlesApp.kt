@@ -32,6 +32,7 @@ import com.joclegg.puzzles.core.ui.LocalDailiesLeft
 import com.joclegg.puzzles.core.ui.LocalDailyCalendars
 import com.joclegg.puzzles.core.ui.LocalDailyShare
 import com.joclegg.puzzles.core.ui.LocalWinFriends
+import com.joclegg.puzzles.core.ui.LocalWinFriendsPreview
 import com.joclegg.puzzles.core.ui.Medal
 import com.joclegg.puzzles.core.ui.dailyDays
 import kotlinx.coroutines.flow.Flow
@@ -142,6 +143,7 @@ fun PuzzlesApp(
         LocalDailiesLeft provides rememberTodaysDailies(app, navController),
         LocalDailyCalendars provides calendars,
         LocalWinFriends provides { group -> winFriends(app, group) { route -> navController.navigate(route) } },
+        LocalWinFriendsPreview provides { group -> winFriendsPreview(app, group) },
         LocalDailyShare provides { game, play -> dailyShareText(app, game, play) },
     ) {
         Scaffold(modifier.fillMaxSize().semantics { testTagsAsResourceId = true }) { padding ->

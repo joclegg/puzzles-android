@@ -125,7 +125,7 @@ fun GameScreen(
                 HintButton(onHint, enabled = !state.solved, modifier = Modifier.tourTarget(tour, "hint"))
             }
             if (state.showTutorial) {
-                HowToPlayButton(RULES, tutorial(state.digitFirst), tour)
+                HowToPlayButton(rules(state.board.puzzle.hex), tutorial(state.digitFirst), tour)
             }
             Column {
                 IconButton(onClick = { menuOpen = true }, modifier = Modifier.testTag("game_menu").tourTarget(tour, "menu")) {
@@ -287,10 +287,14 @@ private fun SolvedDialog(
     }
 }
 
-private val RULES =
+private fun rules(hex: Boolean): List<String> =
     listOf(
         "Fill each white cell with a digit from 1 to 9.",
-        "The number above a diagonal is the sum of the run to its right; below it, the run beneath.",
+        if (hex) {
+            "Each number in a dark cell is the sum of the run that starts beside it: to the right, down to the right or down to the left."
+        } else {
+            "The number above a diagonal is the sum of the run to its right; below it, the run beneath."
+        },
         "A digit can't repeat within a run.",
     )
 
