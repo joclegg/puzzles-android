@@ -2,6 +2,10 @@ package com.joclegg.puzzles.crossword.engine
 
 val SIZES = listOf(11, 13, 15, 4, 5, 6)
 
+val SQUARE_SIZES = listOf(11, 13, 15)
+
+val HEX_SIZES = listOf(4, 5, 6)
+
 const val BLOCK = '#'
 
 const val EMPTY = '.'

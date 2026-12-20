@@ -9,9 +9,20 @@ fun sizeLabel(size: Int) =
         11 -> "Small"
         13 -> "Medium"
         15 -> "Large"
-        4 -> "Hex small"
+        4 -> "Hex easy"
         5 -> "Hex medium"
-        6 -> "Hex large"
+        6 -> "Hex hard"
+        else -> "$size x $size"
+    }
+
+fun modeSizeLabel(size: Int) =
+    when (size) {
+        11 -> "Small"
+        13 -> "Medium"
+        15 -> "Large"
+        4 -> "Easy"
+        5 -> "Medium"
+        6 -> "Hard"
         else -> "$size x $size"
     }
 

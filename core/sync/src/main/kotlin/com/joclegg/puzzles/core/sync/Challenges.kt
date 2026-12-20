@@ -44,13 +44,13 @@ object Challenges {
     private val DONE = setOf("solved", "completed", "won")
     private val HEX_PLAY_LABEL =
         mapOf(
-            "crossword" to mapOf("4" to "Hex small", "5" to "Hex medium", "6" to "Hex large"),
+            "crossword" to mapOf("4" to "Hex easy", "5" to "Hex medium", "6" to "Hex hard"),
             "kakuro" to mapOf("5" to "Hex easy", "7" to "Hex medium", "9" to "Hex hard"),
             "mines" to mapOf("hexeasy" to "Hex easy", "hex" to "Hex medium", "hexhard" to "Hex hard"),
             "sightlines" to mapOf("11" to "Hex easy", "10" to "Hex medium", "12" to "Hex hard"),
             "twoTone" to mapOf("5" to "Hex easy", "7" to "Hex medium", "9" to "Hex hard"),
         )
-    private val PLAY_ORDER = listOf("today", "fast", "beginner", "easy", "small", "medium", "large", "hard", "expert", "evil")
+    private val PLAY_ORDER = listOf("today", "fast", "beginner", "easy", "medium", "hard", "expert", "evil")
     private val HEX_GROUP_WORDS = setOf("classic", "hex")
     private val SUDOKU_DAILY = Regex("^daily_([a-z]+(?:_[a-z]+)+):(\\d{4}-\\d{2}-\\d{2})$")
     private val DAILY2 = Regex("^daily2_(\\d{4}-\\d{2}-\\d{2})$")

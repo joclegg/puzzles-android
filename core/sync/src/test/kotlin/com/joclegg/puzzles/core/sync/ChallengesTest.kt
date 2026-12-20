@@ -360,7 +360,7 @@ class ChallengesTest {
         val labels = plays.map { (game, play) -> Challenges.playLabel(game, play) }
 
         // Assert
-        assertEquals(listOf("Hex hard", "Hex easy", "Hex medium", "Hex easy", "Killer hex easy", "8", "Hex small", "15"), labels)
+        assertEquals(listOf("Hex hard", "Hex easy", "Hex medium", "Hex easy", "Killer hex easy", "8", "Hex easy", "15"), labels)
     }
 
     @Test
