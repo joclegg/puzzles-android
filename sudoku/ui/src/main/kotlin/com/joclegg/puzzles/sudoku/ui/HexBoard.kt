@@ -95,6 +95,7 @@ internal fun HexBoard(
                                     cageWrong = false,
                                     onClick = { onCellClick(cell) },
                                     hexNotes = true,
+                                    markShape = HexagonShape,
                                     modifier =
                                         Modifier
                                             .clip(HexagonShape)
