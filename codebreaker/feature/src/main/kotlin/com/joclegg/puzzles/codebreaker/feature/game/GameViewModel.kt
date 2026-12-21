@@ -183,7 +183,7 @@ class GameViewModel(
     }
 
     suspend fun retry(): Long? {
-        val current = saved ?: return null
+        val current = snapshot() ?: return null
         return games.retry(current).id
     }
 
