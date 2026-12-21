@@ -24,6 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.takeOrElse
@@ -256,6 +257,7 @@ internal fun SudokuCell(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     hexNotes: Boolean = false,
+    markShape: Shape = RoundedCornerShape(3.dp),
 ) {
     val colors = LocalSudokuColors.current
 
@@ -266,7 +268,7 @@ internal fun SudokuCell(
             .background(background)
             .then(
                 if (cell.marked) {
-                    Modifier.padding(1.dp).border(2.5.dp, colors.trialMark, RoundedCornerShape(3.dp))
+                    Modifier.padding(1.dp).border(2.5.dp, colors.trialMark, markShape)
                 } else {
                     Modifier
                 },
