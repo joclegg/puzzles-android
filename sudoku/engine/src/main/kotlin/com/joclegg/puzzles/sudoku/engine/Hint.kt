@@ -28,8 +28,14 @@ fun GameState.findHint(): Hint? {
         val digit = Integer.numberOfTrailingZeros(candidates[single])
         return Hint(single, digit, "Only $digit fits here.")
     }
-    listOf("row" to grid.rows, "column" to grid.cols, "box" to grid.boxes).forEach { (name, houses) ->
-        houses.forEach { house ->
+    val named =
+        if (grid.isHex) {
+            listOf("line" to grid.rows, "line" to grid.cols, "flower" to grid.boxes)
+        } else {
+            listOf("row" to grid.rows, "column" to grid.cols, "box" to grid.boxes)
+        }
+    named.forEach { (name, houses) ->
+        houses.filter { it.size == grid.size }.forEach { house ->
             (1..grid.size).forEach { digit ->
                 val places = house.filter { candidates[it] and digitBit(digit) != 0 }
                 if (places.size == 1) {
@@ -53,7 +59,13 @@ fun GameState.fewestCandidatesHint(): Hint? {
             }
             ?: return null
     val digits = (1..grid.size).filter { candidatesOf(cell) and digitBit(it) != 0 }
-    return Hint(cell, solution[cell], "This cell can only be ${digits.spoken()}: everything else is in its row, column or box.")
+    val houses =
+        if (grid.isHex) {
+            "lines or flower"
+        } else {
+            "row, column or box"
+        }
+    return Hint(cell, solution[cell], "This cell can only be ${digits.spoken()}: everything else is in its $houses.")
 }
 
 private fun GameState.candidatesOf(cell: Int): Int =

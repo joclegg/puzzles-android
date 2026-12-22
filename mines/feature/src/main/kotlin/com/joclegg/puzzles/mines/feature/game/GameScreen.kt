@@ -197,7 +197,7 @@ fun GameScreen(
             if (state.showTutorial) {
                 HowToPlayButton(
                     rules(state.board.hex).map { minesText(it) },
-                    TUTORIAL
+                    tutorial(state.board.hex)
                         .filter { state.showFlagButton || it.target != "flag_mode" }
                         .map { it.copy(text = minesText(it.text)) },
                     tour,
@@ -475,12 +475,17 @@ private fun rules(hex: Boolean): List<String> =
         "Every board can be cleared by reasoning alone, starting from the open area. You never have to guess.",
     )
 
-private val TUTORIAL =
+private fun tutorial(hex: Boolean): List<TourStep> =
     listOf(
         TourStep(
             "board",
-            "Tap a cell to open it. Each number counts the mines in the eight cells around it. Long press to flag a mine, " +
-                "or tap a number and then a square next to it.",
+            if (hex) {
+                "Tap a cell to open it. Each number counts the mines in the six cells around it. Long press to flag a mine, " +
+                    "or tap a number and then a cell next to it."
+            } else {
+                "Tap a cell to open it. Each number counts the mines in the eight cells around it. Long press to flag a mine, " +
+                    "or tap a number and then a square next to it."
+            },
         ),
         TourStep("flag_mode", "Or turn on flag mode, and taps place flags instead."),
         TourStep("menu", "Restart, a new board and settings live in this menu."),

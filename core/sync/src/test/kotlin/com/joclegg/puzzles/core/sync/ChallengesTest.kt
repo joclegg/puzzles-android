@@ -302,6 +302,33 @@ class ChallengesTest {
     }
 
     @Test
+    fun `given every level of each game when the board is built then the tabs go in difficulty order`() {
+        // Arrange
+        val time = FriendTime("me", "me", Score(1000, null), true)
+        val levels =
+            mapOf(
+                "twoTone" to listOf("4", "6", "8", "10", "12", "5", "7", "9"),
+                "sightlines" to listOf("4", "5", "6", "7", "8", "9", "11", "10", "12"),
+                "kakuro" to listOf("6", "8", "10", "12", "5", "7", "9"),
+                "crossword" to listOf("11", "13", "15", "4", "5", "6"),
+                "mines" to listOf("easy", "medium", "hard", "hexeasy", "hex", "hexhard"),
+                "wordWheel" to listOf("five", "six", "seven"),
+                "slideOut" to listOf("beginner", "easy", "medium", "hard", "expert"),
+                "chess" to listOf("beginner", "easy", "medium", "hard", "expert"),
+                "codeBreaker" to listOf("easy", "medium", "hard"),
+            )
+
+        // Act
+        val tabs =
+            levels.mapValues { (game, plays) ->
+                Challenges.boardTabs(game, plays.sorted().map { "daily_2026-12-12_$it" to time }).map { it.play }
+            }
+
+        // Assert
+        assertEquals(levels, tabs)
+    }
+
+    @Test
     fun `given a day of friends' sudoku times when the board is built then each difficulty is a tab ranked by time`() {
         // Arrange
         fun time(

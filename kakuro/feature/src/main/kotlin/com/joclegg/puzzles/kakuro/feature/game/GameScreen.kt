@@ -125,7 +125,7 @@ fun GameScreen(
                 HintButton(onHint, enabled = !state.solved, modifier = Modifier.tourTarget(tour, "hint"))
             }
             if (state.showTutorial) {
-                HowToPlayButton(rules(state.board.puzzle.hex), tutorial(state.digitFirst), tour)
+                HowToPlayButton(rules(state.board.puzzle.hex), tutorial(state.digitFirst, state.board.puzzle.hex), tour)
             }
             Column {
                 IconButton(onClick = { menuOpen = true }, modifier = Modifier.testTag("game_menu").tourTarget(tour, "menu")) {
@@ -298,9 +298,20 @@ private fun rules(hex: Boolean): List<String> =
         "A digit can't repeat within a run.",
     )
 
-private fun tutorial(digitFirst: Boolean): List<TourStep> =
+private fun tutorial(
+    digitFirst: Boolean,
+    hex: Boolean,
+): List<TourStep> =
     listOf(
-        TourStep("board", "Each white cell takes a digit from 1 to 9. A clue is the sum of the run to its right or below it."),
+        TourStep(
+            "board",
+            if (hex) {
+                "Each white cell takes a digit from 1 to 9. A number in a dark cell is the sum of the run that starts beside it: " +
+                    "to the right, down to the right or down to the left."
+            } else {
+                "Each white cell takes a digit from 1 to 9. A clue is the sum of the run to its right or below it."
+            },
+        ),
         if (digitFirst) {
             TourStep(
                 "pad",
