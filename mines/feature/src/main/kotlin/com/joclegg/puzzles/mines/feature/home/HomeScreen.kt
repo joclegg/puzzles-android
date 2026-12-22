@@ -29,7 +29,7 @@ private const val HEX_MODE = "Hex"
 
 private val homeOptions =
     HomeOptions<Level, SavedGame>(
-        options = Level.entries,
+        options = Level.BY_DIFFICULTY,
         label = { it.label() },
         dailyTag = { "daily_${it.id}" },
         newTag = { "level_${it.id}" },

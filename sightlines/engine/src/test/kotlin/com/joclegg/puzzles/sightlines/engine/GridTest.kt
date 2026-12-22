@@ -2,9 +2,16 @@ package com.joclegg.puzzles.sightlines.engine
 
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.CsvSource
+import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class GridTest {
+    @Test
+    fun `given the sizes when they are listed then squares come first and hex boards follow, easiest first`() {
+        // Assert
+        assertEquals(listOf(4, 5, 6, 7, 8, 9, 11, 10, 12), SIZES)
+    }
+
     @ParameterizedTest
     @CsvSource(
         "BBB. .... .... ....,0,2,6",

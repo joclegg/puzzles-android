@@ -7,6 +7,13 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class GeneratorTest {
+    @Test
+    fun `given the levels when they are listed by difficulty then hex goes easiest first and the saved order stays`() {
+        // Assert
+        assertEquals(listOf(Level.EASY, Level.MEDIUM, Level.HARD, Level.HEX_EASY, Level.HEX, Level.HEX_HARD), Level.BY_DIFFICULTY)
+        assertEquals(listOf(Level.EASY, Level.MEDIUM, Level.HARD, Level.HEX, Level.HEX_EASY, Level.HEX_HARD), Level.entries.toList())
+    }
+
     @ParameterizedTest
     @EnumSource(Level::class)
     fun `given a level when a board is generated then it opens safely and solves without guessing`(level: Level) {

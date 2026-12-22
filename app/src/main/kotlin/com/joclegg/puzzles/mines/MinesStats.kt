@@ -24,7 +24,7 @@ import com.joclegg.puzzles.stats.puzzleStatusLabel
 const val MINES_STATS_FOOTNOTE =
     "Solved out of played. Lost and abandoned boards count as played. Daily boards count under their level."
 
-val minesHistoryFilters = Level.entries.map { HistoryFilter(it, it.label().first().toString(), it.id) }
+val minesHistoryFilters = Level.BY_DIFFICULTY.map { HistoryFilter(it, it.label().first().toString(), it.id) }
 
 fun minesStatsSource(games: GameRepository) =
     StatsSource<List<LevelStats>, SavedGame, Level>(

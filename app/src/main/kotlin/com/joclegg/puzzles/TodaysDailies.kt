@@ -633,7 +633,7 @@ private suspend fun mines(
     val history =
         app.mines.games.dailies
             .first()
-    return MinesLevel.entries.map { item ->
+    return MinesLevel.BY_DIFFICULTY.map { item ->
         val id = MinesRef.dailyId(date, item)
         val solved = history.any { it.puzzleId == id && it.status == MinesStatus.SOLVED.name }
         GameDaily(
