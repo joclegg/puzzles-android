@@ -15,10 +15,20 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.joclegg.puzzles.core.ui.HexTileTrio
+import com.joclegg.puzzles.core.ui.hasHexName
 
 @Composable
 fun SightlinesGameIcon(modifier: Modifier = Modifier) {
     val colors = LocalSightlinesColors.current
+    if (hasHexName("Sightlines")) {
+        HexTileTrio(listOf(colors.blue, colors.blue, colors.red), modifier) { index ->
+            if (index < 2) {
+                Text("${2 - index}", color = colors.number, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+            }
+        }
+        return
+    }
     val squares = listOf(colors.blue to "2", colors.red to null, colors.blue to null, colors.blue to "1")
     Column(modifier.size(56.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         squares.chunked(2).forEach { row ->

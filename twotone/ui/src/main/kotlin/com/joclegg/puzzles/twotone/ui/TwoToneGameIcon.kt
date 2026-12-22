@@ -15,10 +15,16 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.joclegg.puzzles.core.ui.HexTileTrio
+import com.joclegg.puzzles.core.ui.hasHexName
 
 @Composable
 fun TwoToneGameIcon(modifier: Modifier = Modifier) {
     val colors = LocalTwoToneColors.current
+    if (hasHexName("Two Tone")) {
+        HexTileTrio(listOf(colors.red, colors.blue, colors.yellow), modifier)
+        return
+    }
     val squares = listOf(colors.red to null, colors.blue to null, colors.blue to null, colors.red to null)
     Column(modifier.size(56.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         squares.chunked(2).forEach { row ->
