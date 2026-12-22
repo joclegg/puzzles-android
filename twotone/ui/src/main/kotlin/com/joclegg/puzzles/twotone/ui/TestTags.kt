@@ -20,6 +20,9 @@ var SemanticsPropertyReceiver.tileGiven by TileGivenKey
 val TileBrokenKey = SemanticsPropertyKey<Boolean>("TileBroken")
 var SemanticsPropertyReceiver.tileBroken by TileBrokenKey
 
+val TileWrongKey = SemanticsPropertyKey<Boolean>("TileWrong")
+var SemanticsPropertyReceiver.tileWrong by TileWrongKey
+
 val TileHintKey = SemanticsPropertyKey<Boolean>("TileHint")
 var SemanticsPropertyReceiver.tileHint by TileHintKey
 

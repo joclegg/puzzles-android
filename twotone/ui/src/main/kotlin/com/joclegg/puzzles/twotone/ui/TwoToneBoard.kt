@@ -26,6 +26,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.joclegg.puzzles.twotone.core.data.MistakeCheck
 import com.joclegg.puzzles.twotone.engine.GameState
 import com.joclegg.puzzles.twotone.engine.Grid
 import com.joclegg.puzzles.twotone.engine.Hint
@@ -36,13 +37,14 @@ data class BoardUi(
     val grid: Grid,
     val givens: Set<Int>,
     val broken: Set<Int> = emptySet(),
+    val wrong: Set<Int> = emptySet(),
     val hintLine: Set<Int> = emptySet(),
     val hintTargets: Set<Int> = emptySet(),
     val hintTwin: Set<Int> = emptySet(),
     val showGivens: Boolean = false,
 )
 
-fun GameState.toBoardUi(markBrokenRules: Boolean): BoardUi {
+fun GameState.toBoardUi(mistakeCheck: MistakeCheck): BoardUi {
     val currentHint = hint
     return BoardUi(
         grid = grid,
@@ -51,8 +53,14 @@ fun GameState.toBoardUi(markBrokenRules: Boolean): BoardUi {
                 .filter(puzzle::isGiven)
                 .toSet(),
         broken =
-            if (markBrokenRules) {
+            if (mistakeCheck == MistakeCheck.BROKEN_RULES) {
                 brokenCells
+            } else {
+                emptySet()
+            },
+        wrong =
+            if (mistakeCheck == MistakeCheck.AFTER_NEXT_MOVE) {
+                settledMistakes.toSet()
             } else {
                 emptySet()
             },
@@ -161,6 +169,7 @@ private fun TileView(
     val tile = board.grid.tiles[cell]
     val given = cell in board.givens
     val broken = cell in board.broken
+    val wrong = cell in board.wrong
     val hinted = cell in board.hintTargets
     val (face, edge) =
         when (tile) {
@@ -192,7 +201,7 @@ private fun TileView(
                 when {
                     hinted -> Modifier.border(3.dp, colors.hintTarget, shape)
                     cell in board.hintTwin -> Modifier.border(3.dp, colors.hintTarget, shape)
-                    broken -> Modifier.border(3.dp, colors.broken, shape)
+                    broken || wrong -> Modifier.border(3.dp, colors.broken, shape)
                     else -> Modifier
                 },
             ).clickable { onTileClick(cell) }
@@ -201,6 +210,7 @@ private fun TileView(
                 this.tile = tile
                 tileGiven = given
                 tileBroken = broken
+                tileWrong = wrong
                 tileHint = hinted
             },
     ) {

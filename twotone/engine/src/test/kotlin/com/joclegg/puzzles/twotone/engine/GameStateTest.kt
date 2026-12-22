@@ -2,6 +2,7 @@ package com.joclegg.puzzles.twotone.engine
 
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.CsvSource
 import org.junit.jupiter.params.provider.EnumSource
 import org.junit.jupiter.params.provider.ValueSource
 import kotlin.test.assertEquals
@@ -55,6 +56,53 @@ class GameStateTest {
 
         // Assert
         assertEquals(played.grid, replayed.grid)
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        "1, ''",
+        "1 1 1 1, ''",
+        "1 3, 1",
+        "3 4 4 1, ''",
+        "1 1 1 3, ''",
+        "1 3 1 5, ''",
+    )
+    fun `given taps when mistakes are checked then only wrong tiles moved on from are found`(
+        taps: String,
+        wrong: String,
+    ) {
+        // Arrange
+        val game = taps.split(' ').fold(GameState(puzzle)) { state, cell -> state.tap(cell.toInt()) }
+
+        // Act
+        val mistakes = game.settledMistakes
+
+        // Assert
+        assertEquals(wrong, mistakes.joinToString(" "))
+    }
+
+    @Test
+    fun `given a wrong tile moved on from when the next move is undone then it is no longer found`() {
+        // Arrange
+        val game = GameState(puzzle).tap(1).tap(3)
+
+        // Act
+        val mistakes = game.undo().settledMistakes
+
+        // Assert
+        assertEquals(emptyList(), mistakes)
+    }
+
+    @Test
+    fun `given one empty tile when it is filled wrongly then it is found at once`() {
+        // Arrange
+        val game = GameState(Puzzle(solution.with(1, Tile.EMPTY), solution))
+
+        // Act
+        val mistakes = game.tap(1).settledMistakes
+
+        // Assert
+        assertEquals(listOf(1), mistakes)
     }
 
     @Test
