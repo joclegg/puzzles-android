@@ -29,13 +29,17 @@ fun HexTileTrio(
     modifier: Modifier = Modifier,
     label: @Composable (Int) -> Unit = {},
 ) {
-    HexTrio(modifier, label) {
-        colours.forEachIndexed { index, colour ->
-            val tile = path(corners(CENTRES[index], TILE_RADIUS))
-            drawPath(tile, colour)
-            drawPath(tile, colour, style = Stroke(3.2.dp.toPx(), join = StrokeJoin.Round))
-        }
-    }
+    HexTrio(
+        onDraw = {
+            colours.forEachIndexed { index, colour ->
+                val tile = path(corners(CENTRES[index], TILE_RADIUS))
+                drawPath(tile, colour)
+                drawPath(tile, colour, style = Stroke(3.2.dp.toPx(), join = StrokeJoin.Round))
+            }
+        },
+        modifier = modifier,
+        label = label,
+    )
 }
 
 @Composable
@@ -47,29 +51,33 @@ fun HexGridTrio(
     slashed: Boolean = false,
     label: @Composable (Int) -> Unit = {},
 ) {
-    HexTrio(modifier, label) {
-        val cells = CENTRES.map { corners(it, RADIUS) }
-        val (top, left, right) = cells
-        fills.forEachIndexed { index, fill ->
-            val cell = path(cells[index])
-            drawPath(cell, fill)
-            drawPath(cell, line, style = Stroke(1.dp.toPx()))
-        }
-        if (slashed) {
-            drawLine(line, top[5] * density, top[2] * density, strokeWidth = 1.dp.toPx())
-        }
-        if (outline != Color.Unspecified) {
-            val edge = listOf(top[4], top[5], top[0], top[1], top[2]) + right.subList(1, 5) + left.subList(3, 6)
-            drawPath(path(edge), outline, style = Stroke(2.4.dp.toPx(), join = StrokeJoin.Round))
-        }
-    }
+    HexTrio(
+        onDraw = {
+            val cells = CENTRES.map { corners(it, RADIUS) }
+            val (top, left, right) = cells
+            fills.forEachIndexed { index, fill ->
+                val cell = path(cells[index])
+                drawPath(cell, fill)
+                drawPath(cell, line, style = Stroke(1.dp.toPx()))
+            }
+            if (slashed) {
+                drawLine(line, top[5] * density, top[2] * density, strokeWidth = 1.dp.toPx())
+            }
+            if (outline != Color.Unspecified) {
+                val edge = listOf(top[4], top[5], top[0], top[1], top[2]) + right.subList(1, 5) + left.subList(3, 6)
+                drawPath(path(edge), outline, style = Stroke(2.4.dp.toPx(), join = StrokeJoin.Round))
+            }
+        },
+        modifier = modifier,
+        label = label,
+    )
 }
 
 @Composable
 private fun HexTrio(
-    modifier: Modifier,
-    label: @Composable (Int) -> Unit,
     onDraw: DrawScope.() -> Unit,
+    modifier: Modifier = Modifier,
+    label: @Composable (Int) -> Unit,
 ) {
     Box(modifier.size(56.dp)) {
         Canvas(Modifier.size(56.dp), onDraw)
