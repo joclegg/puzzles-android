@@ -2,7 +2,7 @@ package com.joclegg.puzzles.kakuro.engine
 
 val SQUARE_SIZES = listOf(6, 8, 10, 12)
 
-val SIZES = SQUARE_SIZES + HEX_SIZE + HEX_EASY_SIZE + HEX_HARD_SIZE
+val SIZES = SQUARE_SIZES + HEX_SIZES
 
 enum class RunDirection(
     val label: String,

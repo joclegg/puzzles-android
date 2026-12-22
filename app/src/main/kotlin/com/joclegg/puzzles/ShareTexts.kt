@@ -364,7 +364,7 @@ private suspend fun played(
                 app.mines.games.history
                     .first()
             Played(
-                MinesLevel.entries.map { level ->
+                MinesLevel.BY_DIFFICULTY.map { level ->
                     Slot(level.minesLabel(), level.name) { MinesRef.dailyId(it, level) }
                 },
                 history.filter { it.status == MinesStatus.SOLVED }.map {

@@ -28,7 +28,7 @@ class GameRepository(
 
     val dailies: Flow<List<DailyRecord>> = dao.observeDailies().distinctUntilChanged()
 
-    val stats: Flow<List<LevelStats>> = dao.observeHistory().map { rows -> Level.entries.map { level -> rows.statsFor(level) } }
+    val stats: Flow<List<LevelStats>> = dao.observeHistory().map { rows -> Level.BY_DIFFICULTY.map { level -> rows.statsFor(level) } }
 
     suspend fun get(id: Long): SavedGame? = dao.get(id)?.toModel()
 

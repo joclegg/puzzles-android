@@ -38,7 +38,7 @@ val HEX_DIMENSIONS: Map<Int, Pair<Int, Int>> =
     )
 val HEX_SIZES = listOf(HEX_EASY_SIZE, HEX_SIZE, HEX_HARD_SIZE)
 val SQUARE_SIZES = (4..9).toList()
-val SIZES = SQUARE_SIZES + HEX_SIZE + HEX_EASY_SIZE + HEX_HARD_SIZE
+val SIZES = SQUARE_SIZES + HEX_SIZES
 
 enum class Direction(
     val rowStep: Int,

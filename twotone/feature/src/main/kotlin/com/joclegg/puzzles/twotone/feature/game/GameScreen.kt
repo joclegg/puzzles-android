@@ -146,7 +146,7 @@ fun GameScreen(
                 )
             }
             if (state.showTutorial) {
-                HowToPlayButton(rules(state.pickColour, state.board.grid.hex), tutorial(state.pickColour), tour)
+                HowToPlayButton(rules(state.pickColour, state.board.grid.hex), tutorial(state.pickColour, state.board.grid.hex), tour)
             }
             Column {
                 IconButton(onClick = { menuOpen = true }, modifier = Modifier.testTag("game_menu").tourTarget(tour, "menu")) {
@@ -289,16 +289,25 @@ private fun rules(
         )
     }
 
-private fun tutorial(pickColour: Boolean): List<TourStep> =
-    listOf(
-        TourStep(
-            "board",
-            if (pickColour) {
-                "Choose a colour under the board, then tap tiles to paint them."
-            } else {
-                "Tap a tile to cycle it: red, blue, empty."
-            } + " No three of a colour in a line, and each row and column is half red, half blue.",
-        ),
+private fun tutorial(
+    pickColour: Boolean,
+    hex: Boolean,
+): List<TourStep> {
+    val tap =
+        when {
+            pickColour -> "Choose a colour under the board, then tap tiles to paint them."
+            hex -> "Tap a tile to cycle it: red, blue, yellow, empty."
+            else -> "Tap a tile to cycle it: red, blue, empty."
+        }
+    val rule =
+        if (hex) {
+            "No three of a colour in a line, and every line shares its tiles as evenly as it can between the three colours."
+        } else {
+            "No three of a colour in a line, and each row and column is half red, half blue."
+        }
+    return listOf(
+        TourStep("board", "$tap $rule"),
         TourStep("hint", "Stuck? The bulb points at the next step and explains it."),
         TourStep("menu", "Restart, new puzzle, show the solution and settings live in this menu."),
     )
+}

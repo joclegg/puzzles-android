@@ -38,6 +38,24 @@ class HintTest {
     }
 
     @Test
+    fun `given a hex board when a hint is asked for then its digit is right and its words fit the board`() {
+        // Arrange
+        val solution = HexGenerator.generate(1).solution!!
+        val boards =
+            (2..8).map { step ->
+                val givens = solution.mapIndexed { cell, digit -> digit.takeIf { cell % step == 0 } ?: 0 }
+                GameState(Puzzle(givens, solution))
+            }
+
+        // Act
+        val hints = boards.map { it.findHint()!! }
+
+        // Assert
+        assertEquals(hints.map { solution[it.cell] }, hints.map { it.digit })
+        assertEquals(emptyList(), hints.filter { Regex("row|column|box") in it.message })
+    }
+
+    @Test
     fun `given a wrong digit when a hint is asked for then it points at that cell first`() {
         // Arrange
         val cell = easyPuzzle.givens.indexOfFirst { it == 0 }

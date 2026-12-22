@@ -35,6 +35,8 @@ enum class Level(
         val SQUARE: List<Level> = listOf(EASY, MEDIUM, HARD)
 
         val HEX_LEVELS: List<Level> = listOf(HEX_EASY, HEX, HEX_HARD)
+
+        val BY_DIFFICULTY: List<Level> = SQUARE + HEX_LEVELS
     }
 }
 

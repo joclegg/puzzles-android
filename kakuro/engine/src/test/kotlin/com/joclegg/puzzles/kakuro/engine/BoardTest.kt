@@ -5,6 +5,12 @@ import kotlin.test.assertEquals
 
 class BoardTest {
     @Test
+    fun `given the sizes when they are listed then squares come first and hex boards follow, easiest first`() {
+        // Assert
+        assertEquals(listOf(6, 8, 10, 12, 5, 7, 9), SIZES)
+    }
+
+    @Test
     fun `given a filled grid when its runs are found then each has its cells, sum and clue cell`() {
         // Act
         val runs = small.runs
