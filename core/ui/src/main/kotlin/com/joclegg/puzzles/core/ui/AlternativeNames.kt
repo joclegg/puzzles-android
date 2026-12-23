@@ -43,6 +43,14 @@ object AlternativeNames {
         enabled: Boolean,
     ): String = session[title]?.takeIf { enabled }?.let(context::getString) ?: title
 
+    fun hasHexName(
+        title: String,
+        enabled: Boolean,
+        names: Map<String, Int> = session,
+    ): Boolean = enabled && names[title] in hexNames
+
+    private val hexNames = setOf(R.string.alternative_hexes, R.string.alternative_number_hexes)
+
     private val oopsquaresRules =
         listOf(
             "boom" to "oops",
@@ -99,6 +107,9 @@ fun minesText(text: String): String =
 
 @Composable
 fun gameName(title: String): String = AlternativeNames.name(LocalContext.current, title, LocalAlternativeNames.current)
+
+@Composable
+fun hasHexName(title: String): Boolean = AlternativeNames.hasHexName(title, LocalAlternativeNames.current)
 
 @Composable
 fun homeTitle(

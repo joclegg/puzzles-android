@@ -11,10 +11,20 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.joclegg.puzzles.core.ui.HexGridTrio
+import com.joclegg.puzzles.core.ui.hasHexName
 
 @Composable
 fun KakuroGameIcon(modifier: Modifier = Modifier) {
     val colors = LocalKakuroColors.current
+    if (hasHexName("Kakuro")) {
+        HexGridTrio(listOf(colors.block, colors.background, colors.background), colors.line, modifier, slashed = true) { index ->
+            if (index > 0) {
+                Text("$index", color = colors.digit, fontSize = 16.sp)
+            }
+        }
+        return
+    }
     Box(modifier.size(56.dp)) {
         Canvas(Modifier.size(56.dp)) {
             val cell = size.width / 2
