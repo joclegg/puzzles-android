@@ -19,12 +19,12 @@ enum class Toggle(
     REVERSE(Settings::reverse, default = false),
     ONE_TAP_MOVE(Settings::oneTapMove),
     WINNABLE_ONLY(Settings::winnableOnly),
-    WARN_UNWINNABLE(Settings::warnUnwinnable, default = false),
+    WARN_UNWINNABLE(Settings::warnUnwinnable),
     SHOW_TIMER(Settings::showTimer),
     SHOW_MOVE_COUNT(Settings::showMoveCount),
-    SHOW_HINTS(Settings::showHints, default = false),
+    SHOW_HINTS(Settings::showHints),
     SHOW_TUTORIAL(Settings::showTutorial),
-    ALLOW_REVEAL(Settings::allowReveal, default = false),
+    ALLOW_REVEAL(Settings::allowReveal),
 }
 
 data class Settings(
@@ -32,12 +32,12 @@ data class Settings(
     val reverse: Boolean = false,
     val oneTapMove: Boolean = true,
     val winnableOnly: Boolean = true,
-    val warnUnwinnable: Boolean = false,
+    val warnUnwinnable: Boolean = true,
     val showTimer: Boolean = true,
     val showMoveCount: Boolean = true,
-    val showHints: Boolean = false,
+    val showHints: Boolean = true,
     val showTutorial: Boolean = true,
-    val allowReveal: Boolean = false,
+    val allowReveal: Boolean = true,
     val hintStyle: HintStyle = HintStyle.POINT,
 ) {
     val order: BuildOrder

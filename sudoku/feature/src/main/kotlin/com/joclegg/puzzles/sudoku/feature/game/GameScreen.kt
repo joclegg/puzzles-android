@@ -3,8 +3,8 @@ package com.joclegg.puzzles.sudoku.feature.game
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.joclegg.puzzles.core.ui.BackButton
+import com.joclegg.puzzles.core.ui.BoardText
 import com.joclegg.puzzles.core.ui.WinDialog
 import com.joclegg.puzzles.core.ui.WinStat
 import com.joclegg.puzzles.core.ui.formatDuration
@@ -156,7 +157,9 @@ fun GameScreen(
             onSettings = onSettings,
             modifier = Modifier.padding(horizontal = 12.dp),
         )
-        SudokuBoard(board = state.board, onCellClick = onCellClick, modifier = Modifier.tourTarget(tour, "board"))
+        BoardText {
+            SudokuBoard(board = state.board, onCellClick = onCellClick, modifier = Modifier.tourTarget(tour, "board"))
+        }
         Text(
             state.hintMessage.orEmpty(),
             style = MaterialTheme.typography.titleSmall,
@@ -165,58 +168,60 @@ fun GameScreen(
         state.combinations?.let {
             Text(it, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(horizontal = 16.dp).testTag("combinations"))
         }
-        NumberPad(
-            onDigit = onDigitClick,
-            activeDigit = state.activeDigit.takeIf { state.inputMode == InputMode.DIGIT_FIRST },
-            doneDigits = state.doneDigits,
-            counts =
-                if (state.showDigitCounts) {
-                    state.digitCounts
-                } else {
-                    emptyList()
-                },
-            digits = state.board.grid.digits,
-            tools =
-                listOf(
-                    KeypadTool(
-                        icon = SudokuIcons.Eraser,
-                        description =
-                            if (state.inputMode == InputMode.DIGIT_FIRST) {
-                                stringResource(R.string.eraser_tap_cells_to_clear_them_tap)
-                            } else {
-                                stringResource(R.string.erase_the_selected_cell)
-                            },
-                        onClick = onErase,
-                        tag = "erase",
-                        on = state.eraserActive,
+        BoardText {
+            NumberPad(
+                onDigit = onDigitClick,
+                activeDigit = state.activeDigit.takeIf { state.inputMode == InputMode.DIGIT_FIRST },
+                doneDigits = state.doneDigits,
+                counts =
+                    if (state.showDigitCounts) {
+                        state.digitCounts
+                    } else {
+                        emptyList()
+                    },
+                digits = state.board.grid.digits,
+                tools =
+                    listOf(
+                        KeypadTool(
+                            icon = SudokuIcons.Eraser,
+                            description =
+                                if (state.inputMode == InputMode.DIGIT_FIRST) {
+                                    stringResource(R.string.eraser_tap_cells_to_clear_them_tap)
+                                } else {
+                                    stringResource(R.string.erase_the_selected_cell)
+                                },
+                            onClick = onErase,
+                            tag = "erase",
+                            on = state.eraserActive,
+                        ),
+                        KeypadTool(
+                            icon = SudokuIcons.Pencil,
+                            description =
+                                if (state.notesMode) {
+                                    stringResource(R.string.notes_on_numbers_go_in_as_pencil)
+                                } else {
+                                    stringResource(R.string.notes_off_tap_to_add_pencil_marks)
+                                },
+                            onClick = onToggleNotes,
+                            tag = "notes",
+                            on = state.notesMode,
+                        ),
+                        KeypadTool(
+                            icon = SudokuIcons.Mark,
+                            description =
+                                if (state.inputMode == InputMode.DIGIT_FIRST) {
+                                    stringResource(R.string.mark_tap_cells_to_box_them_in_red_tap)
+                                } else {
+                                    stringResource(R.string.box_the_selected_cell_in_red_to)
+                                },
+                            onClick = onMark,
+                            tag = "mark",
+                            on = state.markActive,
+                        ),
                     ),
-                    KeypadTool(
-                        icon = SudokuIcons.Pencil,
-                        description =
-                            if (state.notesMode) {
-                                stringResource(R.string.notes_on_numbers_go_in_as_pencil)
-                            } else {
-                                stringResource(R.string.notes_off_tap_to_add_pencil_marks)
-                            },
-                        onClick = onToggleNotes,
-                        tag = "notes",
-                        on = state.notesMode,
-                    ),
-                    KeypadTool(
-                        icon = SudokuIcons.Mark,
-                        description =
-                            if (state.inputMode == InputMode.DIGIT_FIRST) {
-                                stringResource(R.string.mark_tap_cells_to_box_them_in_red_tap)
-                            } else {
-                                stringResource(R.string.box_the_selected_cell_in_red_to)
-                            },
-                        onClick = onMark,
-                        tag = "mark",
-                        on = state.markActive,
-                    ),
-                ),
-            modifier = Modifier.padding(horizontal = 8.dp).tourTarget(tour, "pad"),
-        )
+                modifier = Modifier.padding(horizontal = 8.dp).tourTarget(tour, "pad"),
+            )
+        }
     }
 }
 
@@ -253,33 +258,34 @@ private fun GameHeader(
             PuzzleMenu(state, onRestart, onRevealSolution, onSettings, Modifier.tourTarget(tour, "menu"))
         }
         Row(Modifier.fillMaxWidth().padding(start = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            if (state.checking && state.showMistakeCount) {
-                Text(
-                    "Mistakes: ${state.mistakes}",
-                    color =
-                        if (state.mistakes > 0) {
-                            LocalSudokuColors.current.wrong
-                        } else {
-                            MaterialTheme.colorScheme.onSurfaceVariant
-                        },
-                    modifier = Modifier.padding(end = 12.dp).testTag("mistakes"),
-                )
+            FlowRow(Modifier.weight(1f), itemVerticalAlignment = Alignment.CenterVertically) {
+                if (state.checking && state.showMistakeCount) {
+                    Text(
+                        "Mistakes: ${state.mistakes}",
+                        color =
+                            if (state.mistakes > 0) {
+                                LocalSudokuColors.current.wrong
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            },
+                        modifier = Modifier.padding(end = 12.dp).testTag("mistakes"),
+                    )
+                }
+                if (state.revealed) {
+                    Text(
+                        stringResource(R.string.solution_shown),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.testTag("solution_shown"),
+                    )
+                } else if (state.showTimer) {
+                    Text(
+                        formatDuration(state.elapsedMs),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Medium,
+                        modifier = Modifier.testTag("timer"),
+                    )
+                }
             }
-            if (state.revealed) {
-                Text(
-                    stringResource(R.string.solution_shown),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.testTag("solution_shown"),
-                )
-            } else if (state.showTimer) {
-                Text(
-                    formatDuration(state.elapsedMs),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Medium,
-                    modifier = Modifier.testTag("timer"),
-                )
-            }
-            Spacer(Modifier.weight(1f))
             IconButton(onClick = onUndo, enabled = state.canUndo, modifier = Modifier.testTag("undo")) {
                 Icon(SudokuIcons.Undo, contentDescription = stringResource(R.string.undo_the_last_move))
             }

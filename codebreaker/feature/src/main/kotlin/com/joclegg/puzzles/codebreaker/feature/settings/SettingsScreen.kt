@@ -10,9 +10,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -27,6 +24,7 @@ import com.joclegg.puzzles.codebreaker.core.data.Settings
 import com.joclegg.puzzles.codebreaker.core.data.Toggle
 import com.joclegg.puzzles.codebreaker.feature.R
 import com.joclegg.puzzles.core.ui.BackButton
+import com.joclegg.puzzles.core.ui.SegmentedChoice
 
 @Composable
 fun SettingsRoute(
@@ -65,26 +63,25 @@ fun SettingsScreen(
                     detail = stringResource(R.string.show_a_number_on_each_peg),
                 )
                 Text(stringResource(R.string.entering_colours), style = MaterialTheme.typography.titleMedium)
-                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                    SegmentedButton(
-                        selected = !settings.colourFirst,
-                        onClick = { onToggle(Toggle.COLOUR_FIRST, false) },
-                        shape = SegmentedButtonDefaults.itemShape(0, 2),
-                        modifier = Modifier.testTag("setting_fill_from_left"),
-                        icon = {},
-                    ) {
-                        Text(stringResource(R.string.fill_from_left))
-                    }
-                    SegmentedButton(
-                        selected = settings.colourFirst,
-                        onClick = { onToggle(Toggle.COLOUR_FIRST, true) },
-                        shape = SegmentedButtonDefaults.itemShape(1, 2),
-                        modifier = Modifier.testTag("setting_colour_first"),
-                        icon = {},
-                    ) {
-                        Text(stringResource(R.string.colour_first))
-                    }
-                }
+                SegmentedChoice(
+                    options = listOf(false, true),
+                    selected = settings.colourFirst,
+                    label = { colourFirst ->
+                        if (colourFirst) {
+                            stringResource(R.string.colour_first)
+                        } else {
+                            stringResource(R.string.fill_from_left)
+                        }
+                    },
+                    tag = { colourFirst ->
+                        if (colourFirst) {
+                            "setting_colour_first"
+                        } else {
+                            "setting_fill_from_left"
+                        }
+                    },
+                    onSelect = { onToggle(Toggle.COLOUR_FIRST, it) },
+                )
                 Text(
                     if (settings.colourFirst) {
                         stringResource(R.string.colour_first_detail)

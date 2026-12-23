@@ -11,13 +11,16 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -50,6 +53,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
@@ -68,8 +72,15 @@ data class DailyLeft(
     val onClick: () -> Unit,
 )
 
-private val TILE_ROW_MAX_HEIGHT = 216.dp
+private class NextTile(
+    val kind: String,
+    val label: String,
+    val onClick: () -> Unit,
+    val tag: String? = null,
+)
+
 private val TILE_MAX_WIDTH = 120.dp
+private val BEHIND_WIDTH = 48.dp
 private const val TILES_PER_ROW = 3
 
 data class WinFriendRow(
@@ -185,136 +196,139 @@ fun WinDialog(
                     .border(1.dp, accent.copy(alpha = 0.3f), RoundedCornerShape(28.dp)),
         ) {
             Column {
-                Column(
-                    Modifier
-                        .fillMaxWidth()
-                        .background(
-                            Brush.verticalGradient(listOf(accent.copy(alpha = 0.3f), accent.copy(alpha = 0.08f), Color.Transparent)),
-                        ).padding(top = 24.dp, bottom = 12.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    Box(
-                        Modifier
-                            .scale(pop.value)
-                            .size(64.dp)
-                            .background(accent, CircleShape),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Icon(
-                            if (lost) {
-                                MenuIcons.Book
-                            } else {
-                                MenuIcons.Trophy
-                            },
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.surface,
-                            modifier = Modifier.size(32.dp),
-                        )
-                    }
-                    Text(
-                        title,
-                        style = MaterialTheme.typography.headlineSmall,
-                        fontWeight = FontWeight.Bold,
-                        textAlign = TextAlign.Center,
-                        modifier =
-                            Modifier
-                                .padding(top = 12.dp, start = 16.dp, end = 16.dp)
-                                .then(titleTag?.let { Modifier.testTag(it) } ?: Modifier),
-                    )
-                    if (newBest) {
-                        Text(
-                            stringResource(R.string.new_best),
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.surface,
-                            modifier =
-                                Modifier
-                                    .padding(top = 6.dp)
-                                    .clip(CircleShape)
-                                    .background(accent)
-                                    .padding(horizontal = 12.dp, vertical = 2.dp)
-                                    .testTag("new_best"),
-                        )
-                    }
-                }
-                if (celebrating) {
-                    AllGoldBanner(Modifier.padding(horizontal = 20.dp, vertical = 8.dp))
-                }
-                if (message != null) {
-                    Text(
-                        message,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 4.dp),
-                    )
-                }
-                if (stats.isNotEmpty()) {
-                    Row(Modifier.padding(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        stats.forEach { stat -> StatBox(stat, accent, Modifier.weight(1f)) }
-                    }
-                }
-                friends.challenge?.let { challenge ->
-                    Text(
-                        challenge,
-                        style = MaterialTheme.typography.bodyMedium,
-                        textAlign = TextAlign.Center,
-                        modifier =
-                            Modifier
-                                .padding(horizontal = 20.dp, vertical = 8.dp)
-                                .fillMaxWidth()
-                                .clip(RoundedCornerShape(12.dp))
-                                .background(accent.copy(alpha = 0.08f))
-                                .padding(horizontal = 12.dp, vertical = 8.dp)
-                                .testTag("challenge_result"),
-                    )
-                }
-                if (loadedFriends == null && !lost && shownPreview.expected > 0) {
-                    FriendsPlaceholder(shownPreview.expected + 1, Modifier.padding(horizontal = 20.dp, vertical = 8.dp))
-                } else if (friends.rows.size > 1 || friends.waiting.isNotEmpty()) {
-                    FriendsSection(friends, accent, Modifier.padding(horizontal = 20.dp, vertical = 8.dp))
-                }
-                if (dailies.isNotEmpty() || onNew != null) {
-                    Text(
-                        stringResource(R.string.play_next),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(start = 20.dp, top = 16.dp, bottom = 8.dp),
-                    )
-                    FlowRow(
+                Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
+                    Column(
                         Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 20.dp)
-                            .heightIn(max = TILE_ROW_MAX_HEIGHT)
-                            .verticalScroll(rememberScrollState()),
-                        maxItemsInEachRow = TILES_PER_ROW,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                            .background(
+                                Brush.verticalGradient(listOf(accent.copy(alpha = 0.3f), accent.copy(alpha = 0.08f), Color.Transparent)),
+                            ).padding(top = 24.dp, bottom = 12.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
-                        dailies.forEach { daily ->
-                            WinTile(
-                                stringResource(R.string.daily),
-                                daily.label,
-                                accent,
-                                daily.onClick,
-                                Modifier.weight(1f).widthIn(max = TILE_MAX_WIDTH),
+                        Box(
+                            Modifier
+                                .scale(pop.value)
+                                .size(64.dp)
+                                .background(accent, CircleShape),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(
+                                if (lost) {
+                                    MenuIcons.Book
+                                } else {
+                                    MenuIcons.Trophy
+                                },
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.surface,
+                                modifier = Modifier.size(32.dp),
                             )
                         }
-                        if (onNew != null) {
-                            WinTile(
-                                stringResource(R.string.new_label),
-                                newLabel.orEmpty(),
-                                accent,
-                                onNew,
-                                Modifier.weight(1f).widthIn(max = TILE_MAX_WIDTH).testTag(newTag),
+                        Text(
+                            title,
+                            style = MaterialTheme.typography.headlineSmall,
+                            fontWeight = FontWeight.Bold,
+                            textAlign = TextAlign.Center,
+                            modifier =
+                                Modifier
+                                    .padding(top = 12.dp, start = 16.dp, end = 16.dp)
+                                    .then(titleTag?.let { Modifier.testTag(it) } ?: Modifier),
+                        )
+                        if (newBest) {
+                            Text(
+                                stringResource(R.string.new_best),
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.surface,
+                                modifier =
+                                    Modifier
+                                        .padding(top = 6.dp)
+                                        .clip(CircleShape)
+                                        .background(accent)
+                                        .padding(horizontal = 12.dp, vertical = 2.dp)
+                                        .testTag("new_best"),
                             )
                         }
-                        repeat((TILES_PER_ROW - (dailies.size + listOfNotNull(onNew).size) % TILES_PER_ROW) % TILES_PER_ROW) {
-                            Spacer(Modifier.weight(1f))
+                    }
+                    if (celebrating) {
+                        AllGoldBanner(Modifier.padding(horizontal = 20.dp, vertical = 8.dp))
+                    }
+                    if (message != null) {
+                        Text(
+                            message,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 4.dp),
+                        )
+                    }
+                    if (stats.isNotEmpty()) {
+                        Row(
+                            Modifier.padding(horizontal = 20.dp).height(IntrinsicSize.Min),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            stats.forEach { stat -> StatBox(stat, accent, Modifier.weight(1f).fillMaxHeight()) }
+                        }
+                    }
+                    friends.challenge?.let { challenge ->
+                        Text(
+                            challenge,
+                            style = MaterialTheme.typography.bodyMedium,
+                            textAlign = TextAlign.Center,
+                            modifier =
+                                Modifier
+                                    .padding(horizontal = 20.dp, vertical = 8.dp)
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .background(accent.copy(alpha = 0.08f))
+                                    .padding(horizontal = 12.dp, vertical = 8.dp)
+                                    .testTag("challenge_result"),
+                        )
+                    }
+                    if (loadedFriends == null && !lost && shownPreview.expected > 0) {
+                        FriendsPlaceholder(shownPreview.expected + 1, Modifier.padding(horizontal = 20.dp, vertical = 8.dp))
+                    } else if (friends.rows.size > 1 || friends.waiting.isNotEmpty()) {
+                        FriendsSection(friends, accent, Modifier.padding(horizontal = 20.dp, vertical = 8.dp))
+                    }
+                    if (dailies.isNotEmpty() || onNew != null) {
+                        Text(
+                            stringResource(R.string.play_next),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(start = 20.dp, top = 16.dp, bottom = 8.dp),
+                        )
+                        val daily = stringResource(R.string.daily)
+                        val fresh = stringResource(R.string.new_label)
+                        val tiles =
+                            dailies.map { NextTile(daily, it.label, it.onClick) } +
+                                listOfNotNull(onNew?.let { NextTile(fresh, newLabel.orEmpty(), it, newTag) })
+                        Column(
+                            Modifier.fillMaxWidth().padding(horizontal = 20.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            tiles.chunked(TILES_PER_ROW).forEach { row ->
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    row.forEach { tile ->
+                                        Box(Modifier.weight(1f)) {
+                                            WinTile(
+                                                tile.kind,
+                                                tile.label,
+                                                accent,
+                                                tile.onClick,
+                                                Modifier
+                                                    .widthIn(max = TILE_MAX_WIDTH)
+                                                    .then(tile.tag?.let { Modifier.testTag(it) } ?: Modifier),
+                                            )
+                                        }
+                                    }
+                                    repeat(TILES_PER_ROW - row.size) {
+                                        Spacer(Modifier.weight(1f))
+                                    }
+                                }
+                            }
                         }
                     }
                 }
-                Row(
+                FlowRow(
                     Modifier.fillMaxWidth().padding(12.dp),
                     horizontalArrangement = Arrangement.End,
                 ) {
@@ -364,6 +378,7 @@ private fun FriendsPlaceholder(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun FriendsSection(
     friends: WinFriends,
@@ -392,28 +407,40 @@ private fun FriendsSection(
             ) {
                 Text("${row.rank}", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Column(Modifier.weight(1f)) {
-                    Text(
-                        row.name,
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontWeight =
-                            if (row.isMe) {
-                                FontWeight.SemiBold
-                            } else {
-                                FontWeight.Normal
-                            },
-                    )
+                    FlowRow(
+                        Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+                    ) {
+                        Text(
+                            row.name,
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight =
+                                if (row.isMe) {
+                                    FontWeight.SemiBold
+                                } else {
+                                    FontWeight.Normal
+                                },
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f),
+                        )
+                        Text(row.score, style = MaterialTheme.typography.bodyMedium)
+                        if (row.behind == null) {
+                            Spacer(Modifier.width(BEHIND_WIDTH))
+                        } else {
+                            Text(
+                                row.behind,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.widthIn(min = BEHIND_WIDTH),
+                                textAlign = TextAlign.End,
+                            )
+                        }
+                    }
                     if (row.details.isNotEmpty()) {
                         Text(row.details, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
-                Text(row.score, style = MaterialTheme.typography.bodyMedium)
-                Text(
-                    row.behind.orEmpty(),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.widthIn(min = 48.dp),
-                    textAlign = TextAlign.End,
-                )
             }
         }
         if (friends.waiting.isNotEmpty()) {
@@ -468,7 +495,7 @@ private fun StatBox(
         modifier
             .clip(RoundedCornerShape(12.dp))
             .background(accent.copy(alpha = 0.1f))
-            .padding(vertical = 8.dp),
+            .padding(horizontal = 4.dp, vertical = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Text(stat.label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -476,6 +503,7 @@ private fun StatBox(
             stat.value,
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.SemiBold,
+            textAlign = TextAlign.Center,
             modifier = stat.tag?.let { Modifier.testTag(it) } ?: Modifier,
         )
     }
@@ -502,6 +530,6 @@ private fun WinTile(
         verticalArrangement = Arrangement.Center,
     ) {
         Text(caption, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(label, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
+        FittedText(label, MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
     }
 }

@@ -13,7 +13,6 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -29,7 +28,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.joclegg.puzzles.core.ui.BackButton
+import com.joclegg.puzzles.core.ui.GameTopBar
 import com.joclegg.puzzles.core.ui.WinDialog
 import com.joclegg.puzzles.core.ui.WinStat
 import com.joclegg.puzzles.core.ui.formatDuration
@@ -92,10 +91,10 @@ fun GameScreen(
     var revealing by remember { mutableStateOf(false) }
     val tour = rememberTourState()
     Column(modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            BackButton(onHome)
-            Column(Modifier.weight(1f)) {
-                Text(state.title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.testTag("game_title"))
+        GameTopBar(
+            title = state.title,
+            onBack = onHome,
+            status = {
                 Row {
                     if (state.showTimer) {
                         Text(formatDuration(state.elapsedMs), modifier = Modifier.testTag("timer"))
@@ -107,7 +106,8 @@ fun GameScreen(
                         Text("Par ${state.par}", modifier = Modifier.testTag("par"))
                     }
                 }
-            }
+            },
+        ) {
             ToolButton(SlideOutIcons.Undo, stringResource(R.string.undo_the_last_move), onUndo, tag = "undo", enabled = state.canUndo)
             if (state.showHints) {
                 ToolButton(

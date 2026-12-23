@@ -15,18 +15,18 @@ enum class Toggle(
     val default: Boolean = false,
 ) {
     SHOW_TIMER(Settings::showTimer, default = true),
-    SHOW_MISTAKES(Settings::showMistakes),
-    ALLOW_REVEAL(Settings::allowReveal),
+    SHOW_MISTAKES(Settings::showMistakes, default = true),
+    ALLOW_REVEAL(Settings::allowReveal, default = true),
     SKIP_FILLED_CELLS(Settings::skipFilledCells, default = true),
-    SHOW_HINTS(Settings::showHints),
+    SHOW_HINTS(Settings::showHints, default = true),
 }
 
 data class Settings(
     val showTimer: Boolean = true,
-    val showMistakes: Boolean = false,
-    val allowReveal: Boolean = false,
+    val showMistakes: Boolean = true,
+    val allowReveal: Boolean = true,
     val skipFilledCells: Boolean = true,
-    val showHints: Boolean = false,
+    val showHints: Boolean = true,
     val hintStyle: HintStyle = HintStyle.POINT,
 )
 

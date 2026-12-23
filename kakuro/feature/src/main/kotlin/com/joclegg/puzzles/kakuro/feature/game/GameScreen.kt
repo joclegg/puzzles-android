@@ -29,7 +29,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.joclegg.puzzles.core.ui.BackButton
+import com.joclegg.puzzles.core.ui.BoardText
+import com.joclegg.puzzles.core.ui.GameTopBar
 import com.joclegg.puzzles.core.ui.WinDialog
 import com.joclegg.puzzles.core.ui.WinStat
 import com.joclegg.puzzles.core.ui.formatDuration
@@ -105,10 +106,10 @@ fun GameScreen(
     var revealing by remember { mutableStateOf(false) }
     val tour = rememberTourState()
     Column(modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            BackButton(onHome)
-            Column(Modifier.weight(1f)) {
-                Text(state.title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.testTag("game_title"))
+        GameTopBar(
+            title = state.title,
+            onBack = onHome,
+            status = {
                 Row {
                     if (state.showTimer) {
                         Text(formatDuration(state.elapsedMs), modifier = Modifier.testTag("timer"))
@@ -118,7 +119,8 @@ fun GameScreen(
                         Text("Mistakes ${state.mistakes}", modifier = Modifier.testTag("mistakes"))
                     }
                 }
-            }
+            },
+        ) {
             ToolButton(KakuroIcons.Undo, stringResource(R.string.undo_the_last_tap), onUndo, tag = "undo", enabled = state.canUndo)
             ToolButton(KakuroIcons.Redo, stringResource(R.string.redo_the_tap_you_undid), onRedo, tag = "redo", enabled = state.canRedo)
             if (state.showHints) {
@@ -172,15 +174,17 @@ fun GameScreen(
         }
         Spacer(Modifier.height(24.dp))
         Column(Modifier.weight(1f).fillMaxWidth()) {
-            KakuroBoard(
-                state.board,
-                onCellClick,
-                Modifier
-                    .weight(1f, fill = false)
-                    .align(Alignment.CenterHorizontally)
-                    .tourTarget(tour, "board")
-                    .padding(horizontal = 8.dp),
-            )
+            BoardText {
+                KakuroBoard(
+                    state.board,
+                    onCellClick,
+                    Modifier
+                        .weight(1f, fill = false)
+                        .align(Alignment.CenterHorizontally)
+                        .tourTarget(tour, "board")
+                        .padding(horizontal = 8.dp),
+                )
+            }
             Text(
                 state.hintMessage.orEmpty(),
                 style = MaterialTheme.typography.titleSmall,
@@ -195,48 +199,50 @@ fun GameScreen(
                 )
             }
         }
-        NumberPad(
-            onDigitClick,
-            Modifier.padding(start = 8.dp, end = 8.dp, top = 8.dp, bottom = 16.dp).tourTarget(tour, "pad"),
-            activeDigit = state.activeDigit,
-            doneDigits = state.doneDigits,
-            tools =
-                listOf(
-                    KeypadTool(
-                        KakuroIcons.Eraser,
-                        when {
-                            !state.digitFirst -> stringResource(R.string.clear_the_selected_cell)
-                            state.eraserActive -> stringResource(R.string.erase_is_on_tap_cells_to_clear_them)
-                            else -> stringResource(R.string.turn_on_erase_then_tap_cells_to_clear)
-                        },
-                        onErase,
-                        tag = "erase",
-                        on = state.eraserActive,
+        BoardText {
+            NumberPad(
+                onDigitClick,
+                Modifier.padding(start = 8.dp, end = 8.dp, top = 8.dp, bottom = 16.dp).tourTarget(tour, "pad"),
+                activeDigit = state.activeDigit,
+                doneDigits = state.doneDigits,
+                tools =
+                    listOf(
+                        KeypadTool(
+                            KakuroIcons.Eraser,
+                            when {
+                                !state.digitFirst -> stringResource(R.string.clear_the_selected_cell)
+                                state.eraserActive -> stringResource(R.string.erase_is_on_tap_cells_to_clear_them)
+                                else -> stringResource(R.string.turn_on_erase_then_tap_cells_to_clear)
+                            },
+                            onErase,
+                            tag = "erase",
+                            on = state.eraserActive,
+                        ),
+                        KeypadTool(
+                            KakuroIcons.Pencil,
+                            if (state.notesMode) {
+                                stringResource(R.string.notes_are_on_digits_go_in_as_notes)
+                            } else {
+                                stringResource(R.string.notes_are_off_digits_go_in_as_answers)
+                            },
+                            onToggleNotes,
+                            tag = "notes",
+                            on = state.notesMode,
+                        ),
+                        KeypadTool(
+                            KakuroIcons.Mark,
+                            if (state.digitFirst) {
+                                stringResource(R.string.mark_tap_cells_to_box_them_in_red_tap)
+                            } else {
+                                stringResource(R.string.box_the_selected_cell_in_red_to)
+                            },
+                            onMark,
+                            tag = "mark",
+                            on = state.markActive,
+                        ),
                     ),
-                    KeypadTool(
-                        KakuroIcons.Pencil,
-                        if (state.notesMode) {
-                            stringResource(R.string.notes_are_on_digits_go_in_as_notes)
-                        } else {
-                            stringResource(R.string.notes_are_off_digits_go_in_as_answers)
-                        },
-                        onToggleNotes,
-                        tag = "notes",
-                        on = state.notesMode,
-                    ),
-                    KeypadTool(
-                        KakuroIcons.Mark,
-                        if (state.digitFirst) {
-                            stringResource(R.string.mark_tap_cells_to_box_them_in_red_tap)
-                        } else {
-                            stringResource(R.string.box_the_selected_cell_in_red_to)
-                        },
-                        onMark,
-                        tag = "mark",
-                        on = state.markActive,
-                    ),
-                ),
-        )
+            )
+        }
     }
     if (revealing) {
         AlertDialog(

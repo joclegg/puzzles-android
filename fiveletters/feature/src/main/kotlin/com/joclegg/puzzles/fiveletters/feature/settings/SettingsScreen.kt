@@ -10,9 +10,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -24,6 +21,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.joclegg.puzzles.core.ui.BackButton
+import com.joclegg.puzzles.core.ui.SegmentedChoice
 import com.joclegg.puzzles.fiveletters.core.data.Settings
 import com.joclegg.puzzles.fiveletters.core.data.Toggle
 import com.joclegg.puzzles.fiveletters.feature.R
@@ -72,26 +70,25 @@ fun SettingsScreen(
                     detail = stringResource(R.string.orange_and_blue_instead_of_green_and),
                 )
                 Text(stringResource(R.string.entering_letters), style = MaterialTheme.typography.titleMedium)
-                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                    SegmentedButton(
-                        selected = !settings.letterFirst,
-                        onClick = { onToggle(Toggle.LETTER_FIRST, false) },
-                        shape = SegmentedButtonDefaults.itemShape(0, 2),
-                        modifier = Modifier.testTag("setting_fill_from_left"),
-                        icon = {},
-                    ) {
-                        Text(stringResource(R.string.fill_from_left))
-                    }
-                    SegmentedButton(
-                        selected = settings.letterFirst,
-                        onClick = { onToggle(Toggle.LETTER_FIRST, true) },
-                        shape = SegmentedButtonDefaults.itemShape(1, 2),
-                        modifier = Modifier.testTag("setting_letter_first"),
-                        icon = {},
-                    ) {
-                        Text(stringResource(R.string.letter_first))
-                    }
-                }
+                SegmentedChoice(
+                    options = listOf(false, true),
+                    selected = settings.letterFirst,
+                    label = { letterFirst ->
+                        if (letterFirst) {
+                            stringResource(R.string.letter_first)
+                        } else {
+                            stringResource(R.string.fill_from_left)
+                        }
+                    },
+                    tag = { letterFirst ->
+                        if (letterFirst) {
+                            "setting_letter_first"
+                        } else {
+                            "setting_fill_from_left"
+                        }
+                    },
+                    onSelect = { onToggle(Toggle.LETTER_FIRST, it) },
+                )
                 Text(
                     if (settings.letterFirst) {
                         stringResource(R.string.letter_first_detail)

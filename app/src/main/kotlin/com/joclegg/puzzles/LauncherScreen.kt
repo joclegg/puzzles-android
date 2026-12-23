@@ -2,6 +2,7 @@ package com.joclegg.puzzles
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -121,22 +122,28 @@ fun LauncherScreen(
                 )
             }
         }
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.puzzles), style = MaterialTheme.typography.headlineLarge, modifier = Modifier.weight(1f))
-            if (account == null) {
-                OutlinedButton(onClick = { choosingSignIn = true }, modifier = Modifier.testTag("sign_in")) {
-                    Text(stringResource(R.string.sign_in_to_sync))
+        FlowRow(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            itemVerticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(stringResource(R.string.puzzles), style = MaterialTheme.typography.headlineLarge)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (account == null) {
+                    OutlinedButton(onClick = { choosingSignIn = true }, modifier = Modifier.testTag("sign_in")) {
+                        Text(stringResource(R.string.sign_in_to_sync))
+                    }
+                } else {
+                    OutlinedButton(onClick = onSignOutClick, modifier = Modifier.testTag("sign_out")) {
+                        Text(stringResource(R.string.sign_out))
+                    }
                 }
-            } else {
-                OutlinedButton(onClick = onSignOutClick, modifier = Modifier.testTag("sign_out")) {
-                    Text(stringResource(R.string.sign_out))
+                IconButton(onClick = onHistoryClick, modifier = Modifier.testTag("history")) {
+                    Icon(MenuIcons.History, contentDescription = stringResource(R.string.history))
                 }
-            }
-            IconButton(onClick = onHistoryClick, modifier = Modifier.testTag("history")) {
-                Icon(MenuIcons.History, contentDescription = stringResource(R.string.history))
-            }
-            IconButton(onClick = onSettingsClick, modifier = Modifier.testTag("settings")) {
-                Icon(SudokuIcons.Settings, contentDescription = stringResource(R.string.settings))
+                IconButton(onClick = onSettingsClick, modifier = Modifier.testTag("settings")) {
+                    Icon(SudokuIcons.Settings, contentDescription = stringResource(R.string.settings))
+                }
             }
         }
         GameCard(

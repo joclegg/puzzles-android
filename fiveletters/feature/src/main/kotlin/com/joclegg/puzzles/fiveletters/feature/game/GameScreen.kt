@@ -2,10 +2,8 @@ package com.joclegg.puzzles.fiveletters.feature.game
 
 import android.content.Intent
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
@@ -30,7 +28,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.joclegg.puzzles.core.ui.AlternativeNames
-import com.joclegg.puzzles.core.ui.BackButton
+import com.joclegg.puzzles.core.ui.BoardText
+import com.joclegg.puzzles.core.ui.GameTopBar
 import com.joclegg.puzzles.core.ui.LocalAlternativeNames
 import com.joclegg.puzzles.core.ui.WinDialog
 import com.joclegg.puzzles.fiveletters.feature.R
@@ -106,14 +105,15 @@ fun GameScreen(
     var menuOpen by remember { mutableStateOf(false) }
     var resultClosed by remember { mutableStateOf(false) }
     Column(modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            BackButton(onHome)
-            Column(Modifier.weight(1f)) {
-                Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.testTag("game_title"))
+        GameTopBar(
+            title = title,
+            onBack = onHome,
+            status = {
                 if (state.hardMode) {
                     Text(stringResource(R.string.hard_mode), style = MaterialTheme.typography.labelMedium)
                 }
-            }
+            },
+        ) {
             if (state.won || state.lost) {
                 ToolButton(FiveLettersIcons.Share, stringResource(R.string.share_your_result), onShare, tag = "share")
             }
@@ -150,24 +150,28 @@ fun GameScreen(
             }
         }
         Spacer(Modifier.height(12.dp))
-        WordBoard(
-            state.board,
-            Modifier.tourTarget(tour, "board").weight(1f, fill = false).padding(horizontal = 12.dp),
-            onSlotClick = onSlotClick,
-        )
+        BoardText {
+            WordBoard(
+                state.board,
+                Modifier.tourTarget(tour, "board").weight(1f, fill = false).padding(horizontal = 12.dp),
+                onSlotClick = onSlotClick,
+            )
+        }
         Text(
             (state.message ?: state.hint).orEmpty(),
             style = MaterialTheme.typography.titleSmall,
             modifier = Modifier.padding(vertical = 8.dp).testTag("message"),
         )
-        Keyboard(
-            letterMarks = state.board.letterMarks,
-            onLetterClick = onLetterClick,
-            onEnterClick = onEnterClick,
-            onDeleteClick = onDeleteClick,
-            selectedLetter = state.board.selectedLetter,
-            modifier = Modifier.padding(start = 6.dp, end = 6.dp, bottom = 12.dp).tourTarget(tour, "keyboard"),
-        )
+        BoardText {
+            Keyboard(
+                letterMarks = state.board.letterMarks,
+                onLetterClick = onLetterClick,
+                onEnterClick = onEnterClick,
+                onDeleteClick = onDeleteClick,
+                selectedLetter = state.board.selectedLetter,
+                modifier = Modifier.padding(start = 6.dp, end = 6.dp, bottom = 12.dp).tourTarget(tour, "keyboard"),
+            )
+        }
     }
     if (revealing) {
         AlertDialog(

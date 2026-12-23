@@ -14,9 +14,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -28,15 +25,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import com.joclegg.puzzles.core.ui.BackButton
 import com.joclegg.puzzles.core.ui.ContinueCard
@@ -50,6 +49,7 @@ import com.joclegg.puzzles.core.ui.MenuIcons
 import com.joclegg.puzzles.core.ui.MenuSection
 import com.joclegg.puzzles.core.ui.MenuTile
 import com.joclegg.puzzles.core.ui.R
+import com.joclegg.puzzles.core.ui.SegmentedChoice
 import com.joclegg.puzzles.core.ui.TileGrid
 import com.joclegg.puzzles.core.ui.formatDuration
 import com.joclegg.puzzles.core.ui.rememberDailyShare
@@ -107,15 +107,7 @@ fun GameHomeScaffold(
         modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(20.dp),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            BackButton(onBack)
-            Text(
-                title,
-                style = MaterialTheme.typography.headlineLarge,
-                maxLines = 1,
-                autoSize = TextAutoSize.StepBased(maxFontSize = MaterialTheme.typography.headlineLarge.fontSize),
-                modifier = Modifier.weight(1f),
-            )
+        HomeHeader(title, onBack) {
             LocalDailyCalendars.current.onFriends?.let { onFriends ->
                 IconButton(onClick = { onFriends(calendarGame) }, modifier = Modifier.testTag("friends_times")) {
                     Icon(MenuIcons.Friends, contentDescription = stringResource(R.string.friends_times))
@@ -137,6 +129,70 @@ fun GameHomeScaffold(
         GameHero(tagline, accent) { gameIcon() }
         CompositionLocalProvider(LocalHomeGame provides calendarGame) {
             content()
+        }
+    }
+}
+
+private val SMALLEST_TITLE = 88.dp
+
+@Composable
+private fun HomeHeader(
+    title: String,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+    actions: @Composable () -> Unit,
+) {
+    val smallestTitle = SMALLEST_TITLE * LocalDensity.current.fontScale
+    Layout(
+        contents =
+            listOf(
+                { BackButton(onBack) },
+                {
+                    Text(
+                        title,
+                        style = MaterialTheme.typography.headlineLarge,
+                        maxLines = 1,
+                        autoSize = TextAutoSize.StepBased(maxFontSize = MaterialTheme.typography.headlineLarge.fontSize),
+                    )
+                },
+                { Row { actions() } },
+            ),
+        modifier = modifier.fillMaxWidth(),
+    ) { (backs, titles, tools), constraints ->
+        val width = constraints.maxWidth
+        val back = backs.first().measure(Constraints(maxWidth = width))
+        val tool = tools.first().measure(Constraints(maxWidth = width))
+        val between = width - back.width - tool.width
+        val oneRow = between >= smallestTitle.roundToPx()
+        val titleWidth =
+            if (oneRow) {
+                between
+            } else {
+                width - back.width
+            }
+        val heading = titles.first().measure(Constraints(maxWidth = titleWidth.coerceAtLeast(0)))
+        val firstRow =
+            if (oneRow) {
+                maxOf(back.height, heading.height, tool.height)
+            } else {
+                maxOf(back.height, heading.height)
+            }
+        val height =
+            if (oneRow) {
+                firstRow
+            } else {
+                firstRow + tool.height
+            }
+        layout(width, height) {
+            back.placeRelative(0, (firstRow - back.height) / 2)
+            heading.placeRelative(back.width, (firstRow - heading.height) / 2)
+            val toolTop =
+                if (oneRow) {
+                    (firstRow - tool.height) / 2
+                } else {
+                    firstRow
+                }
+            tool.placeRelative(width - tool.width, toolTop)
         }
     }
 }
@@ -192,21 +248,17 @@ fun <O, G : Any> ColumnScope.StandardHomeSections(
         )
     }
     if (config.modes.isNotEmpty()) {
-        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-            config.modes.forEachIndexed { index, each ->
-                SegmentedButton(
-                    selected = index == modeIndex,
-                    onClick = {
-                        ownMode = index
-                        onModeChange(index)
-                    },
-                    shape = SegmentedButtonDefaults.itemShape(index, config.modes.size),
-                    modifier = Modifier.testTag("mode_${each.name.lowercase()}"),
-                ) {
-                    Text(each.name)
-                }
-            }
-        }
+        SegmentedChoice(
+            options = config.modes.indices.toList(),
+            selected = modeIndex,
+            label = { config.modes[it].name },
+            tag = { "mode_${config.modes[it].name.lowercase()}" },
+            onSelect = {
+                ownMode = it
+                onModeChange(it)
+            },
+            icon = { option -> MenuIcons.Check.takeIf { option == modeIndex } },
+        )
     }
     MenuSection(stringResource(R.string.today), aside = todayLabel()) {
         TileGrid(count = options.size, columns = mode?.dailyColumns ?: config.dailyColumns) { index, tileModifier ->

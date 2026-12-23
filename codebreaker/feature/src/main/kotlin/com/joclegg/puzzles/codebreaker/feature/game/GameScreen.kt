@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -46,7 +45,8 @@ import com.joclegg.puzzles.codebreaker.ui.TourStep
 import com.joclegg.puzzles.codebreaker.ui.dialogTestTags
 import com.joclegg.puzzles.codebreaker.ui.rememberTourState
 import com.joclegg.puzzles.codebreaker.ui.tourTarget
-import com.joclegg.puzzles.core.ui.BackButton
+import com.joclegg.puzzles.core.ui.BoardText
+import com.joclegg.puzzles.core.ui.GameTopBar
 import com.joclegg.puzzles.core.ui.WinDialog
 import com.joclegg.puzzles.core.ui.WinStat
 import com.joclegg.puzzles.core.ui.formatDuration
@@ -103,14 +103,15 @@ fun GameScreen(
     var revealing by remember { mutableStateOf(false) }
     val tour = rememberTourState()
     Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            BackButton(onHome)
-            Column(Modifier.weight(1f)) {
-                Text(state.title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.testTag("game_title"))
+        GameTopBar(
+            title = state.title,
+            onBack = onHome,
+            status = {
                 if (state.showTimer) {
                     Text(formatDuration(state.elapsedMs), modifier = Modifier.testTag("timer"))
                 }
-            }
+            },
+        ) {
             if (state.showHints) {
                 ToolButton(
                     CodeBreakerIcons.Hint,
@@ -177,17 +178,21 @@ fun GameScreen(
             modifier = Modifier.testTag("guesses_left"),
         )
         Spacer(Modifier.height(8.dp))
-        CodeBreakerBoard(state.board, state.showNumbers, onSlotClick, Modifier.tourTarget(tour, "board"))
+        BoardText {
+            CodeBreakerBoard(state.board, state.showNumbers, onSlotClick, Modifier.tourTarget(tour, "board"))
+        }
         Spacer(Modifier.height(16.dp))
         if (!state.over) {
-            Palette(
-                state.colours,
-                state.showNumbers,
-                state.canPlace,
-                onColourClick,
-                Modifier.padding(horizontal = 16.dp).tourTarget(tour, "palette"),
-                selectedColour = state.selectedColour,
-            )
+            BoardText {
+                Palette(
+                    state.colours,
+                    state.showNumbers,
+                    state.canPlace,
+                    onColourClick,
+                    Modifier.padding(horizontal = 16.dp).tourTarget(tour, "palette"),
+                    selectedColour = state.selectedColour,
+                )
+            }
             Spacer(Modifier.height(12.dp))
             Button(onClick = onCheck, enabled = state.canCheck, modifier = Modifier.testTag("check")) {
                 Text(stringResource(R.string.check))

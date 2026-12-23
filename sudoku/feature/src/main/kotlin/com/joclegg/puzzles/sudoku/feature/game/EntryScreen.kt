@@ -9,9 +9,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -24,6 +21,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.joclegg.puzzles.core.ui.BackButton
+import com.joclegg.puzzles.core.ui.BoardText
+import com.joclegg.puzzles.core.ui.MenuIcons
+import com.joclegg.puzzles.core.ui.SegmentedChoice
 import com.joclegg.puzzles.sudoku.core.data.GameMode
 import com.joclegg.puzzles.sudoku.core.data.SQUARE_MODES
 import com.joclegg.puzzles.sudoku.engine.CageProblem
@@ -95,36 +95,36 @@ fun EntryScreen(
                 modifier = Modifier.testTag("entry_status"),
             )
         }
-        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-            SQUARE_MODES.forEachIndexed { index, option ->
-                SegmentedButton(
-                    selected = state.mode == option,
-                    onClick = { onModeChange(option) },
-                    shape = SegmentedButtonDefaults.itemShape(index, SQUARE_MODES.size),
-                    modifier = Modifier.testTag("entry_${option.name.lowercase()}"),
-                ) {
-                    Text(
-                        if (option == GameMode.CLASSIC) {
-                            stringResource(R.string.classic)
-                        } else {
-                            stringResource(R.string.killer)
-                        },
-                    )
-                }
-            }
-        }
-        SudokuBoard(board = state.board, onCellClick = onCellClick)
-        NumberPad(
-            onDigit = onDigitClick,
-            activeDigit = state.activeDigit.takeIf { state.inputMode == InputMode.DIGIT_FIRST && !state.cageTool },
-            counts =
-                if (state.cageTool) {
-                    emptyList()
+        SegmentedChoice(
+            options = SQUARE_MODES,
+            selected = state.mode,
+            label = {
+                if (it == GameMode.CLASSIC) {
+                    stringResource(R.string.classic)
                 } else {
-                    state.digitCounts
-                },
-            tools = entryTools(state, killer, onToggleCageTool, onConfirmCage, onErase, onClear),
+                    stringResource(R.string.killer)
+                }
+            },
+            tag = { "entry_${it.name.lowercase()}" },
+            onSelect = onModeChange,
+            icon = { option -> MenuIcons.Check.takeIf { option == state.mode } },
         )
+        BoardText {
+            SudokuBoard(board = state.board, onCellClick = onCellClick)
+        }
+        BoardText {
+            NumberPad(
+                onDigit = onDigitClick,
+                activeDigit = state.activeDigit.takeIf { state.inputMode == InputMode.DIGIT_FIRST && !state.cageTool },
+                counts =
+                    if (state.cageTool) {
+                        emptyList()
+                    } else {
+                        state.digitCounts
+                    },
+                tools = entryTools(state, killer, onToggleCageTool, onConfirmCage, onErase, onClear),
+            )
+        }
         when {
             state.problem == EntryProblem.CLASH -> {
                 ProblemText(stringResource(R.string.some_numbers_clash_fix_the_red_cells))

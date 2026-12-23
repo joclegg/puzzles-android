@@ -11,9 +11,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -25,6 +22,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.joclegg.puzzles.core.ui.BackButton
+import com.joclegg.puzzles.core.ui.SegmentedChoice
 import com.joclegg.puzzles.solitaire.core.data.HintStyle
 import com.joclegg.puzzles.solitaire.core.data.Settings
 import com.joclegg.puzzles.solitaire.core.data.Toggle
@@ -69,7 +67,7 @@ fun SettingsScreen(
             }
         }
         SettingsCard(title = stringResource(R.string.play)) {
-            Choice(
+            SegmentedChoice(
                 options = DrawMode.entries,
                 selected = settings.drawMode,
                 label = { it.label() },
@@ -124,28 +122,6 @@ fun SettingsScreen(
             if (settings.showHints) {
                 HintStyleRow(settings.hintStyle, onHintStyleChange)
             }
-        }
-    }
-}
-
-@Composable
-private fun <T> Choice(
-    options: List<T>,
-    selected: T,
-    label: (T) -> String,
-    tag: (T) -> String,
-    onSelect: (T) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    SingleChoiceSegmentedButtonRow(modifier.fillMaxWidth()) {
-        options.forEachIndexed { index, option ->
-            SegmentedButton(
-                selected = selected == option,
-                onClick = { onSelect(option) },
-                shape = SegmentedButtonDefaults.itemShape(index, options.size),
-                modifier = Modifier.testTag(tag(option)),
-                icon = {},
-            ) { Text(label(option), maxLines = 1) }
         }
     }
 }

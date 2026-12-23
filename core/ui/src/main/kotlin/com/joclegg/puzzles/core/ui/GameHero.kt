@@ -46,7 +46,7 @@ fun GameHero(
                 .background(MaterialTheme.colorScheme.surface, iconShape),
             contentAlignment = Alignment.Center,
         ) {
-            icon()
+            BoardText(icon)
         }
         Text(tagline, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }

@@ -32,9 +32,9 @@ data class Settings(
     val tapToFlag: Boolean = false,
     val flagHighlight: Boolean = true,
     val notes: Boolean = false,
-    val showHints: Boolean = false,
+    val showHints: Boolean = true,
     val showTutorial: Boolean = true,
-    val allowReveal: Boolean = false,
+    val allowReveal: Boolean = true,
 )
 
 class SettingsRepository(
@@ -51,9 +51,9 @@ class SettingsRepository(
                 tapToFlag = prefs[Toggle.TAP_TO_FLAG.key] ?: false,
                 flagHighlight = prefs[Toggle.FLAG_HIGHLIGHT.key] ?: true,
                 notes = prefs[Toggle.NOTES.key] ?: false,
-                showHints = prefs[Toggle.SHOW_HINTS.key] ?: false,
+                showHints = prefs[Toggle.SHOW_HINTS.key] ?: true,
                 showTutorial = prefs[Toggle.SHOW_TUTORIAL.key] ?: true,
-                allowReveal = prefs[Toggle.ALLOW_REVEAL.key] ?: false,
+                allowReveal = prefs[Toggle.ALLOW_REVEAL.key] ?: true,
             )
         }
 

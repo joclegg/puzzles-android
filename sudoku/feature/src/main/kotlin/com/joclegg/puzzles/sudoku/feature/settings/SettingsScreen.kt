@@ -7,16 +7,11 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.PrimaryTabRow
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
@@ -33,6 +28,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.joclegg.puzzles.core.data.CombinationOrder
 import com.joclegg.puzzles.core.ui.BackButton
+import com.joclegg.puzzles.core.ui.SegmentedChoice
 import com.joclegg.puzzles.sudoku.core.data.DigitCounts
 import com.joclegg.puzzles.sudoku.core.data.GameMode
 import com.joclegg.puzzles.sudoku.core.data.HintStyle
@@ -116,7 +112,7 @@ fun SettingsScreen(
             }
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Section(stringResource(R.string.mistakes))
-                Choice(
+                SegmentedChoice(
                     options = MistakeCheck.entries,
                     selected = current.mistakeCheck,
                     label = { mistakeLabel(it) },
@@ -182,7 +178,7 @@ fun SettingsScreen(
                     detail = stringResource(R.string.when_you_place_a_number),
                 )
                 Text(stringResource(R.string.number_counts))
-                Choice(
+                SegmentedChoice(
                     options = DigitCounts.entries,
                     selected = current.digitCounts,
                     label = {
@@ -231,7 +227,7 @@ fun SettingsScreen(
                     )
                     if (current.showCombinations) {
                         Text(stringResource(R.string.sum_helper_order))
-                        Choice(
+                        SegmentedChoice(
                             options = CombinationOrder.entries,
                             selected = current.combinationOrder,
                             label = {
@@ -271,35 +267,26 @@ private fun InputModeChoice(
     modifier: Modifier = Modifier,
 ) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-            InputMode.entries.forEachIndexed { index, option ->
-                SegmentedButton(
-                    selected = inputMode == option,
-                    onClick = { onChange(option) },
-                    shape = SegmentedButtonDefaults.itemShape(index, InputMode.entries.size),
-                    modifier = Modifier.testTag("setting_${option.name.lowercase()}"),
-                    icon = {
-                        Icon(
-                            if (option == InputMode.CELL_FIRST) {
-                                SudokuIcons.CellFirst
-                            } else {
-                                SudokuIcons.NumberFirst
-                            },
-                            contentDescription = null,
-                            modifier = Modifier.size(SegmentedButtonDefaults.IconSize),
-                        )
-                    },
-                ) {
-                    Text(
-                        if (option == InputMode.CELL_FIRST) {
-                            stringResource(R.string.cell_first)
-                        } else {
-                            stringResource(R.string.number_first)
-                        },
-                    )
+        SegmentedChoice(
+            options = InputMode.entries,
+            selected = inputMode,
+            label = {
+                if (it == InputMode.CELL_FIRST) {
+                    stringResource(R.string.cell_first)
+                } else {
+                    stringResource(R.string.number_first)
                 }
-            }
-        }
+            },
+            tag = { "setting_${it.name.lowercase()}" },
+            onSelect = onChange,
+            icon = {
+                if (it == InputMode.CELL_FIRST) {
+                    SudokuIcons.CellFirst
+                } else {
+                    SudokuIcons.NumberFirst
+                }
+            },
+        )
         Hint(
             if (inputMode == InputMode.CELL_FIRST) {
                 stringResource(R.string.tap_a_cell_then_pick_its_number_try)
@@ -307,28 +294,6 @@ private fun InputModeChoice(
                 stringResource(R.string.pick_a_number_then_tap_every_cell_it)
             },
         )
-    }
-}
-
-@Composable
-private fun <T> Choice(
-    options: List<T>,
-    selected: T,
-    label: (T) -> String,
-    tag: (T) -> String,
-    onSelect: (T) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    SingleChoiceSegmentedButtonRow(modifier.fillMaxWidth()) {
-        options.forEachIndexed { index, option ->
-            SegmentedButton(
-                selected = selected == option,
-                onClick = { onSelect(option) },
-                shape = SegmentedButtonDefaults.itemShape(index, options.size),
-                modifier = Modifier.testTag(tag(option)),
-                icon = {},
-            ) { Text(label(option), maxLines = 1) }
-        }
     }
 }
 
@@ -342,7 +307,7 @@ private fun StyleChoice(
 ) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(title)
-        Choice(
+        SegmentedChoice(
             options = HighlightStyle.entries,
             selected = selected,
             label = {

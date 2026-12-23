@@ -17,30 +17,30 @@ enum class Toggle(
     val read: (Settings) -> Boolean,
     val default: Boolean = false,
 ) {
-    SHOW_MISTAKE_COUNT(Settings::showMistakeCount),
-    AUTO_REMOVE_NOTES(Settings::autoRemoveNotes),
-    HIGHLIGHT_RUNS(Settings::highlightRuns),
+    SHOW_MISTAKE_COUNT(Settings::showMistakeCount, default = true),
+    AUTO_REMOVE_NOTES(Settings::autoRemoveNotes, default = true),
+    HIGHLIGHT_RUNS(Settings::highlightRuns, default = true),
     SHOW_TIMER(Settings::showTimer, default = true),
     SHOW_COMBINATIONS(Settings::showCombinations),
-    GREY_USED_DIGITS(Settings::greyUsedDigits),
-    SHOW_HINTS(Settings::showHints),
+    GREY_USED_DIGITS(Settings::greyUsedDigits, default = true),
+    SHOW_HINTS(Settings::showHints, default = true),
     SHOW_TUTORIAL(Settings::showTutorial, default = true),
-    ALLOW_REVEAL(Settings::allowReveal),
+    ALLOW_REVEAL(Settings::allowReveal, default = true),
 }
 
 data class Settings(
     val inputMode: InputMode = InputMode.CELL_FIRST,
-    val mistakeCheck: MistakeCheck = MistakeCheck.OFF,
-    val showMistakeCount: Boolean = false,
-    val autoRemoveNotes: Boolean = false,
-    val highlightRuns: Boolean = false,
+    val mistakeCheck: MistakeCheck = MistakeCheck.SHOW_WRONG,
+    val showMistakeCount: Boolean = true,
+    val autoRemoveNotes: Boolean = true,
+    val highlightRuns: Boolean = true,
     val showTimer: Boolean = true,
     val showCombinations: Boolean = false,
     val combinationOrder: CombinationOrder = CombinationOrder.INCREASING,
-    val greyUsedDigits: Boolean = false,
-    val showHints: Boolean = false,
+    val greyUsedDigits: Boolean = true,
+    val showHints: Boolean = true,
     val showTutorial: Boolean = true,
-    val allowReveal: Boolean = false,
+    val allowReveal: Boolean = true,
     val hintStyle: HintStyle = HintStyle.POINT,
 )
 
@@ -53,7 +53,7 @@ class SettingsRepository(
             Settings(
                 inputMode = prefs[INPUT_MODE]?.let { saved -> InputMode.entries.find { it.name == saved } } ?: InputMode.CELL_FIRST,
                 mistakeCheck =
-                    prefs[MISTAKE_CHECK]?.let { saved -> MistakeCheck.entries.find { it.name == saved } } ?: MistakeCheck.OFF,
+                    prefs[MISTAKE_CHECK]?.let { saved -> MistakeCheck.entries.find { it.name == saved } } ?: MistakeCheck.SHOW_WRONG,
                 showMistakeCount = on(Toggle.SHOW_MISTAKE_COUNT),
                 autoRemoveNotes = on(Toggle.AUTO_REMOVE_NOTES),
                 highlightRuns = on(Toggle.HIGHLIGHT_RUNS),

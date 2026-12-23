@@ -30,7 +30,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.joclegg.puzzles.core.ui.BackButton
+import com.joclegg.puzzles.core.ui.BoardText
+import com.joclegg.puzzles.core.ui.GameTopBar
 import com.joclegg.puzzles.core.ui.WinDialog
 import com.joclegg.puzzles.core.ui.WinStat
 import com.joclegg.puzzles.core.ui.formatDuration
@@ -100,10 +101,10 @@ fun GameScreen(
     val tour = rememberTourState()
     var showGivens by rememberSaveable { mutableStateOf(false) }
     Column(modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            BackButton(onHome)
-            Column(Modifier.weight(1f)) {
-                Text(state.title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.testTag("game_title"))
+        GameTopBar(
+            title = state.title,
+            onBack = onHome,
+            status = {
                 Row {
                     if (state.showTimer) {
                         Text(formatDuration(state.elapsedMs), modifier = Modifier.testTag("timer"))
@@ -113,7 +114,8 @@ fun GameScreen(
                         Text("${state.progressPercent}%", modifier = Modifier.testTag("progress"))
                     }
                 }
-            }
+            },
+        ) {
             ToolButton(TwoToneIcons.Undo, stringResource(R.string.undo_the_last_tap), onUndo, tag = "undo", enabled = state.canUndo)
             ToolButton(
                 TwoToneIcons.StartingTiles,
@@ -192,11 +194,13 @@ fun GameScreen(
             }
         }
         Spacer(Modifier.height(24.dp))
-        TwoToneBoard(
-            state.board.copy(showGivens = showGivens),
-            onTileClick,
-            Modifier.tourTarget(tour, "board").fillMaxWidth().padding(horizontal = 12.dp),
-        )
+        BoardText {
+            TwoToneBoard(
+                state.board.copy(showGivens = showGivens),
+                onTileClick,
+                Modifier.tourTarget(tour, "board").fillMaxWidth().padding(horizontal = 12.dp),
+            )
+        }
         Spacer(Modifier.height(16.dp))
         if (state.pickColour) {
             ColourPicker(state.colour, onColourClick, hex = state.board.grid.hex)

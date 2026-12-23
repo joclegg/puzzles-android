@@ -45,7 +45,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.joclegg.puzzles.core.ui.BackButton
+import com.joclegg.puzzles.core.ui.BoardText
+import com.joclegg.puzzles.core.ui.GameTopBar
 import com.joclegg.puzzles.core.ui.WinDialog
 import com.joclegg.puzzles.core.ui.WinStat
 import com.joclegg.puzzles.core.ui.formatDuration
@@ -126,10 +127,10 @@ fun GameScreen(
     val tour = rememberTourState()
     val colors = LocalMinesColors.current
     Column(modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            BackButton(onHome)
-            Column(Modifier.weight(1f)) {
-                Text(state.title, style = MaterialTheme.typography.titleMedium, maxLines = 1, modifier = Modifier.testTag("game_title"))
+        GameTopBar(
+            title = state.title,
+            onBack = onHome,
+            status = {
                 val minesLeft =
                     minesText(
                         if (state.flagsLeft == 1) {
@@ -158,7 +159,8 @@ fun GameScreen(
                         )
                     }
                 }
-            }
+            },
+        ) {
             ToolButton(MinesIcons.Undo, stringResource(R.string.undo_the_last_move), onUndo, tag = "undo", enabled = state.canUndo)
             if (state.showFlagButton) {
                 ToolButton(
@@ -258,21 +260,23 @@ fun GameScreen(
         if (state.lost) {
             Lost(onNewPuzzle, onTryAgain.takeIf { state.canRetry }, onShowMines.takeIf { state.minesHidden }, onHome)
         }
-        MinesBoard(
-            state.board,
-            zoomed = state.zoomed,
-            canZoom = state.canZoom,
-            onZoom = onZoom,
-            focusCell = state.focusCell,
-            onOpen = onCellClick,
-            onFlag = onCellLongClick,
-            modifier =
-                Modifier
-                    .weight(1f)
-                    .fillMaxWidth()
-                    .padding(horizontal = 12.dp)
-                    .tourTarget(tour, "board"),
-        )
+        BoardText {
+            MinesBoard(
+                state.board,
+                zoomed = state.zoomed,
+                canZoom = state.canZoom,
+                onZoom = onZoom,
+                focusCell = state.focusCell,
+                onOpen = onCellClick,
+                onFlag = onCellLongClick,
+                modifier =
+                    Modifier
+                        .weight(1f)
+                        .fillMaxWidth()
+                        .padding(horizontal = 12.dp)
+                        .tourTarget(tour, "board"),
+            )
+        }
         if (state.showNotes && !state.over) {
             NotesBar(state.noting, state.noteColour, onNotingToggle, onNoteColour, onClearNotes)
         }
