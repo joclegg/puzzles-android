@@ -49,6 +49,20 @@ data class GameState(
 
     val brokenCells: Set<Int> get() = grid.brokenCells()
 
+    val settledMistakes: List<Int>
+        get() {
+            val current =
+                if (Tile.EMPTY in grid.tiles) {
+                    changes.lastOrNull()?.cell
+                } else {
+                    null
+                }
+            return wrongCells.filter { it != current }
+        }
+
+    private val wrongCells: List<Int>
+        get() = grid.tiles.indices.filter { grid.tiles[it] != Tile.EMPTY && grid.tiles[it] != puzzle.solution.tiles[it] }
+
     fun tap(cell: Int): GameState =
         set(cell) {
             if (grid.hex) {
@@ -101,7 +115,7 @@ data class GameState(
         if (isSolved) {
             return this
         }
-        val mistakes = grid.tiles.indices.filter { grid.tiles[it] != Tile.EMPTY && grid.tiles[it] != puzzle.solution.tiles[it] }
+        val mistakes = wrongCells
         if (mistakes.isNotEmpty()) {
             return copy(hint = Hint.Mistake(mistakes))
         }

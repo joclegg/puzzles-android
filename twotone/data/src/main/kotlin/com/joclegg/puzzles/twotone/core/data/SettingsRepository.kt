@@ -10,10 +10,13 @@ import kotlinx.coroutines.flow.map
 
 enum class InputMode { TAP_TO_CYCLE, PICK_COLOUR }
 
+enum class MistakeCheck { OFF, BROKEN_RULES, AFTER_NEXT_MOVE }
+
 enum class Toggle(
     val read: (Settings) -> Boolean,
 ) {
     MARK_BROKEN_RULES(Settings::markBrokenRules),
+    CHECK_LAST_MOVE(Settings::checkLastMove),
     SHOW_TIMER(Settings::showTimer),
     SHOW_PROGRESS(Settings::showProgress),
     SHOW_HINTS(Settings::showHints),
@@ -24,12 +27,21 @@ enum class Toggle(
 data class Settings(
     val inputMode: InputMode = InputMode.TAP_TO_CYCLE,
     val markBrokenRules: Boolean = false,
+    val checkLastMove: Boolean = false,
     val showTimer: Boolean = true,
     val showProgress: Boolean = false,
     val showHints: Boolean = false,
     val showTutorial: Boolean = true,
     val allowReveal: Boolean = false,
-)
+) {
+    val mistakeCheck: MistakeCheck
+        get() =
+            when {
+                checkLastMove -> MistakeCheck.AFTER_NEXT_MOVE
+                markBrokenRules -> MistakeCheck.BROKEN_RULES
+                else -> MistakeCheck.OFF
+            }
+}
 
 class SettingsRepository(
     private val store: DataStore<Preferences>,
@@ -39,6 +51,7 @@ class SettingsRepository(
             Settings(
                 inputMode = prefs[INPUT_MODE]?.let { saved -> InputMode.entries.find { it.name == saved } } ?: InputMode.TAP_TO_CYCLE,
                 markBrokenRules = prefs[Toggle.MARK_BROKEN_RULES.key] ?: false,
+                checkLastMove = prefs[Toggle.CHECK_LAST_MOVE.key] ?: false,
                 showTimer = prefs[Toggle.SHOW_TIMER.key] ?: true,
                 showProgress = prefs[Toggle.SHOW_PROGRESS.key] ?: false,
                 showHints = prefs[Toggle.SHOW_HINTS.key] ?: false,
@@ -49,6 +62,13 @@ class SettingsRepository(
 
     suspend fun setInputMode(mode: InputMode) {
         store.edit { it[INPUT_MODE] = mode.name }
+    }
+
+    suspend fun setMistakeCheck(check: MistakeCheck) {
+        store.edit {
+            it[Toggle.MARK_BROKEN_RULES.key] = check == MistakeCheck.BROKEN_RULES
+            it[Toggle.CHECK_LAST_MOVE.key] = check == MistakeCheck.AFTER_NEXT_MOVE
+        }
     }
 
     suspend fun keepLegacyDefaults() {

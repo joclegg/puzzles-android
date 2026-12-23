@@ -1,4 +1,7 @@
 <resources>
+    <string name="after_next_move">After next move</string>
+    <string name="broken_rules">Broken rules</string>
+    <string name="broken_rules_outlines_tiles_that_make">Broken rules outlines tiles that make three in a row, overfill a line or copy another line. After next move outlines a wrong tile once you move on to another one.</string>
     <string name="cancel">Cancel</string>
     <string name="fill_the_grid_red_and_blue_three">Fill the grid red and blue, three simple rules</string>
     <string name="filling_in">Filling in</string>
@@ -6,11 +9,11 @@
     <string name="hints">Hints</string>
     <string name="home">Home</string>
     <string name="how_to_play">How to play</string>
-    <string name="mark_broken_rules">Mark broken rules</string>
+    <string name="mistakes">Mistakes</string>
     <string name="more">More</string>
     <string name="new_puzzle">New puzzle</string>
+    <string name="off">Off</string>
     <string name="offer_show_solution_in_the_game_menu">Offer Show solution in the game menu.</string>
-    <string name="outline_tiles_that_make_three_in_a_row">Outline tiles that make three in a row, overfill a line or copy another line.</string>
     <string name="pick_a_colour">Pick a colour</string>
     <string name="restart_this_puzzle">Restart this puzzle</string>
     <string name="settings">Settings</string>

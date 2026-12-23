@@ -11,6 +11,7 @@ import com.joclegg.puzzles.twotone.core.data.SavedGame
 import com.joclegg.puzzles.twotone.core.data.Settings
 import com.joclegg.puzzles.twotone.core.data.SettingsRepository
 import com.joclegg.puzzles.twotone.engine.GameState
+import com.joclegg.puzzles.twotone.engine.Hint
 import com.joclegg.puzzles.twotone.engine.Tile
 import com.joclegg.puzzles.twotone.ui.BoardUi
 import com.joclegg.puzzles.twotone.ui.message
@@ -223,6 +224,8 @@ class GameViewModel(
     private fun publish() {
         val current = game ?: return
         val ref = saved?.ref ?: return
+        val board = current.toBoardUi(display.mistakeCheck)
+        val message = current.hint ?: board.wrong.takeIf { it.isNotEmpty() }?.let { Hint.Mistake(it.toList()) }
         _uiState.update {
             GameUiState(
                 dailyDate = dailyDateOf(ref.id),
@@ -232,10 +235,10 @@ class GameViewModel(
                 revealed = revealed,
                 title = ref.title(),
                 levelLabel = sizeLabel(ref.size),
-                board = current.toBoardUi(display.markBrokenRules),
+                board = board,
                 elapsedMs = session.elapsedMs(),
                 progressPercent = current.progressPercent,
-                hintMessage = current.hint?.message(),
+                hintMessage = message?.message(),
                 hints = hints,
                 showTimer = display.showTimer,
                 showProgress = display.showProgress,
