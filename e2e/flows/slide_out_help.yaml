@@ -21,6 +21,11 @@ name: Slide Out - the rules open and the walkthrough steps through
     id: "walkthrough_next"
 - assertVisible:
     id: "walkthrough_text"
+    text: "Stuck?.*"
+- tapOn:
+    id: "walkthrough_next"
+- assertVisible:
+    id: "walkthrough_text"
     text: "Restart.*"
 - tapOn:
     id: "walkthrough_close"
