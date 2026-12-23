@@ -13,10 +13,18 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.joclegg.puzzles.core.ui.HexGridTrio
+import com.joclegg.puzzles.core.ui.hasHexName
 
 @Composable
 fun SudokuGameIcon(modifier: Modifier = Modifier) {
     val colors = LocalSudokuColors.current
+    if (hasHexName("Sudoku")) {
+        HexGridTrio(List(3) { colors.background }, colors.thinLine, modifier, outline = colors.thickLine) { index ->
+            Text(HEX_DIGITS[index], color = MaterialTheme.colorScheme.onSurface, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+        }
+        return
+    }
     Box(modifier.size(56.dp)) {
         Canvas(Modifier.size(56.dp)) {
             val cell = size.width / CELLS
@@ -46,4 +54,5 @@ fun SudokuGameIcon(modifier: Modifier = Modifier) {
 
 private const val CELLS = 3
 private const val CELL_DP = 56f / CELLS
+private val HEX_DIGITS = listOf("5", "3", "7")
 private val DIGITS = listOf("5", null, "3", null, "7", null, "1", null, "9")

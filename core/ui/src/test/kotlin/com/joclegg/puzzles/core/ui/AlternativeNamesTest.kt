@@ -31,6 +31,21 @@ class AlternativeNamesTest {
     }
 
     @Test
+    fun `given each alias when checking for a hex name then only the two hex names match`() {
+        val names =
+            mapOf(
+                "Two Tone" to R.string.alternative_hexes,
+                "Kakuro" to R.string.alternative_number_hexes,
+                "Sightlines" to R.string.alternative_blocks,
+                "Sudoku" to R.string.alternative_number_squares,
+                "Mines" to R.string.alternative_oopsquares,
+            )
+
+        assertEquals(setOf("Two Tone", "Kakuro"), names.keys.filter { AlternativeNames.hasHexName(it, true, names) }.toSet())
+        assertEquals(emptyList<String>(), names.keys.filter { AlternativeNames.hasHexName(it, false, names) })
+    }
+
+    @Test
     fun `given Mines copy when alternative names are on then mines are oopsquares and safe cells noopsquares`() {
         assertEquals("Oops! That was an oopsquare.", AlternativeNames.oopsquaresText("Boom! That was a mine."))
         assertEquals("Open every noopsquare.", AlternativeNames.oopsquaresText("Open every cell that is not a mine."))
