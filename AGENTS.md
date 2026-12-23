@@ -11,7 +11,7 @@ Puzzles is a single-activity Android app with twelve games: Sudoku (`sudoku`), S
 - `app/.../<game>/`: `<Game>Definition.kt` (the game's `GameDefinition`: database, repositories, sync source, bank folder, home route, nav graph, accent and settings tab), `<Game>Routes.kt` (the game's screens in the nav graph, wrapped in its theme), `<Game>Sync.kt` (its `SyncSource`, rows and settings to and from the JSON puzzles-web and puzzles-ios use) and `<Game>Stats.kt` (its stats table and history filters for the shared screens). Debug-only e2e fixtures live in `app/src/debug/.../<game>/<Game>Fixtures.kt`; `app/src/debug/.../BankFixtures.kt` installs the banks a flow names in its `banks` launch argument from `app/src/debug/assets/banks/<name>/` and stops bank downloads.
 - `app/`: `MainActivity`, `PuzzlesApplication` (the list of `GameDefinition`s, sync, bank downloads), `PuzzlesApp.kt` (navigation), `GameDefinition.kt`, `LauncherScreen`, `SettingsHub`, `BankGate` and `BankDownloadScreen`, daily calendars and medals (`TodaysDailies`, `DailyCalendarRoute`), `CombinedHistory` and sign-in.
 - `app/src/main/play/`: the Google Play store listing and release notes in Gradle Play Publisher's layout. Every release on `main` uploads the signed app bundle to the internal track and pushes this listing, signing in to Google Play through Workload Identity Federation; graphics stay as uploaded in Play Console.
-- `core/ui/`: shared Compose code. `home/` (`GameHomeScaffold`, `StandardHomeSections`, `rememberGameLauncher`), `stats/` (`StatsRoute`, `HistoryRoute`, `StatsViewModel`, `StatsSource`) and the menu pieces (`GameHero`, `ContinueCard`, `MenuSection`, `MenuTile`, `DailyTile`, `TileGrid`, `LevelMeter`, `MenuIcons`, `BackButton`, `WinDialog`, `DailyCalendarButton`, `formatDuration`).
+- `core/ui/`: shared Compose code. `home/` (`GameHomeScaffold`, `StandardHomeSections`, `rememberGameLauncher`), `stats/` (`StatsRoute`, `HistoryRoute`, `StatsViewModel`, `StatsSource`) and the menu pieces (`GameHero`, `ContinueCard`, `MenuSection`, `MenuTile`, `DailyTile`, `TileGrid`, `LevelMeter`, `MenuIcons`, `BackButton`, `WinDialog`, `GameTopBar`, `SegmentedChoice`, `FittedText`, `BoardText`, `DailyCalendarButton`, `formatDuration`).
 - `core/data/`: pure Kotlin data helpers shared by the games: `TextPuzzleBank` (one puzzle per line, cached per key), `GameTimer` and `GameSession` (the timer, tick and debounced save every timed game ViewModel shares).
 - `core/sync/`: optional sign-in and sync with the Supabase backend (`SupabaseAuth`, `SyncEngine`, `SyncStore`, `StampedPreferences`) and `BankStore`, which downloads the puzzle banks published by puzzles-data.
 - `core/testing/`: shared test utilities, such as `TestCompletionSource`.
@@ -45,6 +45,7 @@ Puzzles is a single-activity Android app with twelve games: Sudoku (`sudoku`), S
 - MUST pass coroutine dispatchers into classes that switch threads, with the real dispatcher as the default, so tests can inject a test dispatcher.
 - MUST NOT use `GlobalScope`, or `runBlocking` outside tests and debug e2e fixtures.
 - MUST put new and changed user-facing text in string resources.
+- MUST keep every screen usable at 360 dp wide with the largest system font: put a game's title, timer and tools in `GameTopBar`, wrap anything drawn to a fixed size (boards, keypads, game icons) in `BoardText`, and scroll the body of a dialog.
 - MUST take colours only from the game's `Local<Game>Colors` or `MaterialTheme`, with a dark-mode value for every colour token.
 - MUST NOT change a Room entity's persisted shape, a DataStore key or a sync JSON field without a migration plan shared with puzzles-web and puzzles-ios.
 - MUST keep every game playable offline and signed out. MUST NOT add network calls beyond sync, bank downloads and the Five Letters Daily puzzle 2 word.
@@ -56,7 +57,7 @@ Puzzles is a single-activity Android app with twelve games: Sudoku (`sudoku`), S
 - MUST pick or generate daily puzzles locally, seeded by date, so everyone gets the same daily puzzle.
 - MUST NOT reorder or remove released Five Letters answers; only append.
 - MUST NOT add a hint or auto-solve to Sudoku, or a hint or auto-solve to Solitaire beyond Finish.
-- MUST put every player preference in Settings, with helpers off by default, and MUST NOT duplicate a Settings choice as a button on a game screen.
+- MUST put every player preference in Settings, with hints, How to play, mistake checks and highlights on by default, and MUST NOT duplicate a Settings choice as a button on a game screen.
 - MUST give every screen except the launcher a `BackButton` at the top left, and each game's Home a `DailyCalendarButton`.
 - MUST write unit tests for shared `core` code and for every rule in each game's `engine` (JUnit 5 with `kotlin.test`).
 - MUST name unit tests `given <state> when <action> then <outcome>`, in backticks, and parameterise tests that check one rule with several inputs.

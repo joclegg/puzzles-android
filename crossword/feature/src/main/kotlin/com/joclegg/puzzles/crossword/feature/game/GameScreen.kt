@@ -39,7 +39,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.joclegg.puzzles.core.ui.BackButton
+import com.joclegg.puzzles.core.ui.BoardText
+import com.joclegg.puzzles.core.ui.GameTopBar
 import com.joclegg.puzzles.core.ui.WinDialog
 import com.joclegg.puzzles.core.ui.WinStat
 import com.joclegg.puzzles.core.ui.formatDuration
@@ -142,17 +143,18 @@ fun GameScreen(
             .imePadding(),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            BackButton(onHome)
-            Column(Modifier.weight(1f)) {
-                Text(state.title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.testTag("game_title"))
+        GameTopBar(
+            title = state.title,
+            onBack = onHome,
+            status = {
                 Row {
                     if (state.showTimer) {
                         Text(formatDuration(state.elapsedMs), modifier = Modifier.testTag("timer"))
                         Spacer(Modifier.width(12.dp))
                     }
                 }
-            }
+            },
+        ) {
             ToolButton(CrosswordIcons.Undo, stringResource(R.string.undo), onUndo, tag = "undo", enabled = state.canUndo)
             ToolButton(CrosswordIcons.Redo, stringResource(R.string.redo), onRedo, tag = "redo", enabled = state.canRedo)
             if (state.showHints) {
@@ -244,7 +246,9 @@ fun GameScreen(
             if (wide) {
                 val boardWidth = boardSide(maxWidth / 2, maxHeight - 16.dp, state.board.puzzle.size)
                 Row(Modifier.fillMaxSize().padding(8.dp)) {
-                    BoardViewport(state.board, onCell, Modifier.tourTarget(tour, "board").fillMaxHeight().width(boardWidth))
+                    BoardText {
+                        BoardViewport(state.board, onCell, Modifier.tourTarget(tour, "board").fillMaxHeight().width(boardWidth))
+                    }
                     Spacer(Modifier.width(8.dp))
                     Column(Modifier.weight(1f)) {
                         clueBar(Modifier.fillMaxWidth())
@@ -253,13 +257,17 @@ fun GameScreen(
                 }
             } else if (maxHeight > maxWidth + CLUE_LISTS_MIN_HEIGHT) {
                 Column(Modifier.fillMaxSize().padding(horizontal = 8.dp)) {
-                    CrosswordBoard(state.board, onCell, Modifier.tourTarget(tour, "board").fillMaxWidth())
+                    BoardText {
+                        CrosswordBoard(state.board, onCell, Modifier.tourTarget(tour, "board").fillMaxWidth())
+                    }
                     clueBar(Modifier.fillMaxWidth().padding(vertical = 4.dp))
                     ClueLists(state.clues, state.isHex, state.currentClue, onClue, Modifier.weight(1f))
                 }
             } else {
                 Column(Modifier.fillMaxSize().padding(horizontal = 8.dp)) {
-                    BoardViewport(state.board, onCell, Modifier.weight(1f).fillMaxWidth().tourTarget(tour, "board"))
+                    BoardText {
+                        BoardViewport(state.board, onCell, Modifier.weight(1f).fillMaxWidth().tourTarget(tour, "board"))
+                    }
                     clueBar(Modifier.fillMaxWidth().padding(vertical = 4.dp))
                 }
             }

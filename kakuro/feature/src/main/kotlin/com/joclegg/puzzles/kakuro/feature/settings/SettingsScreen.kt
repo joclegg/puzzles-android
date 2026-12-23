@@ -10,9 +10,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -25,6 +22,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.joclegg.puzzles.core.data.CombinationOrder
 import com.joclegg.puzzles.core.ui.BackButton
+import com.joclegg.puzzles.core.ui.SegmentedChoice
 import com.joclegg.puzzles.kakuro.core.data.HintStyle
 import com.joclegg.puzzles.kakuro.core.data.Settings
 import com.joclegg.puzzles.kakuro.core.data.Toggle
@@ -75,7 +73,7 @@ fun SettingsScreen(
         OutlinedCard(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(stringResource(R.string.entering_numbers), style = MaterialTheme.typography.titleMedium)
-                Choice(
+                SegmentedChoice(
                     options = InputMode.entries,
                     selected = settings.inputMode,
                     label = {
@@ -89,7 +87,7 @@ fun SettingsScreen(
                 )
                 Hint(stringResource(R.string.cell_first_tap_a_cell_then_a_number))
                 Text(stringResource(R.string.mistakes), style = MaterialTheme.typography.titleMedium)
-                Choice(
+                SegmentedChoice(
                     options = MistakeCheck.entries,
                     selected = settings.mistakeCheck,
                     label = {
@@ -130,7 +128,7 @@ fun SettingsScreen(
                 )
                 if (settings.showCombinations) {
                     Text(stringResource(R.string.sum_helper_order))
-                    Choice(
+                    SegmentedChoice(
                         options = CombinationOrder.entries,
                         selected = settings.combinationOrder,
                         label = {
@@ -200,28 +198,6 @@ private fun ToggleRow(
             onCheckedChange = { onToggle(toggle, it) },
             modifier = Modifier.testTag("setting_${toggle.name.lowercase()}"),
         )
-    }
-}
-
-@Composable
-private fun <T> Choice(
-    options: List<T>,
-    selected: T,
-    label: (T) -> String,
-    tag: (T) -> String,
-    onSelect: (T) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    SingleChoiceSegmentedButtonRow(modifier.fillMaxWidth()) {
-        options.forEachIndexed { index, option ->
-            SegmentedButton(
-                selected = selected == option,
-                onClick = { onSelect(option) },
-                shape = SegmentedButtonDefaults.itemShape(index, options.size),
-                modifier = Modifier.testTag(tag(option)),
-                icon = {},
-            ) { Text(label(option), maxLines = 1) }
-        }
     }
 }
 

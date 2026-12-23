@@ -1,10 +1,14 @@
 package com.joclegg.puzzles.solitaire.feature.game
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
@@ -27,7 +31,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.joclegg.puzzles.core.ui.BackButton
+import com.joclegg.puzzles.core.ui.BoardText
+import com.joclegg.puzzles.core.ui.GameTopBar
 import com.joclegg.puzzles.core.ui.WinDialog
 import com.joclegg.puzzles.core.ui.WinStat
 import com.joclegg.puzzles.core.ui.formatDuration
@@ -108,10 +113,10 @@ fun GameScreen(
     var menuOpen by remember { mutableStateOf(false) }
     val tour = rememberTourState()
     Column(modifier.fillMaxSize()) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            BackButton(onHome)
-            Column(Modifier.weight(1f)) {
-                Text(state.title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.testTag("game_title"))
+        GameTopBar(
+            title = state.title,
+            onBack = onHome,
+            status = {
                 Row {
                     if (state.showTimer) {
                         Text(formatDuration(state.elapsedMs), modifier = Modifier.testTag("timer"))
@@ -121,7 +126,8 @@ fun GameScreen(
                         Text("Moves ${state.moveCount}", modifier = Modifier.testTag("move_count"))
                     }
                 }
-            }
+            },
+        ) {
             ToolButton(SolitaireIcons.Undo, stringResource(R.string.undo_the_last_move), onUndo, tag = "undo", enabled = state.canUndo)
             if (state.showHints) {
                 HintButton(onHint, enabled = !state.won, modifier = Modifier.tourTarget(tour, "hint"))
@@ -162,15 +168,17 @@ fun GameScreen(
                 }
             }
         }
-        SolitaireTable(
-            table = state.table,
-            onStockClick = onStockClick,
-            onCardClick = onCardClick,
-            onEmptyPileClick = onEmptyPileClick,
-            modifier = Modifier.tourTarget(tour, "table").weight(1f),
-            onCardDrop = onCardDrop,
-            celebrate = state.finishing,
-        )
+        BoardText {
+            SolitaireTable(
+                table = state.table,
+                onStockClick = onStockClick,
+                onCardClick = onCardClick,
+                onEmptyPileClick = onEmptyPileClick,
+                modifier = Modifier.tourTarget(tour, "table").weight(1f),
+                onCardDrop = onCardDrop,
+                celebrate = state.finishing,
+            )
+        }
         state.hintMessage?.let {
             Text(
                 it,
@@ -193,31 +201,31 @@ fun GameScreen(
             modifier = Modifier.dialogTestTags().testTag("unwinnable_dialog"),
             title = { Text(stringResource(R.string.this_deal_can_t_be_won_now)) },
             text = {
-                Text(unwinnableText(state))
+                Text(unwinnableText(state), modifier = Modifier.verticalScroll(rememberScrollState()))
             },
             confirmButton = {
-                TextButton(
-                    onClick = onUndoToWinnable,
-                    enabled = !state.findingLostMove,
-                    modifier = Modifier.testTag("undo_to_winnable"),
-                ) {
-                    Text(undoToWinnableLabel(state))
-                }
-            },
-            dismissButton = {
-                Row {
+                Column(horizontalAlignment = Alignment.End) {
                     TextButton(
-                        onClick = onGiveUp,
-                        modifier = Modifier.testTag("unwinnable_leave"),
-                    ) { Text(stringResource(R.string.leave_as_lost)) }
-                    TextButton(
-                        onClick = onDismissUnwinnable,
-                        modifier = Modifier.testTag("keep_playing"),
-                    ) { Text(stringResource(R.string.keep_playing)) }
-                    TextButton(
-                        onClick = onNewDeal,
-                        modifier = Modifier.testTag("unwinnable_new_deal"),
-                    ) { Text(stringResource(R.string.new_deal)) }
+                        onClick = onUndoToWinnable,
+                        enabled = !state.findingLostMove,
+                        modifier = Modifier.testTag("undo_to_winnable"),
+                    ) {
+                        Text(undoToWinnableLabel(state))
+                    }
+                    FlowRow(horizontalArrangement = Arrangement.End) {
+                        TextButton(
+                            onClick = onGiveUp,
+                            modifier = Modifier.testTag("unwinnable_leave"),
+                        ) { Text(stringResource(R.string.leave_as_lost)) }
+                        TextButton(
+                            onClick = onDismissUnwinnable,
+                            modifier = Modifier.testTag("keep_playing"),
+                        ) { Text(stringResource(R.string.keep_playing)) }
+                        TextButton(
+                            onClick = onNewDeal,
+                            modifier = Modifier.testTag("unwinnable_new_deal"),
+                        ) { Text(stringResource(R.string.new_deal)) }
+                    }
                 }
             },
         )

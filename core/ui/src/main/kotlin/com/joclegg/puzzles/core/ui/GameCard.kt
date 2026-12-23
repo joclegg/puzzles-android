@@ -62,7 +62,7 @@ fun GameCard(
                 .background(MaterialTheme.colorScheme.surface, iconShape),
             contentAlignment = Alignment.Center,
         ) {
-            icon()
+            BoardText(icon)
         }
         Column(Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.titleLarge)

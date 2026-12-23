@@ -1,5 +1,5 @@
 appId: com.joclegg.puzzles
-name: Two Tone - a new player starts with helpers off
+name: Two Tone - a new player starts with helpers on
 tags:
   - fast
 ---
@@ -10,7 +10,7 @@ tags:
       fixture: "two_tone_one_left"
 - waitForAnimationToEnd:
     timeout: 1500
-- assertNotVisible:
+- assertVisible:
     id: "hint"
 - assertVisible:
     id: "input_mode"

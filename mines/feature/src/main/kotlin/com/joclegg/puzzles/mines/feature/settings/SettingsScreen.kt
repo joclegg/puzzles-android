@@ -10,9 +10,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -24,6 +21,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.joclegg.puzzles.core.ui.BackButton
+import com.joclegg.puzzles.core.ui.SegmentedChoice
 import com.joclegg.puzzles.core.ui.minesText
 import com.joclegg.puzzles.mines.core.data.Settings
 import com.joclegg.puzzles.mines.core.data.Toggle
@@ -60,7 +58,7 @@ fun SettingsScreen(
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(stringResource(R.string.tapping), style = MaterialTheme.typography.titleLarge)
                 Text(stringResource(R.string.tap_a_cell))
-                Choice(
+                SegmentedChoice(
                     options = TapCell.entries,
                     selected =
                         if (settings.tapToFlag) {
@@ -88,7 +86,7 @@ fun SettingsScreen(
                         settings.flagHighlight -> TapNumber.HIGHLIGHT
                         else -> TapNumber.FLAG
                     }
-                Choice(
+                SegmentedChoice(
                     options = TapNumber.entries,
                     selected = tapNumber,
                     label = { stringResource(it.label) },
@@ -206,28 +204,6 @@ private enum class TapNumber(
     OFF(R.string.tap_number_off),
     FLAG(R.string.tap_number_flag),
     HIGHLIGHT(R.string.tap_number_highlight),
-}
-
-@Composable
-private fun <T> Choice(
-    options: List<T>,
-    selected: T,
-    label: @Composable (T) -> String,
-    tag: (T) -> String,
-    onSelect: (T) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    SingleChoiceSegmentedButtonRow(modifier.fillMaxWidth()) {
-        options.forEachIndexed { index, option ->
-            SegmentedButton(
-                selected = selected == option,
-                onClick = { onSelect(option) },
-                shape = SegmentedButtonDefaults.itemShape(index, options.size),
-                modifier = Modifier.testTag(tag(option)),
-                icon = {},
-            ) { Text(label(option), maxLines = 1) }
-        }
-    }
 }
 
 @Composable

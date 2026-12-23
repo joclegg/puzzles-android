@@ -154,7 +154,7 @@ private fun DailyTileCard(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
         ) {
-            Text(label, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, maxLines = 1)
+            FittedText(label, MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
             if (done) {
                 DoneBadge(accent, size = 18)
             } else {

@@ -9,21 +9,6 @@ name: Chess - undo takes back a move and its reply, and the hint shows the piece
 - waitForAnimationToEnd:
     timeout: 1500
 - tapOn:
-    id: "game_menu"
-- tapOn:
-    id: "menu_settings"
-- waitForAnimationToEnd:
-    timeout: 1500
-- scrollUntilVisible:
-    element:
-      id: "setting_show_hints"
-- tapOn:
-    id: "setting_show_hints"
-- tapOn:
-    id: "back"
-- waitForAnimationToEnd:
-    timeout: 1500
-- tapOn:
     id: "square_d3"
 - tapOn:
     id: "square_d4"

@@ -10,9 +10,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -21,10 +18,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.joclegg.puzzles.core.ui.BackButton
+import com.joclegg.puzzles.core.ui.SegmentedChoice
 import com.joclegg.puzzles.twotone.core.data.InputMode
 import com.joclegg.puzzles.twotone.core.data.MistakeCheck
 import com.joclegg.puzzles.twotone.core.data.Settings
@@ -63,52 +60,37 @@ fun SettingsScreen(
         OutlinedCard(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(stringResource(R.string.filling_in), style = MaterialTheme.typography.titleMedium)
-                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                    InputMode.entries.forEachIndexed { index, mode ->
-                        SegmentedButton(
-                            selected = settings.inputMode == mode,
-                            onClick = { onInputModeChange(mode) },
-                            shape = SegmentedButtonDefaults.itemShape(index, InputMode.entries.size),
-                            modifier = Modifier.testTag("setting_${mode.name.lowercase()}"),
-                            icon = {},
-                        ) {
-                            Text(
-                                when (mode) {
-                                    InputMode.TAP_TO_CYCLE -> stringResource(R.string.tap_to_cycle)
-                                    InputMode.PICK_COLOUR -> stringResource(R.string.pick_a_colour)
-                                },
-                                maxLines = 1,
-                            )
+                SegmentedChoice(
+                    options = InputMode.entries,
+                    selected = settings.inputMode,
+                    label = {
+                        when (it) {
+                            InputMode.TAP_TO_CYCLE -> stringResource(R.string.tap_to_cycle)
+                            InputMode.PICK_COLOUR -> stringResource(R.string.pick_a_colour)
                         }
-                    }
-                }
+                    },
+                    tag = { "setting_${it.name.lowercase()}" },
+                    onSelect = onInputModeChange,
+                )
                 Text(
                     stringResource(R.string.tap_to_cycle_steps_a_spot_through_the),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Text(stringResource(R.string.mistakes), style = MaterialTheme.typography.titleMedium)
-                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                    MistakeCheck.entries.forEachIndexed { index, check ->
-                        SegmentedButton(
-                            selected = settings.mistakeCheck == check,
-                            onClick = { onMistakeCheckChange(check) },
-                            shape = SegmentedButtonDefaults.itemShape(index, MistakeCheck.entries.size),
-                            modifier = Modifier.testTag("setting_mistakes_${check.name.lowercase()}"),
-                            icon = {},
-                        ) {
-                            Text(
-                                when (check) {
-                                    MistakeCheck.OFF -> stringResource(R.string.off)
-                                    MistakeCheck.BROKEN_RULES -> stringResource(R.string.broken_rules)
-                                    MistakeCheck.AFTER_NEXT_MOVE -> stringResource(R.string.after_next_move)
-                                },
-                                textAlign = TextAlign.Center,
-                                maxLines = 2,
-                            )
+                SegmentedChoice(
+                    options = MistakeCheck.entries,
+                    selected = settings.mistakeCheck,
+                    label = {
+                        when (it) {
+                            MistakeCheck.OFF -> stringResource(R.string.off)
+                            MistakeCheck.BROKEN_RULES -> stringResource(R.string.broken_rules)
+                            MistakeCheck.AFTER_NEXT_MOVE -> stringResource(R.string.after_next_move)
                         }
-                    }
-                }
+                    },
+                    tag = { "setting_mistakes_${it.name.lowercase()}" },
+                    onSelect = onMistakeCheckChange,
+                )
                 Text(
                     stringResource(R.string.broken_rules_outlines_tiles_that_make),
                     style = MaterialTheme.typography.bodySmall,

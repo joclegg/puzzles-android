@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -14,7 +13,6 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -32,7 +30,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.joclegg.puzzles.core.ui.BackButton
+import com.joclegg.puzzles.core.ui.BoardText
+import com.joclegg.puzzles.core.ui.GameTopBar
 import com.joclegg.puzzles.core.ui.WinDialog
 import com.joclegg.puzzles.core.ui.WinStat
 import com.joclegg.puzzles.core.ui.formatDuration
@@ -98,10 +97,10 @@ fun GameScreen(
     val tour = rememberTourState()
     var menuOpen by remember { mutableStateOf(false) }
     Column(modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            BackButton(onHome)
-            Column(Modifier.weight(1f)) {
-                Text(state.title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.testTag("game_title"))
+        GameTopBar(
+            title = state.title,
+            onBack = onHome,
+            status = {
                 Row {
                     if (state.showTimer) {
                         Text(formatDuration(state.elapsedMs), modifier = Modifier.testTag("timer"))
@@ -113,7 +112,8 @@ fun GameScreen(
                         Text("Bonus ${state.bonusCount}", modifier = Modifier.testTag("bonus_count"))
                     }
                 }
-            }
+            },
+        ) {
             if (state.showHints) {
                 ToolButton(
                     WordWheelIcons.Hint,
@@ -153,7 +153,9 @@ fun GameScreen(
                 }
             }
         }
-        WordGrid(state.grid, Modifier.tourTarget(tour, "grid").weight(1f).padding(horizontal = 16.dp, vertical = 8.dp))
+        BoardText {
+            WordGrid(state.grid, Modifier.tourTarget(tour, "grid").weight(1f).padding(horizontal = 16.dp, vertical = 8.dp))
+        }
         Text(
             state.chosen
                 .map { state.wheel[it] }
@@ -165,7 +167,15 @@ fun GameScreen(
         )
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             ToolButton(WordWheelIcons.Shuffle, stringResource(R.string.shuffle_the_letters), onShuffle, tag = "shuffle")
-            LetterWheel(state.wheel, state.chosen, onChosenChange, onSubmit, Modifier.tourTarget(tour, "wheel").width(260.dp).padding(8.dp))
+            BoardText {
+                LetterWheel(
+                    state.wheel,
+                    state.chosen,
+                    onChosenChange,
+                    onSubmit,
+                    Modifier.tourTarget(tour, "wheel").width(260.dp).padding(8.dp),
+                )
+            }
             Column {
                 ToolButton(WordWheelIcons.Check, stringResource(R.string.enter_the_word), onSubmit, tag = "submit_word")
                 ToolButton(WordWheelIcons.Clear, stringResource(R.string.clear_the_word), onClear, tag = "clear_word")

@@ -53,7 +53,8 @@ import com.joclegg.puzzles.chess.ui.pieceName
 import com.joclegg.puzzles.chess.ui.promotionTag
 import com.joclegg.puzzles.chess.ui.rememberTourState
 import com.joclegg.puzzles.chess.ui.tourTarget
-import com.joclegg.puzzles.core.ui.BackButton
+import com.joclegg.puzzles.core.ui.BoardText
+import com.joclegg.puzzles.core.ui.GameTopBar
 import com.joclegg.puzzles.core.ui.WinDialog
 import com.joclegg.puzzles.core.ui.WinStat
 import com.joclegg.puzzles.core.ui.formatDuration
@@ -110,10 +111,10 @@ fun GameScreen(
     var revealing by remember { mutableStateOf(false) }
     val tour = rememberTourState()
     Column(modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            BackButton(onHome)
-            Column(Modifier.weight(1f)) {
-                Text(state.title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.testTag("game_title"))
+        GameTopBar(
+            title = state.title,
+            onBack = onHome,
+            status = {
                 Row {
                     if (state.showTimer) {
                         Text(formatDuration(state.elapsedMs), modifier = Modifier.testTag("timer"))
@@ -121,7 +122,8 @@ fun GameScreen(
                     }
                     Text(stringResource(R.string.rated, state.rating), modifier = Modifier.testTag("rating"))
                 }
-            }
+            },
+        ) {
             ToolButton(ChessIcons.Undo, stringResource(R.string.undo_the_last_move), onUndo, tag = "undo", enabled = state.canUndo)
             if (state.showHints) {
                 ToolButton(
@@ -189,7 +191,9 @@ fun GameScreen(
                     .testTag("chess_status"),
         )
         Spacer(Modifier.height(12.dp))
-        ChessBoard(state.board, onSquare, Modifier.tourTarget(tour, "board").fillMaxWidth().padding(horizontal = 16.dp))
+        BoardText {
+            ChessBoard(state.board, onSquare, Modifier.tourTarget(tour, "board").fillMaxWidth().padding(horizontal = 16.dp))
+        }
     }
     if (revealing) {
         AlertDialog(

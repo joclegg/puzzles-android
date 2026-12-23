@@ -1,3 +1,3 @@
 package com.joclegg.puzzles.core.ui
 
-const val HELPERS_NOTE = "Helpers such as hints, highlights and mistake checks start off. Turn on the ones you like below."
+const val HELPERS_NOTE = "Helpers such as hints, highlights and mistake checks start on. Turn off any you don't want below."

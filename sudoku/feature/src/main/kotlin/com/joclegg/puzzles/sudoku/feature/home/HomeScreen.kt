@@ -2,9 +2,6 @@ package com.joclegg.puzzles.sudoku.feature.home
 
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -24,6 +21,7 @@ import com.joclegg.puzzles.core.ui.LevelMeter
 import com.joclegg.puzzles.core.ui.MenuIcons
 import com.joclegg.puzzles.core.ui.MenuSection
 import com.joclegg.puzzles.core.ui.MenuTile
+import com.joclegg.puzzles.core.ui.SegmentedChoice
 import com.joclegg.puzzles.core.ui.TileGrid
 import com.joclegg.puzzles.core.ui.formatDuration
 import com.joclegg.puzzles.core.ui.home.GameHomeScaffold
@@ -128,18 +126,14 @@ fun HomeScreen(
                 modifier = Modifier.testTag("continue"),
             )
         }
-        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-            GameMode.entries.forEachIndexed { index, option ->
-                SegmentedButton(
-                    selected = mode == option,
-                    onClick = { mode = option },
-                    shape = SegmentedButtonDefaults.itemShape(index, GameMode.entries.size),
-                    modifier = Modifier.testTag("mode_${option.name.lowercase()}"),
-                ) {
-                    Text(modeName(option), maxLines = 1)
-                }
-            }
-        }
+        SegmentedChoice(
+            options = GameMode.entries,
+            selected = mode,
+            label = { modeName(it) },
+            tag = { "mode_${it.name.lowercase()}" },
+            onSelect = { mode = it },
+            icon = { option -> MenuIcons.Check.takeIf { option == mode } },
+        )
         val share = rememberDailyShare()
         MenuSection(stringResource(R.string.today), aside = todayLabel()) {
             TileGrid(count = mode.levels.size, columns = 3) { index, tileModifier ->

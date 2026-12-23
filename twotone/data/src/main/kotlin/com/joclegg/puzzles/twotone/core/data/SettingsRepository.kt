@@ -26,13 +26,13 @@ enum class Toggle(
 
 data class Settings(
     val inputMode: InputMode = InputMode.TAP_TO_CYCLE,
-    val markBrokenRules: Boolean = false,
+    val markBrokenRules: Boolean = true,
     val checkLastMove: Boolean = false,
     val showTimer: Boolean = true,
-    val showProgress: Boolean = false,
-    val showHints: Boolean = false,
+    val showProgress: Boolean = true,
+    val showHints: Boolean = true,
     val showTutorial: Boolean = true,
-    val allowReveal: Boolean = false,
+    val allowReveal: Boolean = true,
 ) {
     val mistakeCheck: MistakeCheck
         get() =
@@ -50,13 +50,13 @@ class SettingsRepository(
         store.data.map { prefs ->
             Settings(
                 inputMode = prefs[INPUT_MODE]?.let { saved -> InputMode.entries.find { it.name == saved } } ?: InputMode.TAP_TO_CYCLE,
-                markBrokenRules = prefs[Toggle.MARK_BROKEN_RULES.key] ?: false,
+                markBrokenRules = prefs[Toggle.MARK_BROKEN_RULES.key] ?: true,
                 checkLastMove = prefs[Toggle.CHECK_LAST_MOVE.key] ?: false,
                 showTimer = prefs[Toggle.SHOW_TIMER.key] ?: true,
-                showProgress = prefs[Toggle.SHOW_PROGRESS.key] ?: false,
-                showHints = prefs[Toggle.SHOW_HINTS.key] ?: false,
+                showProgress = prefs[Toggle.SHOW_PROGRESS.key] ?: true,
+                showHints = prefs[Toggle.SHOW_HINTS.key] ?: true,
                 showTutorial = prefs[Toggle.SHOW_TUTORIAL.key] ?: true,
-                allowReveal = prefs[Toggle.ALLOW_REVEAL.key] ?: false,
+                allowReveal = prefs[Toggle.ALLOW_REVEAL.key] ?: true,
             )
         }
 

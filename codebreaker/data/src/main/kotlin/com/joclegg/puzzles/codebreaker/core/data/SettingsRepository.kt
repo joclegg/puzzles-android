@@ -21,9 +21,9 @@ enum class Toggle(
 data class Settings(
     val showTimer: Boolean = true,
     val showColourNumbers: Boolean = false,
-    val showHints: Boolean = false,
+    val showHints: Boolean = true,
     val showTutorial: Boolean = true,
-    val allowReveal: Boolean = false,
+    val allowReveal: Boolean = true,
     val colourFirst: Boolean = false,
 )
 
@@ -35,9 +35,9 @@ class SettingsRepository(
             Settings(
                 showTimer = prefs[Toggle.SHOW_TIMER.key] ?: true,
                 showColourNumbers = prefs[Toggle.SHOW_COLOUR_NUMBERS.key] ?: false,
-                showHints = prefs[Toggle.SHOW_HINTS.key] ?: false,
+                showHints = prefs[Toggle.SHOW_HINTS.key] ?: true,
                 showTutorial = prefs[Toggle.SHOW_TUTORIAL.key] ?: true,
-                allowReveal = prefs[Toggle.ALLOW_REVEAL.key] ?: false,
+                allowReveal = prefs[Toggle.ALLOW_REVEAL.key] ?: true,
                 colourFirst = prefs[Toggle.COLOUR_FIRST.key] ?: false,
             )
         }

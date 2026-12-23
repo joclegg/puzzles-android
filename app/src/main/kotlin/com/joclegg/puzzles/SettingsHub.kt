@@ -16,9 +16,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.PrimaryScrollableTabRow
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRowDefaults
@@ -45,6 +42,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import com.joclegg.puzzles.core.ui.BackButton
 import com.joclegg.puzzles.core.ui.HELPERS_NOTE
+import com.joclegg.puzzles.core.ui.SegmentedChoice
 import com.joclegg.puzzles.core.ui.gameName
 import com.joclegg.puzzles.sudoku.core.data.SettingsRepository
 import com.joclegg.puzzles.sudoku.core.data.ThemeMode
@@ -240,25 +238,19 @@ private fun GeneralSettings(
         OutlinedCard(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(stringResource(R.string.appearance), style = MaterialTheme.typography.titleMedium)
-                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                    ThemeMode.entries.forEachIndexed { index, option ->
-                        SegmentedButton(
-                            selected = theme == option,
-                            onClick = { onThemeChange(option) },
-                            shape = SegmentedButtonDefaults.itemShape(index, ThemeMode.entries.size),
-                            modifier = Modifier.testTag("setting_theme_${option.name.lowercase()}"),
-                            icon = {},
-                        ) {
-                            Text(
-                                when (option) {
-                                    ThemeMode.SYSTEM -> stringResource(R.string.system)
-                                    ThemeMode.LIGHT -> stringResource(R.string.light)
-                                    ThemeMode.DARK -> stringResource(R.string.dark)
-                                },
-                            )
+                SegmentedChoice(
+                    options = ThemeMode.entries,
+                    selected = theme,
+                    label = {
+                        when (it) {
+                            ThemeMode.SYSTEM -> stringResource(R.string.system)
+                            ThemeMode.LIGHT -> stringResource(R.string.light)
+                            ThemeMode.DARK -> stringResource(R.string.dark)
                         }
-                    }
-                }
+                    },
+                    tag = { "setting_theme_${it.name.lowercase()}" },
+                    onSelect = onThemeChange,
+                )
                 Text(
                     stringResource(R.string.applies_to_every_game),
                     style = MaterialTheme.typography.bodySmall,
@@ -352,6 +344,7 @@ private fun DeleteAccountDialog(
         text = {
             Text(
                 stringResource(R.string.your_synced_scores_history_and),
+                modifier = Modifier.verticalScroll(rememberScrollState()),
             )
         },
         confirmButton = {
